@@ -497,7 +497,7 @@
           <button class="ghostbtn" id="btnHostLive" type="button" style="margin-top:0">লাইভ রুম তৈরি করো</button>
           <div class="lbl" style="margin-top:16px">অপশন ২ — বন্ধুর রুমে জয়েন করো</div>
           <div class="joinrow" style="margin-top:0">
-            <input id="joinLiveCode" class="codeinput" type="text" placeholder="বন্ধুর লাইভ কোড, যেমন BD-LIVE-4821" autocomplete="off" />
+            <input id="joinLiveCode" class="codeinput" type="text" placeholder="বন্ধুর লাইভ কোড, যেমন BD-LIVE-482913" autocomplete="off" />
             <button class="ghostbtn joinbtn" id="btnJoinLive" type="button">লাইভ জয়েন</button>
           </div>
           <div id="liveMsg" style="font-size:13.5px;margin-top:8px;color:#ffd7db;min-height:1em"></div>
@@ -553,7 +553,7 @@
       <div class="card">
         <h2 style="text-align:center">লাইভ লবি</h2>
         <p class="sub" id="lobbySub" style="text-align:center">রুম তৈরি হয়েছে — এই কোডটা বন্ধুকে পাঠাও</p>
-        <div id="lobbyCode">BD-LIVE-0000</div>
+        <div id="lobbyCode">BD-LIVE-000000</div>
         <button class="ghostbtn" id="btnLobbyCopy" type="button" style="margin-top:8px">কোড কপি করো</button>
         <div id="lobbySpin"><div class="spinner"></div><div id="lobbyWaitTxt">বন্ধুর জন্য অপেক্ষা করা হচ্ছে…</div></div>
         <div id="lobbyCount">3</div>
@@ -2276,11 +2276,11 @@
       shuttle.position.copy(SH.pos);
     }
     /* ---------- লাইভ লবি — রুম তৈরি → বন্ধুর অপেক্ষা → দুজনের রেডি → কাউন্টডাউন → একসাথে শুরু ---------- */
-    var lobby = { active: false, role: null, code: "", joined: false, connected: false, myReady: false, hostReady: false, guestReady: false, counting: false, joinTimer: null };
+    var lobby = { active: false, role: null, code: "", joined: false, connected: false, registered: false, myReady: false, hostReady: false, guestReady: false, counting: false, joinTimer: null };
     function lobbyMsg(txt) { var el = $("lobbyMsg"); if (el) el.textContent = txt || ""; }
     function openLobby(role, code) {
       lobby.active = true; lobby.role = role; lobby.code = code;
-      lobby.joined = false; lobby.connected = role === "host"; lobby.myReady = false; lobby.hostReady = false; lobby.guestReady = false; lobby.counting = false;
+      lobby.joined = false; lobby.connected = role === "host"; lobby.registered = false; lobby.myReady = false; lobby.hostReady = false; lobby.guestReady = false; lobby.counting = false;
       $("lobbyCode").textContent = code;
       $("lobbySub").textContent = role === "host" ? "রুম তৈরি হয়েছে — এই কোডটা বন্ধুকে পাঠাও" : "বন্ধুর রুমে জয়েন করছো — দুজনে রেডি দিলেই খেলা শুরু";
       $("lobbyCount").style.display = "none";
@@ -2313,7 +2313,7 @@
       $("slotHostRdy").className = "rdy" + (lobby.hostReady ? " ok" : "");
       $("slotGuestRdy").textContent = !lobby.joined ? "—" : (lobby.guestReady ? "রেডি ✓" : "রেডি না");
       $("slotGuestRdy").className = "rdy" + (lobby.guestReady ? " ok" : "");
-      $("lobbyWaitTxt").textContent = lobby.counting ? "দুজনেই রেডি — ম্যাচ শুরু হচ্ছে!" : (!lobby.joined ? (isHost ? "বন্ধুর জন্য অপেক্ষা করা হচ্ছে…" : "হোস্টের সাথে যুক্ত হওয়া হচ্ছে…") : "দুজনে রেডি দিলেই কাউন্টডাউন হয়ে ম্যাচ শুরু হবে");
+      $("lobbyWaitTxt").textContent = lobby.counting ? "দুজনেই রেডি — ম্যাচ শুরু হচ্ছে!" : (!lobby.joined ? (isHost ? (lobby.registered ? "বন্ধুর জন্য অপেক্ষা করা হচ্ছে…" : "সার্ভারে রুম তৈরি হচ্ছে…") : "হোস্টের সাথে যুক্ত হওয়া হচ্ছে…") : "দুজনে রেডি দিলেই কাউন্টডাউন হয়ে ম্যাচ শুরু হবে");
       var btn = $("btnReady");
       btn.disabled = !(lobby.joined && !lobby.counting);
       btn.classList.toggle("readyOn", lobby.myReady);
@@ -2358,6 +2358,7 @@
     });
     $("btnLobbyCopy").addEventListener("click", function () {
       var btn = $("btnLobbyCopy"), code = lobby.code;
+      if (lobby.role === "host" && !lobby.registered) { btn.textContent = "আগে সার্ভারে যুক্ত হোক…"; setTimeout(function () { btn.textContent = "কোড কপি করো"; }, 1400); return; }
       function done() { btn.textContent = "কপি হয়েছে ✓"; setTimeout(function () { btn.textContent = "কোড কপি করো"; }, 1600); }
       function fallback() {
         var ta = document.createElement("textarea");
@@ -2417,41 +2418,96 @@
       audio();
       if (typeof Peer === "undefined") { $("liveMsg").textContent = "PeerJS লোড হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করো।"; return; }
       leaveRoom(true);
-      var suffix = String(Math.floor(1000 + Math.random() * 9000));
-      var peer = new Peer("bd-badminton-live-" + suffix);
-      G.online = { role: "host", peer: peer, conn: null }; G.isGuest = false;
+      G.isGuest = false;
       $("liveMsg").textContent = "";
+      // ৬ ডিজিটের কোড — পাবলিক PeerJS সার্ভারে অন্য কারো রুমের সাথে মিলে যাওয়ার (unavailable-id) সম্ভাবনা অনেক কম
+      var suffix = String(Math.floor(100000 + Math.random() * 900000));
       openLobby("host", "BD-LIVE-" + suffix);
-      peer.on("connection", function (conn) { G.online.conn = conn; conn.on("open", function () { wireLiveConn(conn, true); }); });
-      peer.on("error", function (e) {
-        var t = (e && e.type) || "error";
-        lobbyMsg(t === "unavailable-id" ? "এই কোডটা অন্য কেউ ব্যবহার করছে — রুম ছেড়ে আবার তৈরি করো।" : "সমস্যা হয়েছে (" + t + ") — ইন্টারনেট চেক করে আবার চেষ্টা করো।");
-      });
+      lobbyMsg("সার্ভারে রুম তৈরি হচ্ছে… যুক্ত হলেই কোডটা বন্ধুকে পাঠাও।");
+      var hostTries = 0;
+      function createHostPeer() {
+        hostTries++;
+        lobby.registered = false;
+        var peer = new Peer("bd-badminton-live-" + suffix);
+        G.online = { role: "host", peer: peer, conn: null };
+        // কোডটা তখনই শেয়ার করার মতো, যখন সার্ভার (broker) সত্যিই রুমটা রেজিস্টার করেছে — 'open' আসার আগে জয়েন করলে বন্ধু peer-unavailable পায়
+        peer.on("open", function () {
+          lobby.registered = true;
+          lobby.code = "BD-LIVE-" + suffix;
+          $("lobbyCode").textContent = lobby.code;
+          lobbyMsg("রুম তৈরি ✓ — এই কোডটা বন্ধুকে পাঠাও। বন্ধু জয়েন করলেই এখানে দেখা যাবে।");
+          updateLobbyUI();
+        });
+        peer.on("connection", function (conn) { G.online.conn = conn; conn.on("open", function () { wireLiveConn(conn, true); }); });
+        // ফোনে অ্যাপ বদলালে / স্ক্রিন বন্ধ হলে সার্ভারের সংযোগ ছিন্ন হতে পারে — নিজে নিজে আবার যুক্ত হও
+        peer.on("disconnected", function () { try { peer.reconnect(); } catch (e) {} });
+        peer.on("error", function (e) {
+          var t = (e && e.type) || "error";
+          if (t === "unavailable-id" && lobby.active && lobby.role === "host" && !lobby.joined && hostTries < 6) {
+            // এই কোডটা সার্ভারে অন্য কেউ নিয়ে রেখেছে — নতুন কোড বানিয়ে নিজে নিজে আবার চেষ্টা
+            try { peer.destroy(); } catch (err) {}
+            suffix = String(Math.floor(100000 + Math.random() * 900000));
+            lobby.code = "BD-LIVE-" + suffix;
+            $("lobbyCode").textContent = lobby.code;
+            lobbyMsg("কোডটা অন্য রুমের সাথে মিলে গেছে — নতুন কোড বানানো হচ্ছে…");
+            setTimeout(function () { if (lobby.active && lobby.role === "host" && !lobby.joined) createHostPeer(); }, 600);
+            return;
+          }
+          lobbyMsg(t === "unavailable-id" ? "কোড নিয়ে সমস্যা — রুম ছেড়ে আবার তৈরি করো।" : "সমস্যা হয়েছে (" + t + ") — ইন্টারনেট চেক করে আবার চেষ্টা করো।");
+        });
+      }
+      createHostPeer();
     });
     $("btnJoinLive").addEventListener("click", function () {
       audio();
       if (typeof Peer === "undefined") { $("liveMsg").textContent = "PeerJS লোড হয়নি — ইন্টারনেট চেক করো।"; return; }
       var raw = String($("joinLiveCode").value || "").trim().toUpperCase();
-      var mm = /(\d{4})/.exec(raw);
-      if (!mm) { $("liveMsg").textContent = "লাইভ কোড ঠিক না — যেমন BD-LIVE-4821 লেখো।"; return; }
+      var mm = /(\d{4,6})/.exec(raw);
+      if (!mm) { $("liveMsg").textContent = "লাইভ কোড ঠিক না — যেমন BD-LIVE-482913 লেখো।"; return; }
       leaveRoom(true);
       var peer = new Peer();
       G.online = { role: "guest", peer: peer, conn: null }; G.isGuest = true;
       $("liveMsg").textContent = "";
       openLobby("guest", "BD-LIVE-" + mm[1]);
-      lobby.joinTimer = setTimeout(function () {
-        if (lobby.active && !lobby.connected) lobbyMsg("হোস্টকে পাওয়া যাচ্ছে না — কোড ঠিক আছে কিনা, আর হোস্ট রুম খুলে রেখেছে কিনা দেখো।");
-      }, 20000);
-      peer.on("open", function () {
-        var conn = peer.connect("bd-badminton-live-" + mm[1], { reliable: true });
+      var targetId = "bd-badminton-live-" + mm[1];
+      var tries = 0, retryTimer = null;
+      function tryConnect() {
+        if (!lobby.active || lobby.role !== "guest" || lobby.connected) return;
+        tries++;
+        var conn = peer.connect(targetId, { reliable: true });
         G.online.conn = conn;
-        conn.on("open", function () { lobby.connected = true; wireLiveConn(conn, false); conn.send({ t: "hello" }); setOnlineStatus("হোস্টের সাথে যুক্ত — লবি খুলছে…"); });
-      });
+        conn.on("open", function () {
+          if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+          lobby.connected = true; wireLiveConn(conn, false); conn.send({ t: "hello" }); setOnlineStatus("হোস্টের সাথে যুক্ত — লবি খুলছে…");
+        });
+      }
+      peer.on("open", function () { tryConnect(); });
+      peer.on("disconnected", function () { try { peer.reconnect(); } catch (e) {} });
       peer.on("error", function (e) {
         var t = (e && e.type) || "error";
-        $("liveMsg").textContent = "জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো, হোস্ট রুম খোলা আছে কিনা দেখো।";
-        if (lobby.active) lobbyMsg("জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো।");
+        // peer-unavailable মানে হোস্টের রুমটা এই মুহূর্তে সার্ভারে নেই — হোস্ট একটু দেরিতে রুম খুলতে পারে,
+        // বা তার সংযোগ একটু কেটে গেছে। একবারে হাল না ছেড়ে নিজে নিজে কয়েকবার আবার চেষ্টা করো।
+        if ((t === "peer-unavailable" || t === "network") && lobby.active && lobby.role === "guest" && !lobby.connected && tries < 12) {
+          lobbyMsg("হোস্টকে পাওয়া যাচ্ছে না — আবার চেষ্টা হচ্ছে… (চেষ্টা " + tries + ")");
+          if (retryTimer) clearTimeout(retryTimer);
+          retryTimer = setTimeout(tryConnect, 2500);
+          return;
+        }
+        if (t === "peer-unavailable" || t === "network") {
+          $("liveMsg").textContent = "জয়েন হয়নি — অনেকবার চেষ্টা করেও হোস্টকে পাওয়া যায়নি। হোস্টকে বলো রুমটা খোলা রেখে নতুন কোড পাঠাতে, তারপর আবার জয়েন করো।";
+          if (lobby.active) lobbyMsg("হোস্টকে পাওয়া যায়নি — হোস্ট রুম খুলেছে কিনা নিশ্চিত হয়ে রুম ছেড়ে আবার জয়েন করো।");
+        } else {
+          $("liveMsg").textContent = "জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো, হোস্ট রুম খোলা আছে কিনা দেখো।";
+          if (lobby.active) lobbyMsg("জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো।");
+        }
       });
+      lobby.joinTimer = setTimeout(function () {
+        if (lobby.active && !lobby.connected) lobbyMsg("হোস্টকে পাওয়া যাচ্ছে না — কোড ঠিক আছে কিনা, আর হোস্ট রুম খুলে রেখেছে কিনা দেখো।");
+      }, 45000);
+    });
+    // ট্যাব/অ্যাপ থেকে ফিরে এলে ছিন্ন সার্ভার-সংযোগ নিজে নিজে আবার জোড়া লাগাও (কোড শেয়ার করতে অ্যাপ বদলালেই আগের সংস্করণে রুম মরে যেত)
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible" && G.online && G.online.peer && G.online.peer.disconnected) { try { G.online.peer.reconnect(); } catch (e) {} }
     });
 
     $("btnStart").addEventListener("click", function () { audio(); G.isGuest = false; if (G.online && G.online.role !== "host") G.online = null; startMatch(); });
