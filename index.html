@@ -273,6 +273,7 @@
       #previewBar{position:fixed;left:50%;bottom:max(16px, env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:10px;background:rgba(5,12,8,.88);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 10px 8px 18px;font-size:14px;z-index:30;backdrop-filter:blur(6px);white-space:nowrap;max-width:94vw}
       #previewBar.on{display:flex}
       #previewBar button{border:none;background:var(--green-bright);color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700;min-height:38px}
+      #previewBar #btnPvVenue, #previewBar #btnPvChar{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
       .seg .dotsw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid rgba(255,255,255,.35)}
       @media (max-width: 620px) {
         #arealbl { display: none; }
@@ -376,7 +377,7 @@
       <div id="keyhints"><b>W A S D</b> দৌড় &nbsp;·&nbsp; <b>Space</b> স্ম্যাশ &nbsp;·&nbsp; <b>K</b> ক্লিয়ার &nbsp;·&nbsp; <b>J</b> ড্রপ &nbsp;·&nbsp; <b>L</b> ড্রাইভ &nbsp;·&nbsp; <b>C</b> ক্যামেরা &nbsp;·&nbsp; <b>R</b> রিপ্লে &nbsp;·&nbsp; <b>F</b> ফুলস্ক্রিন &nbsp;·&nbsp; <b>Esc</b> বিরতি</div>
     </div>
 
-    <div id="previewBar"><span>লাইভ 3D প্রিভিউ — ক্যামেরা মাঠ ঘুরে দেখাচ্ছে</span><button id="btnPreviewBack" type="button">মেনুতে ফিরো</button></div>
+    <div id="previewBar"><span id="previewTxt">লাইভ 3D প্রিভিউ — ক্যামেরা মাঠ ঘুরে দেখাচ্ছে</span><button id="btnPvVenue" type="button">পরের মাঠ</button><button id="btnPvChar" type="button">চরিত্র বদলাও</button><button id="btnPreviewBack" type="button">মেনুতে ফিরো</button></div>
 
     <!-- NAME GATE — ওয়েবসাইট খুললেই সবার আগে নাম লিখতে হবে, নাম না দিলে মেনু খোলে না -->
     <div class="overlay on" id="nameOv">
@@ -442,6 +443,8 @@
           <button class="seg" type="button" data-stad="beach">কক্সবাজার সৈকত<small>সমুদ্র, বালি, সৈকতের ছাতা</small></button>
           <button class="seg" type="button" data-stad="rooftop">ঢাকার ছাদ<small>শহরের স্কাইলাইন, পানির ট্যাংকি</small></button>
           <button class="seg" type="button" data-stad="tea">সিলেট চা বাগান<small>সবুজ চা-সারি, চা ঘর</small></button>
+          <button class="seg" type="button" data-stad="park">রমনা পার্ক<small>লেক, বটগাছ, বেঞ্চ, হাঁটার পথ</small></button>
+          <button class="seg" type="button" data-stad="haat">গ্রামের হাটবাজার<small>রঙিন দোকান, হাটের ভিড়</small></button>
         </div>
 
         <div class="lbl">কোর্টের রং</div>
@@ -667,7 +670,7 @@
     var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.16;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     stage.appendChild(renderer.domElement);
@@ -760,6 +763,14 @@
         skyClouds.forEach(function (c) { c.visible = tk !== "night"; });
         rainbow.visible = tk === "day" && (typeof G === "undefined" || !G.weather || G.weather === "clear");
       }
+      // রাতের আলো — বাইরের মাঠে ফ্লাডলাইট খুঁটি, আর দুই খেলোয়াড়ের চারপাশে আসল আলোর আভা (সব মাঠে)
+      if (floodGroup) floodGroup.visible = outdoor && tk !== "day";
+      if (lampHeadMat) lampHeadMat.emissiveIntensity = tk === "night" ? 2.4 : (tk === "evening" ? 1.1 : 0.25);
+      var poolO = tk === "night" ? 0.5 : (tk === "evening" ? 0.16 : 0);
+      if (poolMat) poolMat.opacity = poolO;
+      var pInt = tk === "night" ? 26 : (tk === "evening" ? 8 : 0);
+      if (pLight1) { pLight1.intensity = pInt; pLight2.intensity = pInt; }
+      if (pool1) { pool1.visible = poolO > 0.01; pool2.visible = poolO > 0.01; }
     }
 
     function resize() {
@@ -780,6 +791,9 @@
     var QORDER = ["low", "medium", "high", "ultra"];
     /* বিল্ডারদের ভরা গ্লোবাল রেফারেন্স */
     var lampGlow = null, crowdMesh = null, crowdHead = null, crowdTotal = 0, crowdBase = [], specAnim = [];
+    var netMeshG = null, netGeoG = null, netBasePos = null, netTapeG = null, netWob = 0, netHitX = 0;
+    var floodGroup = null, lampHeadMat = null, poolMat = null, pool1 = null, pool2 = null, pLight1 = null, pLight2 = null;
+    var parkGroup = null, haatGroup = null;
     var courtMat = null, surroundMat = null, stadiumGroup = null, fieldGroup = null, schoolGroup = null, riverGroup = null, beachGroup = null, roofGroup = null, teaGroup = null;
     var boardCtx = null, boardTex = null;
     function applyQuality() {
@@ -872,6 +886,15 @@
           g.strokeStyle = "rgba(90,55,20,0.18)";
           for (var x = 0; x <= w; x += 128) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
         }
+        // মাঝখানে হালকা আলোর আভা + সেন্টার এমব্লেম — কোর্টটা প্রিমিয়াম দেখায়
+        var cg = g.createRadialGradient(w / 2, h / 2, 30, w / 2, h / 2, h * 0.42);
+        cg.addColorStop(0, "rgba(255,255,255,0.10)"); cg.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = cg; g.fillRect(0, 0, w, h);
+        g.strokeStyle = "rgba(255,255,255,0.16)"; g.lineWidth = 5;
+        g.beginPath(); g.arc(w / 2, h / 2, 74, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = "rgba(255,255,255,0.13)";
+        g.font = "700 44px 'Hind Siliguri', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("ব্যাডমিন্টন বিডি", w / 2, h / 2);
       });
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       return t;
@@ -899,11 +922,13 @@
       river:  { name: "নদীর পাড়ের মাঠ", bg: 0xf6bd7f, fogC: 0xf2c48d, fogNear: 40, fogFar: 115, hemi: 0.95, hemiC: 0xffe3c0, key: 40, surround: 0x4a8f4f },
       beach:  { name: "কক্সবাজার সমুদ্র সৈকত", bg: 0x9fd8ef, fogC: 0xbfe6f5, fogNear: 45, fogFar: 130, hemi: 1.15, hemiC: 0xeaf6ff, key: 46, surround: 0xd9b878 },
       rooftop:{ name: "ঢাকার ছাদ", bg: 0x87b5dd, fogC: 0xbcd6ee, fogNear: 50, fogFar: 140, hemi: 1.05, hemiC: 0xeaf6ff, key: 42, surround: 0x8a8d90 },
-      tea:    { name: "সিলেট চা বাগান", bg: 0xa5d8a0, fogC: 0xc4e6c0, fogNear: 45, fogFar: 125, hemi: 1.1, hemiC: 0xeaf6ff, key: 44, surround: 0x3e7d32 }
+      tea:    { name: "সিলেট চা বাগান", bg: 0xa5d8a0, fogC: 0xc4e6c0, fogNear: 45, fogFar: 125, hemi: 1.1, hemiC: 0xeaf6ff, key: 44, surround: 0x3e7d32 },
+      park:   { name: "রমনা পার্ক", bg: 0x9fd3f0, fogC: 0xc2e2f7, fogNear: 45, fogFar: 130, hemi: 1.08, hemiC: 0xeaf6ff, key: 43, surround: 0x3f9142 },
+      haat:   { name: "গ্রামের হাটবাজার", bg: 0xf2cf9a, fogC: 0xf5d9a8, fogNear: 42, fogFar: 120, hemi: 1.0, hemiC: 0xffe9c4, key: 42, surround: 0x8a6f42 }
     };
     function applyVenue() {
       var V = VENUES[venue] || VENUES.indoor;
-      var groups = { indoor: stadiumGroup, field: fieldGroup, school: schoolGroup, river: riverGroup, beach: beachGroup, rooftop: roofGroup, tea: teaGroup };
+      var groups = { indoor: stadiumGroup, field: fieldGroup, school: schoolGroup, river: riverGroup, beach: beachGroup, rooftop: roofGroup, tea: teaGroup, park: parkGroup, haat: haatGroup };
       for (var k in groups) if (groups[k]) groups[k].visible = (k === venue);
       scene.background.setHex(V.bg);
       scene.fog.color.setHex(V.fogC);
@@ -928,6 +953,8 @@
       beachGroup = new THREE.Group(); beachGroup.visible = false; world.add(beachGroup);
       roofGroup = new THREE.Group(); roofGroup.visible = false; world.add(roofGroup);
       teaGroup = new THREE.Group(); teaGroup.visible = false; world.add(teaGroup);
+      parkGroup = new THREE.Group(); parkGroup.visible = false; world.add(parkGroup);
+      haatGroup = new THREE.Group(); haatGroup.visible = false; world.add(haatGroup);
       // চারপাশের মেঝে (গাঢ় সবুজ রান-অফ)
       surroundMat = mat(0x0e4d2c, 0.95);
       var surround = new THREE.Mesh(new THREE.PlaneGeometry(30, 34), surroundMat);
@@ -975,7 +1002,9 @@
       var netMesh = new THREE.Mesh(netGeo,
         new THREE.MeshStandardMaterial({ map: netTex, transparent: true, side: THREE.DoubleSide, roughness: 0.9, alphaTest: 0.08, depthWrite: false }));
       netMesh.position.set(0, COURT.NET_H - 0.38, 0); netMesh.renderOrder = 2; world.add(netMesh);
+      netMeshG = netMesh; netGeoG = netGeo; netBasePos = netGeo.attributes.position.array.slice();
       var tape = box(COURT.W + 0.72, 0.06, 0.025, mat(0xffffff, 0.5), 0, COURT.NET_H - 0.03, 0, false); world.add(tape);
+      netTapeG = tape;
       var strap = box(0.05, COURT.NET_H - 0.05, 0.012, mat(0xf0f0f0, 0.6), 0, (COURT.NET_H - 0.05) / 2, 0, false); world.add(strap);
 
       // আম্পায়ারের চেয়ার
@@ -1363,6 +1392,99 @@
         var teSide = tei % 2 === 0 ? -1 : 1;
         specFigure(teSide * rand(7.0, 7.9), rand(-8.5, 8.5), teSide < 0 ? Math.PI / 2 : -Math.PI / 2, teaGroup);
       }
+
+      /* ---------- রমনা পার্ক ---------- */
+      var pGrass = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mat(0x3f9142, 1));
+      if (grass) pGrass.material = grass.material;
+      pGrass.rotation.x = -Math.PI / 2; pGrass.position.y = -0.04; pGrass.receiveShadow = true; parkGroup.add(pGrass);
+      var pDirt = new THREE.Mesh(new THREE.PlaneGeometry(COURT.SUR_W + 3.4, COURT.SUR_L + 3.4), mat(0xa8895a, 1));
+      pDirt.rotation.x = -Math.PI / 2; pDirt.position.y = -0.015; pDirt.receiveShadow = true; parkGroup.add(pDirt);
+      var lake = new THREE.Mesh(new THREE.PlaneGeometry(64, 11), mat(0x2e6f8e, 0.18, 0.2));
+      lake.rotation.x = -Math.PI / 2; lake.position.set(0, -0.01, -22); parkGroup.add(lake);
+      parkGroup.add(box(64, 1.2, 3.5, mat(0x2e7d32, 1), 0, 0.25, -29, false));
+      var pathMat = mat(0xb06a4a, 1);
+      var path1 = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 46), pathMat);
+      path1.rotation.x = -Math.PI / 2; path1.position.set(-8.6, -0.005, 0); path1.receiveShadow = true; parkGroup.add(path1);
+      var path2 = path1.clone(); path2.position.x = 8.6; parkGroup.add(path2);
+      tree(-13, -12, 2.1, parkGroup); tree(13.5, -11, 1.9, parkGroup); tree(-14, 10, 1.7, parkGroup);
+      tree(14, 12, 2.0, parkGroup); tree(-10, 16, 1.3, parkGroup); tree(10.5, -16, 1.4, parkGroup);
+      [-1, 1].forEach(function (s) {
+        for (var pb = 0; pb < 3; pb++) {
+          var bg4 = new THREE.Group();
+          bg4.add(box(2.2, 0.07, 0.42, benchMat, 0, 0.45, 0));
+          bg4.add(box(2.2, 0.4, 0.06, benchMat, 0, 0.75, -0.2));
+          bg4.add(box(0.07, 0.45, 0.4, benchMat, -0.95, 0.22, 0)); bg4.add(box(0.07, 0.45, 0.4, benchMat, 0.95, 0.22, 0));
+          bg4.position.set(s * 7.4, 0, -6 + pb * 6); bg4.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2; parkGroup.add(bg4);
+        }
+      });
+      [[-7.6, -7], [7.6, -7], [-7.6, 7], [7.6, 7]].forEach(function (lp) {
+        parkGroup.add(cyl(0.045, 0.06, 3.4, mat(0x2a3238, 0.5, 0.4), lp[0], 1.7, lp[1], 8));
+        var lb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), mat(0xfff6d8, 0.4, 0, { emissive: 0xffe9a8, emissiveIntensity: 0.7 }));
+        lb.position.set(lp[0], 3.45, lp[1]); parkGroup.add(lb);
+      });
+      for (var pai = 0; pai < 16; pai++) {
+        var paSide = pai % 2 === 0 ? -1 : 1;
+        specFigure(paSide * rand(7.0, 8.1), rand(-8.5, 8.5), paSide < 0 ? Math.PI / 2 : -Math.PI / 2, parkGroup);
+      }
+
+      /* ---------- গ্রামের হাটবাজার ---------- */
+      var hDirt = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mat(0xa8834f, 1));
+      hDirt.rotation.x = -Math.PI / 2; hDirt.position.y = -0.04; hDirt.receiveShadow = true; haatGroup.add(hDirt);
+      var hCourt = new THREE.Mesh(new THREE.PlaneGeometry(COURT.SUR_W + 4, COURT.SUR_L + 4), mat(0x9a7b4f, 1));
+      hCourt.rotation.x = -Math.PI / 2; hCourt.position.y = -0.015; hCourt.receiveShadow = true; haatGroup.add(hCourt);
+      function stall(x, z, rotY, roofC) {
+        var sg = new THREE.Group();
+        var poleM = mat(0x8a6a42, 0.9);
+        [[-1.3, -0.8], [1.3, -0.8], [-1.3, 0.8], [1.3, 0.8]].forEach(function (pp) { sg.add(cyl(0.04, 0.04, 2.3, poleM, pp[0], 1.15, pp[1], 6)); });
+        sg.add(box(2.9, 0.12, 1.9, mat(0x7a5a34, 0.9), 0, 0.95, 0));
+        var roofS = box(3.3, 0.07, 2.4, mat(roofC, 0.85), 0, 2.42, 0); roofS.rotation.x = 0.16; sg.add(roofS);
+        var goods = [0xf42a41, 0xffc72c, 0x00a651, 0x4f7ad9, 0xef8fb5, 0xff8c42];
+        for (var gi2 = 0; gi2 < 5; gi2++) {
+          var gd = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 7), mat(goods[gi2 % goods.length], 0.7));
+          gd.position.set(-1.1 + gi2 * 0.55, 1.95, 0.95); gd.castShadow = true; sg.add(gd);
+        }
+        var sack = new THREE.Mesh(new THREE.SphereGeometry(0.32, 9, 7), mat(0xcbb489, 1));
+        sack.scale.y = 0.8; sack.position.set(-0.9, 0.24, 1.35); sack.castShadow = true; sg.add(sack);
+        sg.add(box(0.55, 0.4, 0.55, mat(0x9a6a35, 0.9), 0.75, 0.2, 1.3));
+        sg.position.set(x, 0, z); sg.rotation.y = rotY; haatGroup.add(sg);
+      }
+      stall(-8.6, -6.5, Math.PI / 2, 0xd94f4f); stall(-8.6, 0.5, Math.PI / 2, 0x14467c); stall(-8.6, 7, Math.PI / 2, 0x00a651);
+      stall(8.6, -6, -Math.PI / 2, 0xffc72c); stall(8.6, 1, -Math.PI / 2, 0x7a1f2b); stall(8.6, 7.5, -Math.PI / 2, 0x0e7d86);
+      stall(0, -13.5, 0, 0xef8fb5); stall(-6, 13.8, Math.PI, 0x4f7ad9); stall(6.5, 13.8, Math.PI, 0xf42a41);
+      var haatT = textTexture(512, 128, function (g, w, h) { g.fillStyle = "#7a1220"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "700 54px 'Hind Siliguri', sans-serif"; g.textAlign = "center"; g.fillText("গ্রামের হাটবাজার", w / 2, 84); });
+      var haatSign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.05), new THREE.MeshStandardMaterial({ map: haatT, side: THREE.DoubleSide, roughness: 0.8 }));
+      haatSign.position.set(0, 2.6, -14.6); haatGroup.add(haatSign);
+      haatGroup.add(box(0.09, 2.6, 0.09, mat(0x5a3a20, 0.9), -1.9, 1.3, -14.6)); haatGroup.add(box(0.09, 2.6, 0.09, mat(0x5a3a20, 0.9), 1.9, 1.3, -14.6));
+      tree(-15, -13, 1.3, haatGroup); tree(15.5, -12, 1.15, haatGroup); tree(-16, 12, 1.2, haatGroup); tree(16, 13, 1.05, haatGroup);
+      for (var hai = 0; hai < 20; hai++) {
+        var haSide = hai % 2 === 0 ? -1 : 1;
+        specFigure(haSide * rand(7.0, 8.2), rand(-9, 9), haSide < 0 ? Math.PI / 2 : -Math.PI / 2, haatGroup);
+      }
+
+      /* ---------- রাতের আলো — ফ্লাডলাইট খুঁটি + খেলোয়াড়ের চারপাশে আলোর আভা ---------- */
+      floodGroup = new THREE.Group(); floodGroup.visible = false; world.add(floodGroup);
+      lampHeadMat = mat(0xfff6d8, 0.35, 0, { emissive: 0xfff2c0, emissiveIntensity: 0.25 });
+      [[-4.6, -8.6], [4.6, -8.6], [-4.6, 8.6], [4.6, 8.6]].forEach(function (fp) {
+        floodGroup.add(cyl(0.06, 0.09, 5.2, mat(0x39424a, 0.5, 0.4), fp[0], 2.6, fp[1], 10));
+        var hdLamp = box(0.55, 0.22, 0.3, lampHeadMat, fp[0], 5.25, fp[1], false);
+        hdLamp.lookAt(0, 0.6, 0); floodGroup.add(hdLamp);
+        var gs = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.75 }));
+        gs.scale.set(3.2, 3.2, 1); gs.position.set(fp[0], 5.2, fp[1]); floodGroup.add(gs);
+      });
+      var poolTex = textTexture(128, 128, function (g, w, h) {
+        var gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+        gr.addColorStop(0, "rgba(255,244,200,0.85)"); gr.addColorStop(0.55, "rgba(255,240,190,0.32)"); gr.addColorStop(1, "rgba(255,240,190,0)");
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      });
+      poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      function mkPool() {
+        var pm = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), poolMat);
+        pm.rotation.x = -Math.PI / 2; pm.position.y = 0.03; pm.renderOrder = 1; pm.visible = false; world.add(pm);
+        return pm;
+      }
+      pool1 = mkPool(); pool2 = mkPool();
+      pLight1 = new THREE.PointLight(0xfff1c4, 0, 9, 1.5); pLight1.position.set(0, 2.3, 3.4); world.add(pLight1);
+      pLight2 = new THREE.PointLight(0xfff1c4, 0, 9, 1.5); pLight2.position.set(0, 2.3, -3.4); world.add(pLight2);
     })();
 
     /* ---------------- চরিত্র তালিকা — লুক + আসল স্ট্যাটস ---------------- */
@@ -1404,6 +1526,11 @@
 
       var hips = new THREE.Group(); hips.position.y = 0.98; g.add(hips);
       var torso = box(0.46, 0.58, 0.26, new THREE.MeshStandardMaterial({ map: patternTexture(cfg), roughness: 0.72 }), 0, 0.28, 0); hips.add(torso);
+      hips.add(box(0.3, 0.055, 0.27, mat(cfg.band, 0.7), 0, 0.565, 0)); // জার্সির কলার
+      [-1, 1].forEach(function (s) { // কাঁধ — গোল, যাতে হাতের জোড়া মসৃণ দেখায়
+        var sh2 = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), jersey);
+        sh2.position.set(s * 0.27, 0.52, 0); sh2.castShadow = true; hips.add(sh2);
+      });
       hips.add(box(0.47, 0.08, 0.27, mat(cfg.band, 0.7), 0, 0.1, 0)); // জার্সির ব্যান্ড স্ট্রাইপ
       // জার্সির নম্বর
       var numTex = textTexture(128, 128, function (ctx, w, h) {
@@ -1415,6 +1542,7 @@
       numPlane.position.set(0, 0.3, cfg.facing * 0.135); if (cfg.facing < 0) numPlane.rotation.y = Math.PI;
       hips.add(numPlane);
       hips.add(box(0.4, 0.2, 0.24, shorts, 0, -0.06, 0)); // শর্টস
+      [-1, 1].forEach(function (s) { hips.add(box(0.03, 0.19, 0.25, mat(cfg.band, 0.7), s * 0.2, -0.06, 0)); }); // শর্টসের পাশের স্ট্রাইপ
 
       var headG = new THREE.Group(); headG.position.set(0, 0.68, 0); hips.add(headG);
       var head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 13), skin);
@@ -1450,6 +1578,10 @@
         brow.rotation.z = -s * 0.18; headG.add(brow);
       });
       headG.add(box(0.05, 0.011, 0.01, mat(0x7a4433, 0.6), 0, 0.038, -cfg.facing * 0.126));
+      [-1, 1].forEach(function (s) { // কান
+        var ear = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 7), skin);
+        ear.position.set(s * 0.132, 0.12, 0); ear.scale.z = 0.55; headG.add(ear);
+      });
       hips.add(cyl(0.05, 0.055, 0.1, skin, 0, 0.6, 0, 10)); // গলা
 
       function limb(w, len, material) {
@@ -1472,6 +1604,11 @@
       var foreL = limb(0.085, 0.38, skin), foreR = limb(0.085, 0.38, skin);
       foreL.position.y = -0.4; foreR.position.y = -0.4; armL.add(foreL); armR.add(foreR);
       foreR.add(box(0.105, 0.07, 0.105, mat(cfg.band, 0.7), 0, -0.05, 0)); // র‍্যাকেট হাতে রিস্টব্যান্ড
+      foreL.add(box(0.1, 0.05, 0.1, mat(cfg.band, 0.7), 0, -0.02, 0)); // বাম হাতের স্লিভ ট্রিম
+      [foreL, foreR].forEach(function (f) { // হাতের তালু — গোল হাত, যাতে মারার সময় হাতটা স্পষ্ট বোঝা যায়
+        var palm = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), skin);
+        palm.position.set(0, -0.4, 0); palm.scale.y = 1.25; palm.castShadow = true; f.add(palm);
+      });
       armL.rotation.z = 0.25; armR.rotation.z = -0.3; foreL.rotation.x = -0.5; foreR.rotation.x = -0.7;
 
       // র‍্যাকেট (ডান হাতে)
@@ -1598,7 +1735,56 @@
       shuttle.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
     })();
     world.add(shuttle);
-    var SH = { pos: new THREE.Vector3(0, 1, 3), vel: new THREE.Vector3(), live: false, lastHit: null, prevZ: 0, spin: 0 };
+    var SH = { pos: new THREE.Vector3(0, 1, 3), vel: new THREE.Vector3(), live: false, lastHit: null, prevZ: 0, spin: 0, curve: 0 };
+
+    /* হিট স্পার্ক — র‍্যাকেটে লাগলেই ঝলক, যাতে মারাটা চোখে স্পষ্ট পড়ে */
+    var sparkTex = textTexture(128, 128, function (g, w, h) {
+      var gr = g.createRadialGradient(64, 64, 2, 64, 64, 62);
+      gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(0.35, "rgba(255,230,150,0.55)"); gr.addColorStop(1, "rgba(255,220,120,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    });
+    var sparks = [];
+    for (var spk = 0; spk < 5; spk++) {
+      var ssp = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+      ssp.visible = false; ssp.scale.set(0.4, 0.4, 1); world.add(ssp);
+      sparks.push({ spr: ssp, t: 1e9, big: false });
+    }
+    var sparkIdx = 0;
+    function spawnSpark(x, y, z, big) {
+      var s = sparks[sparkIdx]; sparkIdx = (sparkIdx + 1) % sparks.length;
+      s.t = 0; s.big = !!big; s.spr.position.set(x, y, z); s.spr.visible = true;
+    }
+    function updateSparks(dt) {
+      for (var i = 0; i < sparks.length; i++) {
+        var s = sparks[i];
+        if (s.t > 0.25) { if (s.spr.visible) s.spr.visible = false; continue; }
+        s.t += dt;
+        var k = clamp(s.t / 0.22, 0, 1), sc = (s.big ? 0.55 : 0.34) + k * (s.big ? 1.5 : 0.9);
+        s.spr.scale.set(sc, sc, 1);
+        s.spr.material.opacity = 0.95 * (1 - k);
+      }
+    }
+    /* শাটলের ট্রেইল — দ্রুত শটে পেছনে হালকা আলোর লেজ, গতি চোখে ধরা পড়ে */
+    var TRAIL_N = 16, trailArr = [];
+    var trailGeo = new THREE.BufferGeometry();
+    var trailPosA = new Float32Array(TRAIL_N * 3), trailColA = new Float32Array(TRAIL_N * 3);
+    for (var ti2 = 0; ti2 < TRAIL_N; ti2++) {
+      var tf = 1 - ti2 / (TRAIL_N - 1);
+      trailColA[ti2 * 3] = tf * 0.9; trailColA[ti2 * 3 + 1] = tf * 0.95; trailColA[ti2 * 3 + 2] = tf * 0.8;
+      trailArr.push(new THREE.Vector3(0, -5, 0));
+    }
+    trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPosA, 3));
+    trailGeo.setAttribute("color", new THREE.BufferAttribute(trailColA, 3));
+    var trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+    trailLine.frustumCulled = false; world.add(trailLine);
+    function updateTrail() {
+      var sp = SH.vel.length();
+      if (SH.live && sp > 6) { trailArr.pop(); trailArr.unshift(SH.pos.clone()); }
+      else { for (var i = 0; i < TRAIL_N; i++) trailArr[i].copy(SH.pos); }
+      for (var j = 0; j < TRAIL_N; j++) { trailPosA[j * 3] = trailArr[j].x; trailPosA[j * 3 + 1] = trailArr[j].y; trailPosA[j * 3 + 2] = trailArr[j].z; }
+      trailGeo.attributes.position.needsUpdate = true;
+      trailLine.visible = SH.live && sp > 6;
+    }
 
     /* শাটল / ফেদার অপশন — ১০টা (রং + গতির হালকা পার্থক্য) */
     var SHUTTLES = [
@@ -1626,9 +1812,9 @@
 
     /* ---------------- গেম স্টেট ---------------- */
     var DIFFS = {
-      easy:   { name: "রফিক",   speed: 4.0, react: 0.30, err: 0.19, shotErr: 0.10, smashP: 0.18, reach: 1.85, place: 0.3 },
-      medium: { name: "তানভীর", speed: 5.2, react: 0.15, err: 0.09, shotErr: 0.05, smashP: 0.38, reach: 1.95, place: 0.55 },
-      hard:   { name: "আরিফ",   speed: 6.4, react: 0.05, err: 0.03, shotErr: 0.015, smashP: 0.55, reach: 2.1, place: 0.8 }
+      easy:   { name: "রফিক",   speed: 4.7, react: 0.22, err: 0.12, shotErr: 0.07, smashP: 0.28, reach: 1.95, place: 0.45 },
+      medium: { name: "তানভীর", speed: 5.8, react: 0.10, err: 0.06, shotErr: 0.035, smashP: 0.5, reach: 2.05, place: 0.7 },
+      hard:   { name: "আরিফ",   speed: 7.0, react: 0.03, err: 0.015, shotErr: 0.008, smashP: 0.68, reach: 2.2, place: 0.95 }
     };
     var G = {
       screen: "menu", mode: "cpu", diff: "medium",
@@ -1823,9 +2009,15 @@
         else { T = rand(0.5, 0.65); peak = -1.2; tgt.z = s * -rand(1.2, 2.2); } // নেটে
       }
       SH.vel.copy(solveShot(from, tgt, T, peak));
+      // বাঁকানো শট — স্লাইস/স্পিনে শাটল পাশে বাঁকে, শুধু সোজা যায় না (দৌড়ে মারলে বাঁক বেশি)
+      var slice = kind === "drop" ? rand(-0.9, 0.9) : kind === "clear" ? rand(-0.55, 0.55) : kind === "smash" ? rand(-0.3, 0.3) : rand(-0.5, 0.5);
+      SH.curve = clamp(shooter.vx * 0.38 + slice, -2.1, 2.1);
+      SH.spin = SH.curve * 7;
       SH.lastHit = shooter; SH.live = true; G.rallyHits++;
       shooter.swingT = 0.28; shooter.swingKind = kind;
+      spawnSpark(from.x, from.y, from.z, kind === "smash");
       sndHit(kind === "smash");
+      if (kind === "smash") noiseBurst(0.16, 0.16, 480);
       if (shooter === P1 && navigator.vibrate) navigator.vibrate(kind === "smash" ? 35 : 12);
       if (kind === "smash" && shooter === P1) { G.smashCount++; banner("স্ম্যাশ!", "", 650); }
     }
@@ -1837,6 +2029,7 @@
       target.z = -s * rand(COURT.SVC + 0.8, COURT.SVC + 2.6);
       var from = SH.pos.clone();
       SH.vel.copy(solveShot(from, target, rand(0.85, 1.0), 0.9));
+      SH.curve = rand(-0.35, 0.35); SH.spin = SH.curve * 7;
       SH.lastHit = server; SH.live = true;
       server.swingT = 0.28; server.swingKind = "drop";
       G.state = "rally"; showHint(false); $("btnServe").className = "shotbtn serve";
@@ -1916,6 +2109,7 @@
       if (!G.keepLiveNames) G.liveNames = null;
       G.keepLiveNames = false;
       G.replay = false; replayState = null; $("replayBar").className = ""; $("previewBar").className = "";
+      if (typeof preview !== "undefined") preview.on = false;
       P1.stam = 1; P2.stam = 1; comment("");
       G.score = [0, 0]; G.sets = [0, 0]; G.setHistory = []; G.server = 0; G.matchOver = false;
       G.maxRally = 0; G.smashCount = 0;
@@ -1964,17 +2158,21 @@
           else if (P1.z < 1.7) G.cpuPlan.shot = r < 0.55 ? "drop" : (r < 0.8 ? "drive" : "clear");
           else G.cpuPlan.shot = r < 0.38 ? "clear" : (r < 0.68 ? "drop" : "drive");
         }
-        if (G.cpuPlan) moveAI(P2, clamp(G.cpuPlan.x, -2.9, 2.9), clamp(G.cpuPlan.z, -6.6, -0.3), D.speed, dt);
+        if (G.cpuPlan) {
+          // দূরে থাকলে স্প্রিন্ট — লাফিয়ে/ছুটে গিয়ে ধরে
+          var pdx = G.cpuPlan.x - P2.x, pdz = G.cpuPlan.z - P2.z, pd = Math.sqrt(pdx * pdx + pdz * pdz);
+          moveAI(P2, clamp(G.cpuPlan.x, -2.9, 2.9), clamp(G.cpuPlan.z, -6.6, -0.3), D.speed * (pd > 2.1 ? 1.25 : 1), dt);
+        }
         // মারার সময়
         var dx = SH.pos.x - P2.x, dz = SH.pos.z - P2.z;
-        if (Math.sqrt(dx * dx + dz * dz) < (D.reach || 1.75) && SH.pos.z < 0.2 && SH.pos.y < 3.1 && G.cpuTimer <= -D.react * 0.4) {
-          if (Math.random() < D.err * 0.55) { /* ইচ্ছে করে দেরি — মিস */ }
+        if (Math.sqrt(dx * dx + dz * dz) < (D.reach || 1.75) && SH.pos.z < 0.2 && SH.pos.y < 3.3 && G.cpuTimer <= -D.react * 0.4) {
+          if (Math.random() < D.err * 0.3) { /* মাঝে মাঝে দেরি — মিস */ }
           else doHit(P2, G.cpuPlan ? G.cpuPlan.shot : "drive");
           G.cpuPlan = null; G.cpuTimer = D.react;
         }
       } else {
         G.cpuPlan = null; G.cpuTimer = D.react;
-        moveAI(P2, P2.x * 0.9, -3.3, D.speed * 0.92, dt);
+        moveAI(P2, P2.x * 0.9, -3.3, D.speed, dt);
       }
     }
     function moveAI(p, tx, tz, speed, dt) {
@@ -2181,14 +2379,14 @@
     });
 
     /* ---------- চ্যালেঞ্জ / রুম কোড — কোডের ভেতরেই চরিত্র + মাঠ + লেভেল ---------- */
-    var VENUE_LIST = ["indoor", "field", "school", "river", "beach", "rooftop", "tea"], COURT_LIST = ["green", "blue", "wood"], DIFF_LIST = ["easy", "medium", "hard"];
+    var VENUE_LIST = ["indoor", "field", "school", "river", "beach", "rooftop", "tea", "park", "haat"], COURT_LIST = ["green", "blue", "wood"], DIFF_LIST = ["easy", "medium", "hard"];
     var WEATHER_LIST = ["clear", "wind", "rain"];
     var COURT_NAMES = { green: "সবুজ", blue: "নীল", wood: "কাঠের" };
     var POINTS_LIST = [11, 15, 21], SETS_LIST = [1, 2, 3], TIME_LIST = ["day", "evening", "night", "auto"];
     function encodeRoom() {
       var pi = Math.max(0, POINTS_LIST.indexOf(G.targetPoints)), si = Math.max(0, SETS_LIST.indexOf(G.setsToWin)), ti = Math.max(0, TIME_LIST.indexOf(G.timeMode));
       var vi = Math.max(0, VENUE_LIST.indexOf(venue)), wi = Math.max(0, WEATHER_LIST.indexOf(G.weather));
-      var n = P1.charIdx + (vi % 4) * 8 + COURT_LIST.indexOf(courtChoice) * 32 + DIFF_LIST.indexOf(G.diff) * 128 + Math.floor(Math.random() * 8) * 512 + pi * 4096 + si * 16384 + ti * 65536 + shuttleIdx * 262144 + (vi >= 4 ? 4194304 : 0) + wi * 8388608;
+      var n = P1.charIdx + (vi % 4) * 8 + COURT_LIST.indexOf(courtChoice) * 32 + DIFF_LIST.indexOf(G.diff) * 128 + Math.floor(Math.random() * 8) * 512 + pi * 4096 + si * 16384 + ti * 65536 + shuttleIdx * 262144 + ((vi & 4) ? 4194304 : 0) + wi * 8388608 + ((vi & 8) ? 33554432 : 0);
       var s = n.toString(36).toUpperCase();
       while (s.length < 4) s = "0" + s;
       return "BD-" + s;
@@ -2202,7 +2400,7 @@
       if (ch > 5 || ct > 2 || df > 2) return null;
       var pi = Math.floor(n / 4096) % 4, si = Math.floor(n / 16384) % 4, ti = Math.floor(n / 65536) % 4;
       var sh = Math.floor(n / 262144) % 16; if (sh > 9) sh = 0;
-      var vnFull = vn + (Math.floor(n / 4194304) % 2) * 4; if (vnFull > 6) vnFull = 0;
+      var vnFull = vn + (Math.floor(n / 4194304) % 2) * 4 + (Math.floor(n / 33554432) % 2) * 8; if (vnFull > 8) vnFull = 0;
       var wth = Math.floor(n / 8388608) % 4; if (wth > 2) wth = 0;
       return { ch: ch, venue: VENUE_LIST[vnFull], court: COURT_LIST[ct], diff: DIFF_LIST[df], points: POINTS_LIST[pi] || 21, sets: SETS_LIST[si] || 2, time: TIME_LIST[ti] || "day", shuttle: sh, weather: WEATHER_LIST[wth] };
     }
@@ -2262,36 +2460,70 @@
     }
     function r2(v) { return Math.round(v * 100) / 100; }
     function hostStatePacket() {
-      return { t: "state", p1: [r2(P1.x), r2(P1.z), r2(P1.rotY), P1.swingT, P1.swingKind, P1.emoteKind, P1.emoteT], p2: [r2(P2.x), r2(P2.z), r2(P2.rotY), P2.swingT, P2.swingKind, P2.emoteKind, P2.emoteT], sh: [r2(SH.pos.x), r2(SH.pos.y), r2(SH.pos.z), r2(SH.vel.x), r2(SH.vel.y), r2(SH.vel.z), SH.live ? 1 : 0], score: G.score, sets: G.sets, hist: G.setHistory, server: G.server, state: G.state, over: G.matchOver ? 1 : 0 };
+      return { t: "state", p1: [r2(P1.x), r2(P1.z), r2(P1.rotY), P1.swingT, P1.swingKind, P1.emoteKind, P1.emoteT], p2: [r2(P2.x), r2(P2.z), r2(P2.rotY), P2.swingT, P2.swingKind, P2.emoteKind, P2.emoteT], sh: [r2(SH.pos.x), r2(SH.pos.y), r2(SH.pos.z), r2(SH.vel.x), r2(SH.vel.y), r2(SH.vel.z), SH.live ? 1 : 0, r2(SH.curve || 0)], score: G.score, sets: G.sets, hist: G.setHistory, server: G.server, state: G.state, over: G.matchOver ? 1 : 0 };
     }
     function applyStatePacket(m) {
-      // পজিশন সরাসরি বসানো হয় না — netSnap-এ রাখা হয়, step() প্রতি ফ্রেমে মসৃণভাবে লার্প করে (বাফারিং/ঝাঁকুনি নেই)
-      G.netSnap = { p1: [m.p1[0], m.p1[1], m.p1[2]], p2: [m.p2[0], m.p2[1], m.p2[2]], sh: [m.sh[0], m.sh[1], m.sh[2]] };
+      // স্ন্যাপশট + গতি (ভেলোসিটি) রাখা হয় — step() ডেড-রেকনিংয়ে ভবিষ্যৎ পজিশন অনুমান করে চালায়, তাই ধীর নেটেও ঝাঁকুনি/বাফারিং হয় না
+      var now = performance.now(), prev = G.netSnap;
+      var pdt = prev ? clamp((now - prev.t) / 1000, 0.016, 0.5) : 0.033;
+      function vel2(oldA, newA) { if (!oldA) return [0, 0]; return [clamp((newA[0] - oldA[0]) / pdt, -9, 9), clamp((newA[1] - oldA[1]) / pdt, -9, 9)]; }
+      G.netSnap = {
+        p1: [m.p1[0], m.p1[1], m.p1[2]], p2: [m.p2[0], m.p2[1], m.p2[2]], sh: [m.sh[0], m.sh[1], m.sh[2]],
+        v1: vel2(prev && prev.p1, m.p1), v2: vel2(prev && prev.p2, m.p2),
+        vsh: [m.sh[3], m.sh[4], m.sh[5]], t: now
+      };
       P1.rotY = m.p1[2]; P2.rotY = m.p2[2];
       if (m.p1[3] > 0) { P1.swingT = m.p1[3]; P1.swingKind = m.p1[4]; } if (m.p1[6] > 0) { P1.emoteKind = m.p1[5]; P1.emoteT = m.p1[6]; }
       if (m.p2[3] > 0) { P2.swingT = m.p2[3]; P2.swingKind = m.p2[4]; } if (m.p2[6] > 0) { P2.emoteKind = m.p2[5]; P2.emoteT = m.p2[6]; }
       SH.vel.set(m.sh[3], m.sh[4], m.sh[5]); SH.live = !!m.sh[6];
+      SH.curve = m.sh[7] || 0; SH.spin = SH.curve * 7;
       var scoreChanged = G.score[0] !== m.score[0] || G.score[1] !== m.score[1];
       G.score = m.score; G.sets = m.sets; G.setHistory = m.hist || []; G.server = m.server;
       if (G.state !== m.state) { G.state = m.state; if (m.state === "serve") { var srv2 = G.server === 0 ? P1 : P2; if (srv2 === P2) { showHint(true, "তোমার সার্ভ — বাটন চাপো"); $("btnServe").className = "shotbtn serve on"; } else { showHint(false); $("btnServe").className = "shotbtn serve"; } } }
       if (scoreChanged) updateScore();
       if (m.over && !G.matchOver) { G.matchOver = true; endMatch(G.sets[0] > G.sets[1] ? 0 : 1); }
     }
-    /* গেস্ট পাশে স্মুথিং — হোস্টের পাঠানো পজিশনের দিকে প্রতি স্টেপে লার্প, দূরে থাকলে স্ন্যাপ */
+    /* গেস্ট পাশে স্মুথিং — ডেড-রেকনিং: প্যাকেটের মাঝের সময়টুকু নিজে ফিজিক্স চালিয়ে পূরণ করে, প্যাকেট এলে আলতো করে মিলিয়ে নেয় */
     function smoothGuestNet(dt) {
       var s = G.netSnap; if (!s) return;
-      var kp = clamp(dt * 20, 0, 1), ks = clamp(dt * 26, 0, 1);
-      function lp(o, tx, tz, k) {
+      var age = clamp((performance.now() - s.t) / 1000, 0, 0.16); // প্যাকেটটা কত পুরনো — সেই অনুযায়ী এগিয়ে অনুমান
+      var kp = 1 - Math.exp(-dt * 16);
+      function lpP(o, sp, sv) {
+        var tx = sp[0] + sv[0] * age, tz = sp[1] + sv[1] * age;
         var dx = tx - o.x, dz = tz - o.z;
-        if (dx * dx + dz * dz > 4.5) { o.x = tx; o.z = tz; }
-        else { o.x += dx * k; o.z += dz * k; }
+        if (dx * dx + dz * dz > 4.5) { o.x = tx; o.z = tz; o.vx = sv[0]; o.vz = sv[1]; }
+        else { o.x += dx * kp; o.z += dz * kp; o.vx = sv[0]; o.vz = sv[1]; }
       }
-      lp(P1, s.p1[0], s.p1[1], kp);
-      lp(P2, s.p2[0], s.p2[1], kp);
-      var sx = s.sh[0] - SH.pos.x, sy = s.sh[1] - SH.pos.y, sz = s.sh[2] - SH.pos.z;
-      if (sx * sx + sy * sy + sz * sz > 4.5) SH.pos.set(s.sh[0], s.sh[1], s.sh[2]);
-      else { SH.pos.x += sx * ks; SH.pos.y += sy * ks; SH.pos.z += sz * ks; }
+      lpP(P1, s.p1, s.v1);
+      lpP(P2, s.p2, s.v2);
+      if (SH.live) {
+        // শাটল নিজে ফিজিক্সে চলে (মাধ্যাকর্ষণ + ড্র্যাগ + বাঁক) — প্যাকেট দেরি হলেও থামে না
+        var sdt = dt, sub = 2, ssu = sdt / sub;
+        for (var gi = 0; gi < sub; gi++) {
+          SH.vel.y -= GRAV * ssu;
+          if (SH.curve) { SH.vel.x += SH.curve * ssu; SH.curve *= Math.max(0, 1 - 0.55 * ssu); }
+          SH.vel.multiplyScalar(Math.max(0, 1 - DRAG * SHUTTLES[shuttleIdx].drag * ssu));
+          SH.pos.addScaledVector(SH.vel, ssu);
+          if (SH.pos.y < 0.035) SH.pos.y = 0.035;
+        }
+        // হোস্টের আসল পজিশনের (বয়স অনুযায়ী এগিয়ে নেওয়া) দিকে আলতো সংশোধন
+        var px = s.sh[0] + s.vsh[0] * age, py = s.sh[1] + s.vsh[1] * age - 0.5 * GRAV * age * age, pz = s.sh[2] + s.vsh[2] * age;
+        var ex = px - SH.pos.x, ey = py - SH.pos.y, ez = pz - SH.pos.z;
+        var ed = ex * ex + ey * ey + ez * ez;
+        if (ed > 2.25) { SH.pos.set(px, Math.max(py, 0.035), pz); SH.vel.set(s.vsh[0], s.vsh[1], s.vsh[2]); }
+        else { var kc = Math.min(1, dt * 9); SH.pos.x += ex * kc; SH.pos.y += ey * kc; SH.pos.z += ez * kc; }
+      } else {
+        var ks2 = 1 - Math.exp(-dt * 22);
+        SH.pos.x += (s.sh[0] - SH.pos.x) * ks2; SH.pos.y += (s.sh[1] - SH.pos.y) * ks2; SH.pos.z += (s.sh[2] - SH.pos.z) * ks2;
+      }
       shuttle.position.copy(SH.pos);
+      var spd = SH.vel.length();
+      if (SH.live && spd > 0.5) {
+        var dir = SH.vel.clone().normalize();
+        var q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+        shuttle.quaternion.slerp(q, 0.5);
+        if (SH.spin) shuttle.rotateZ(SH.spin * dt);
+      }
     }
     /* ---------- লাইভ লবি — রুম তৈরি → বন্ধুর অপেক্ষা → দুজনের রেডি → কাউন্টডাউন → একসাথে শুরু ---------- */
     var lobby = { active: false, role: null, code: "", joined: false, connected: false, registered: false, myReady: false, hostReady: false, guestReady: false, counting: false, joinTimer: null, hostName: "", guestName: "" };
@@ -2655,16 +2887,41 @@
     });
 
     $("btnStart").addEventListener("click", function () { audio(); G.isGuest = false; if (G.online && G.online.role !== "host") { try { G.online.conn.close(); } catch (e) {} G.online = null; } startMatch(); });
+    /* প্রিভিউ — মাঠ + চরিত্র দুটোই আগে দেখে নেওয়া যায়: ক্যামেরা কাছে ঘোরে, চরিত্র সুইং দেখায়, মাঠ/চরিত্র বদলানো যায় */
+    var preview = { on: false, swingT: 0 };
+    function previewLabel() {
+      var el = $("previewTxt");
+      if (el) el.textContent = "প্রিভিউ: " + VENUES[venue].name + " • চরিত্র: " + nameOf(P1) + " বনাম " + nameOf(P2);
+    }
     $("btnPreview").addEventListener("click", function () {
       audio();
       $("menuOv").className = "overlay";
       $("previewBar").className = "on";
-      banner("লাইভ প্রিভিউ", VENUES[venue].name + " — " + nameOf(P1) + " মাঠে দাঁড়িয়ে আছে", 1600);
+      preview.on = true; preview.swingT = 0;
+      P1.x = -0.85; P1.z = 1.7; P1.vx = 0; P1.vz = 0;
+      P2.x = 0.85; P2.z = -1.7; P2.vx = 0; P2.vz = 0;
+      previewLabel();
+      banner("লাইভ প্রিভিউ", VENUES[venue].name + " — দুই চরিত্রই মাঠে, ক্যামেরা ঘুরে দেখাচ্ছে", 1600);
     });
     $("btnPreviewBack").addEventListener("click", function () {
       audio();
+      preview.on = false;
       $("previewBar").className = "";
       $("menuOv").className = "overlay on";
+      P1.x = 0; P1.z = 3.4; P2.x = 0; P2.z = -3.4; placeShuttleInHand(P1);
+    });
+    $("btnPvVenue").addEventListener("click", function () {
+      audio();
+      venue = VENUE_LIST[(VENUE_LIST.indexOf(venue) + 1) % VENUE_LIST.length];
+      applyVenue(); markSeg("stadRow", "data-stad", venue);
+      previewLabel();
+      banner(VENUES[venue].name, "প্রিভিউতে মাঠ বদলালো", 1100);
+    });
+    $("btnPvChar").addEventListener("click", function () {
+      audio();
+      rebuildPlayer(1, ((P1.charIdx || 0) + 1) % CHARACTERS.length);
+      previewLabel();
+      banner("চরিত্র: " + nameOf(P1), CHARACTERS[P1.charIdx].desc + " — জার্সি নম্বর " + CHARACTERS[P1.charIdx].num, 1200);
     });
     $("btnReplay").addEventListener("click", function () { audio(); if (G.screen === "play" && !G.paused) startReplay(false); });
     $("btnEndReplay").addEventListener("click", function () { audio(); startReplay(true); });
@@ -2789,23 +3046,32 @@
         p.armL.rotation.z = 2.6; p.armR.rotation.z = -2.6;
         p.hips.position.y = 0.98 + Math.abs(Math.sin(t * 10)) * 0.12;
       } else if (p.emoteT <= 0) { p.armL.rotation.z = 0.25; p.armR.rotation.z = -0.3; }
-      // সুইং
+      // সুইং — পুরো শরীর বাঁকিয়ে মারা: কোমর মোচড়, সামনে ঝোঁক, উল্টো হাতের ব্যালান্স, লাফে পা ভাঁজ (মারলেই স্পষ্ট বোঝা যায়)
       if (p.swingT > 0) {
         p.swingT -= dt;
         var k = 1 - p.swingT / 0.28; // 0..1
         var over = p.swingKind === "smash" || p.swingKind === "clear";
+        var swEnv = Math.sin(Math.min(Math.max(k, 0), 1) * Math.PI); // সুইংয়ের মাঝখানে সবচেয়ে বেশি
         if (over) {
-          p.armR.rotation.x = lerp(-2.4, 0.9, Math.pow(k, 0.6));
-          p.foreR.rotation.x = lerp(-0.6, 0.8, k);
-          p.hips.position.y += Math.sin(Math.min(k * Math.PI, Math.PI)) * (p.swingKind === "smash" ? 0.22 : 0.08);
+          p.armR.rotation.x = lerp(-2.4, 0.95, Math.pow(k, 0.55));
+          p.foreR.rotation.x = lerp(-0.6, 0.85, k);
+          p.hips.position.y += Math.sin(Math.min(k * Math.PI, Math.PI)) * (p.swingKind === "smash" ? 0.24 : 0.09);
+          p.hips.rotation.x = lerp(0.3, -0.38, Math.pow(k, 0.7)); // প্রথমে পেছনে বাঁক, তারপর সামনে ঝুঁকে মারা
+          p.hips.rotation.y = (p === P1 ? 1 : -1) * 0.45 * swEnv * (p.swingKind === "smash" ? 1 : 0.6); // কোমরের মোচড়
+          p.armL.rotation.x = lerp(0.4, -1.5, k); p.armL.rotation.z = 0.25 + 0.7 * swEnv; // উল্টো হাত ব্যালান্সে ছড়িয়ে যায়
+          if (p.swingKind === "smash") { p.legL.rotation.x = -0.55 * swEnv; p.legR.rotation.x = 0.35 * swEnv; p.shinL.rotation.x = 0.8 * swEnv; p.shinR.rotation.x = 0.5 * swEnv; } // লাফের সময় পা ভাঁজ
         } else {
-          p.armR.rotation.x = lerp(0.7, -1.15, Math.pow(k, 0.7));
-          p.foreR.rotation.x = lerp(-1.4, -0.3, k);
+          p.armR.rotation.x = lerp(0.75, -1.2, Math.pow(k, 0.65));
+          p.foreR.rotation.x = lerp(-1.45, -0.25, k);
+          p.hips.rotation.x = -0.28 * swEnv; // নিচু শটে শরীর সামনে ঝোঁকে
+          p.hips.rotation.y = (p === P1 ? 1 : -1) * 0.3 * swEnv;
+          p.armL.rotation.x = -0.5 * swEnv;
         }
-        if (p.swingT <= 0) { p.armR.rotation.x = 0; p.foreR.rotation.x = -0.7; }
+        if (p.swingT <= 0) { p.armR.rotation.x = 0; p.foreR.rotation.x = -0.7; p.hips.rotation.x = 0; p.hips.rotation.y = 0; }
       } else if (p.celebrateT <= 0) {
         p.armR.rotation.x = Math.sin(t * 1.8 + 1) * 0.08 - 0.15;
         p.foreR.rotation.x = -0.7 + Math.sin(t * 1.8) * 0.05;
+        p.hips.rotation.x *= 0.8; p.hips.rotation.y *= 0.8;
       }
     }
 
@@ -2815,19 +3081,26 @@
       SH.prevZ = SH.pos.z;
       var steps = 3, sdt = dt / steps;
       for (var i = 0; i < steps; i++) {
+        var pY = SH.pos.y;
         SH.vel.y -= GRAV * sdt;
         if (venue !== "indoor" && G.weather === "wind") { SH.vel.x += windX * sdt; SH.vel.z += windZ * sdt; }
+        if (SH.curve) { SH.vel.x += SH.curve * sdt; SH.curve *= Math.max(0, 1 - 0.55 * sdt); } // বাঁক — ধীরে ধীরে কমে
         SH.vel.multiplyScalar(Math.max(0, 1 - DRAG * SHUTTLES[shuttleIdx].drag * sdt));
         SH.pos.addScaledVector(SH.vel, sdt);
         // নেটে আটকালো?
         if (SH.prevZ !== 0 && Math.sign(SH.pos.z) !== Math.sign(SH.prevZ) && Math.abs(SH.pos.z) < 0.4) {
           var frac = Math.abs(SH.prevZ) / (Math.abs(SH.prevZ) + Math.abs(SH.pos.z) + 0.0001);
-          var yAtNet = lerp(SH.pos.y, SH.pos.y, frac);
-          if (SH.pos.y < COURT.NET_H - 0.02) {
+          var yAtNet = pY + (SH.pos.y - pY) * frac;
+          if (yAtNet < COURT.NET_H - 0.02) {
+            netWob = 1; netHitX = SH.pos.x; // নেট কাঁপবে
+            spawnSpark(SH.pos.x, COURT.NET_H - 0.25, 0, false);
+            noiseBurst(0.07, 0.18, 420);
             SH.pos.z = SH.prevZ > 0 ? 0.06 : -0.06;
             SH.vel.set(SH.vel.x * 0.1, -0.6, SH.vel.z * -0.08);
             if (G.state === "rally") { awardPoint(other(SH.lastHit), "net"); }
             return;
+          } else if (yAtNet < COURT.NET_H + 0.16) {
+            netWob = Math.max(netWob, 0.35); netHitX = SH.pos.x; // টেপ ছুঁয়ে গেল — হালকা কাঁপুনি
           }
         }
         SH.prevZ = SH.pos.z;
@@ -2850,10 +3123,34 @@
         var dir = SH.vel.clone().normalize();
         var q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
         shuttle.quaternion.slerp(q, 0.55);
+        if (SH.spin) shuttle.rotateZ(SH.spin * dt); // স্পিনে শাটল নিজের অক্ষে ঘোরে — বাঁকের সাথে মিলিয়ে
       }
       // হালকা ট্রেইল — স্কেল পালস
       var s = clamp(1 + sp * 0.004, 1, 1.12);
       shuttle.scale.set(s, s, s);
+    }
+
+    /* নেটের কাঁপুনি — শাটল লাগলে যেখানে লেগেছে সেখান থেকে ঢেউয়ের মতো দুলবে, ধীরে ধীরে থামবে */
+    function updateNetWobble(dt) {
+      if (!netGeoG || !netBasePos) return;
+      if (netWob > 0.004) {
+        netWob *= Math.exp(-dt * 4.2);
+        var pos = netGeoG.attributes.position, arr = pos.array, base = netBasePos;
+        var tNow = elapsed * 34;
+        for (var i = 0; i < pos.count; i++) {
+          var bx = base[i * 3], by = base[i * 3 + 1];
+          var fall = Math.max(0, 1 - Math.abs(bx - netHitX) / 3.2);
+          var topF = (by + 0.38) / 0.76;
+          arr[i * 3 + 2] = Math.sin(bx * 4.5 - tNow) * 0.055 * netWob * fall * (0.35 + 0.65 * topF);
+        }
+        pos.needsUpdate = true;
+        if (netTapeG) netTapeG.position.y = COURT.NET_H - 0.03 + Math.sin(tNow * 0.9) * 0.012 * netWob;
+      } else if (netWob !== 0) {
+        netWob = 0;
+        var pos2 = netGeoG.attributes.position;
+        pos2.array.set(netBasePos); pos2.needsUpdate = true;
+        if (netTapeG) netTapeG.position.y = COURT.NET_H - 0.03;
+      }
     }
 
     /* ---------------- রিপ্লে — শেষ র‍্যালি রেকর্ড + স্লো-মো প্লেব্যাক ---------------- */
@@ -2931,7 +3228,12 @@
       P2.armR.visible = !(fpOn && me === P2);
       if (fpArm) fpArm.visible = false; // খানের নির্দেশে আগের মতো করা হলো — ফার্স্ট-পারসনে ক্যামেরায় নিজের হাত/র‍্যাকেট (ভিউমডেল) দেখা যাবে না
       var chEl = $("crosshair"); if (chEl) chEl.className = fpOn ? "on" : "";
-      if (G.screen === "menu") {
+      if (G.screen === "menu" && typeof preview !== "undefined" && preview.on) {
+        var pa = reducedMotion ? 0.6 : t * 0.12;
+        tp = new THREE.Vector3(Math.sin(pa) * 6.8, 2.4, Math.cos(pa) * 6.8);
+        tl = new THREE.Vector3(0, 1.0, 0);
+        fovT = 46;
+      } else if (G.screen === "menu") {
         var a = reducedMotion ? 0.6 : t * 0.07;
         tp = new THREE.Vector3(Math.sin(a) * 9.5, 4.6, Math.cos(a) * 9.5 + 2);
         tl = new THREE.Vector3(0, 0.7, 0);
@@ -3005,6 +3307,7 @@
         }
         if (crowdMesh && venue === "indoor" && quality !== "low" && frameNo % (quality === "medium" ? 3 : 2) === 0) writeCrowd(animT);
         updateFpArm(dtms / 1000, animT);
+        updateTrail();
         var sfEl = $("stamFill");
         if (sfEl) { var spct = Math.round((P1.stam == null ? 1 : P1.stam) * 100); sfEl.style.width = spct + "%"; sfEl.classList.toggle("low", spct < 30); }
         renderer.render(scene, camera);
@@ -3025,6 +3328,9 @@
         if (bd.position.x > 48) { bd.position.x = -48; bd.position.y = rand(12, 20); }
       }
       updateRain(dt);
+      updateNetWobble(dt);
+      updateSparks(dt);
+      if (pool1) { pool1.position.set(P1.x, 0.03, P1.z); pool2.position.set(P2.x, 0.03, P2.z); pLight1.position.set(P1.x, 2.3, P1.z); pLight2.position.set(P2.x, 2.3, P2.z); }
       if (G.weather === "wind") {
         windT += dt;
         if (windT > 2.5) { windT = 0; var wa = rand(0, Math.PI * 2); windX = Math.cos(wa) * rand(0.4, 1.1); windZ = Math.sin(wa) * rand(0.3, 0.8); }
@@ -3070,7 +3376,7 @@
             if (keys["KeyW"] || keys["ArrowUp"]) gmz += 1; if (keys["KeyS"] || keys["ArrowDown"]) gmz -= 1;
             if (joy.active) { gmx -= joy.x; gmz += joy.y; }
             G.netTimer += dt;
-            if (G.netTimer > 0.033) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send({ t: "input", mx: gmx, mz: gmz }); } catch (e) {} } }
+            if (G.netTimer > 0.025) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send({ t: "input", mx: gmx, mz: gmz }); } catch (e) {} } }
             P2.x += gmx * 0.001; // হোস্ট প্যাকেটই আসল পজিশন দেবে
           } else if (G.online && !G.isGuest) {
             moveHuman(P1, dt);
@@ -3080,7 +3386,7 @@
             if (G.lastGuestShot) { tryHit(P2, G.lastGuestShot); G.lastGuestShot = null; }
             updateShuttle(dt);
             G.netTimer += dt;
-            if (G.netTimer > 0.033) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send(hostStatePacket()); } catch (e) {} } }
+            if (G.netTimer > 0.02) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send(hostStatePacket()); } catch (e) {} } }
           } else {
             moveHuman(P1, dt);
             if (G.mode === "2p") moveHuman(P2, dt); else cpuThink(dt);
@@ -3095,15 +3401,24 @@
         }
         if (G.online && !G.isGuest && G.state !== "rally") {
           G.netTimer += dt;
-          if (G.netTimer > 0.05) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send(hostStatePacket()); } catch (e) {} } }
+          if (G.netTimer > 0.04) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send(hostStatePacket()); } catch (e) {} } }
         }
         if (G.online && G.isGuest && G.state === "serve") {
           G.netTimer += dt;
           if (G.netTimer > 0.08) { G.netTimer = 0; /* হোস্ট সার্ভ পজিশন পাঠায় */ }
         }
       } else if (G.screen === "menu") {
-        // মেনুতে হালকা আইডল — দুই খেলোয়াড় জায়গায় দাঁড়িয়ে
-        if (Math.random() < 0.002) { P1.swingT = 0.28; P1.swingKind = "clear"; }
+        if (typeof preview !== "undefined" && preview.on) {
+          // প্রিভিউতে দুই চরিত্র মাঝে মাঝে সুইং দেখায় — হাতের অ্যানিমেশন আর শরীরের বাঁক চোখে পড়ে
+          preview.swingT -= dt;
+          if (preview.swingT <= 0) {
+            preview.swingT = 1.6;
+            var kinds = ["smash", "clear", "drop", "drive"];
+            P1.swingT = 0.28; P1.swingKind = kinds[Math.floor(Math.random() * kinds.length)];
+            if (Math.random() < 0.5) { P2.swingT = 0.28; P2.swingKind = kinds[Math.floor(Math.random() * kinds.length)]; }
+          }
+          placeShuttleInHand(P1);
+        } else if (Math.random() < 0.002) { P1.swingT = 0.28; P1.swingKind = "clear"; }
       }
       animatePlayer(P1, dt, elapsed);
       animatePlayer(P2, dt, elapsed);
