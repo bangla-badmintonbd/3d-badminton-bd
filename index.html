@@ -2414,6 +2414,16 @@
       });
       conn.on("error", function () { setOnlineStatus("সংযোগে সমস্যা হয়েছে।"); });
     }
+    /* PeerJS অপশন — STUN + ফ্রি TURN রিলে (OpenRelay)। TURN ছাড়া PC-র Wi-Fi আর মোবাইলের মোবাইল-ডেটার মতো
+       আলাদা নেটওয়ার্কের (NAT-এর পেছনের) দুই ডিভাইসের মধ্যে WebRTC সরাসরি পথ পায় না — কোড ঠিক থাকলেও
+       কানেকশন তৈরি হয় না, গেস্ট শুধু ঘুরতেই থাকে। TURN রিলে থাকলে মাঝখান দিয়ে ঘুরে হলেও সংযোগ হয়। */
+    var PEER_OPTS = { config: { iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turns:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+    ] } };
     $("btnHostLive").addEventListener("click", function () {
       audio();
       if (typeof Peer === "undefined") { $("liveMsg").textContent = "PeerJS লোড হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করো।"; return; }
@@ -2428,7 +2438,7 @@
       function createHostPeer() {
         hostTries++;
         lobby.registered = false;
-        var peer = new Peer("bd-badminton-live-" + suffix);
+        var peer = new Peer("bd-badminton-live-" + suffix, PEER_OPTS);
         G.online = { role: "host", peer: peer, conn: null };
         // কোডটা তখনই শেয়ার করার মতো, যখন সার্ভার (broker) সত্যিই রুমটা রেজিস্টার করেছে — 'open' আসার আগে জয়েন করলে বন্ধু peer-unavailable পায়
         peer.on("open", function () {
@@ -2465,21 +2475,51 @@
       var mm = /(\d{4,6})/.exec(raw);
       if (!mm) { $("liveMsg").textContent = "লাইভ কোড ঠিক না — যেমন BD-LIVE-482913 লেখো।"; return; }
       leaveRoom(true);
-      var peer = new Peer();
+      var peer = new Peer(PEER_OPTS);
       G.online = { role: "guest", peer: peer, conn: null }; G.isGuest = true;
       $("liveMsg").textContent = "";
       openLobby("guest", "BD-LIVE-" + mm[1]);
       var targetId = "bd-badminton-live-" + mm[1];
-      var tries = 0, retryTimer = null;
+      var tries = 0, retryTimer = null, attemptTimer = null, attemptSeq = 0;
+      function scheduleRetry() {
+        if (!lobby.active || lobby.role !== "guest" || lobby.connected) return;
+        attemptSeq++; // আগের ব্যর্থ চেষ্টা বাতিল — তার দেরিতে আসা ইভেন্ট যেন নতুন চেষ্টা নষ্ট না করে
+        if (attemptTimer) { clearTimeout(attemptTimer); attemptTimer = null; }
+        if (tries >= 14) {
+          if (lobby.joinTimer) { clearTimeout(lobby.joinTimer); lobby.joinTimer = null; }
+          $("liveMsg").textContent = "জয়েন হয়নি — অনেকবার চেষ্টা করেও হোস্টের সাথে যুক্ত হওয়া যায়নি। হোস্টকে বলো রুমটা খোলা রেখে নতুন কোড পাঠাতে, তারপর আবার জয়েন করো।";
+          lobbyMsg("হোস্টের সাথে যুক্ত হওয়া যায়নি — হোস্ট রুম খুলেছে কিনা নিশ্চিত হয়ে রুম ছেড়ে আবার জয়েন করো।");
+          return;
+        }
+        lobbyMsg("হোস্টের সাথে যুক্ত হওয়া যাচ্ছে না — আবার চেষ্টা হচ্ছে… (চেষ্টা " + (tries + 1) + ")");
+        if (retryTimer) clearTimeout(retryTimer);
+        retryTimer = setTimeout(tryConnect, 2200);
+      }
       function tryConnect() {
         if (!lobby.active || lobby.role !== "guest" || lobby.connected) return;
         tries++;
+        var myAttempt = ++attemptSeq;
         var conn = peer.connect(targetId, { reliable: true });
         G.online.conn = conn;
+        var opened = false;
+        function fail() {
+          if (opened || myAttempt !== attemptSeq || lobby.connected) return;
+          try { conn.close(); } catch (e) {}
+          scheduleRetry();
+        }
+        // আগের সংস্করণের আসল গণ্ডগোল: PC (Wi-Fi) ↔ মোবাইল (মোবাইল ডেটা) আলাদা নেটওয়ার্কে WebRTC-র পথ (ICE)
+        // তৈরি না হলে conn-এর 'open'ও আসে না, কোনো error-ও আসে না — গেস্ট চিরকাল স্পিনারেই আটকে থাকত, রিট্রাইও হতো না।
+        // তাই প্রতি চেষ্টায় ৮ সেকেন্ডের টাইমআউট + ICE অবস্থা দেখা: পথ তৈরি না হলে চেষ্টা বাতিল করে আবার চেষ্টা (TURN রিলেসহ)।
+        attemptTimer = setTimeout(fail, 8000);
         conn.on("open", function () {
+          if (myAttempt !== attemptSeq) { try { conn.close(); } catch (e) {} return; }
+          opened = true;
+          if (attemptTimer) { clearTimeout(attemptTimer); attemptTimer = null; }
           if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
           lobby.connected = true; wireLiveConn(conn, false); conn.send({ t: "hello" }); setOnlineStatus("হোস্টের সাথে যুক্ত — লবি খুলছে…");
         });
+        conn.on("error", function () { fail(); });
+        conn.on("iceStateChanged", function (st) { if (st === "disconnected" || st === "failed" || st === "closed") fail(); });
       }
       peer.on("open", function () { tryConnect(); });
       peer.on("disconnected", function () { try { peer.reconnect(); } catch (e) {} });
@@ -2487,23 +2527,13 @@
         var t = (e && e.type) || "error";
         // peer-unavailable মানে হোস্টের রুমটা এই মুহূর্তে সার্ভারে নেই — হোস্ট একটু দেরিতে রুম খুলতে পারে,
         // বা তার সংযোগ একটু কেটে গেছে। একবারে হাল না ছেড়ে নিজে নিজে কয়েকবার আবার চেষ্টা করো।
-        if ((t === "peer-unavailable" || t === "network") && lobby.active && lobby.role === "guest" && !lobby.connected && tries < 12) {
-          lobbyMsg("হোস্টকে পাওয়া যাচ্ছে না — আবার চেষ্টা হচ্ছে… (চেষ্টা " + tries + ")");
-          if (retryTimer) clearTimeout(retryTimer);
-          retryTimer = setTimeout(tryConnect, 2500);
-          return;
-        }
-        if (t === "peer-unavailable" || t === "network") {
-          $("liveMsg").textContent = "জয়েন হয়নি — অনেকবার চেষ্টা করেও হোস্টকে পাওয়া যায়নি। হোস্টকে বলো রুমটা খোলা রেখে নতুন কোড পাঠাতে, তারপর আবার জয়েন করো।";
-          if (lobby.active) lobbyMsg("হোস্টকে পাওয়া যায়নি — হোস্ট রুম খুলেছে কিনা নিশ্চিত হয়ে রুম ছেড়ে আবার জয়েন করো।");
-        } else {
-          $("liveMsg").textContent = "জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো, হোস্ট রুম খোলা আছে কিনা দেখো।";
-          if (lobby.active) lobbyMsg("জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো।");
-        }
+        if ((t === "peer-unavailable" || t === "network") && lobby.active && lobby.role === "guest" && !lobby.connected) { scheduleRetry(); return; }
+        $("liveMsg").textContent = "জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো, হোস্ট রুম খোলা আছে কিনা দেখো।";
+        if (lobby.active) lobbyMsg("জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো।");
       });
       lobby.joinTimer = setTimeout(function () {
-        if (lobby.active && !lobby.connected) lobbyMsg("হোস্টকে পাওয়া যাচ্ছে না — কোড ঠিক আছে কিনা, আর হোস্ট রুম খুলে রেখেছে কিনা দেখো।");
-      }, 45000);
+        if (lobby.active && !lobby.connected) lobbyMsg("এখনো যুক্ত হয়নি — নিজে নিজে চেষ্টা চলছে। হোস্টের লবি স্ক্রিনটা খোলা আছে তো? হোস্টকে বলো রুমটা খোলা রাখতে।");
+      }, 60000);
     });
     // ট্যাব/অ্যাপ থেকে ফিরে এলে ছিন্ন সার্ভার-সংযোগ নিজে নিজে আবার জোড়া লাগাও (কোড শেয়ার করতে অ্যাপ বদলালেই আগের সংস্করণে রুম মরে যেত)
     document.addEventListener("visibilitychange", function () {
@@ -2785,14 +2815,14 @@
       P2.headG.visible = !(fpOn && me === P2);
       P1.armR.visible = !(fpOn && me === P1);
       P2.armR.visible = !(fpOn && me === P2);
-      if (fpArm) { fpArm.visible = fpOn; if (fpOn) applyFpLook(); }
+      if (fpArm) fpArm.visible = false; // খানের নির্দেশে আগের মতো করা হলো — ফার্স্ট-পারসনে ক্যামেরায় নিজের হাত/র‍্যাকেট (ভিউমডেল) দেখা যাবে না
       var chEl = $("crosshair"); if (chEl) chEl.className = fpOn ? "on" : "";
       if (G.screen === "menu") {
         var a = reducedMotion ? 0.6 : t * 0.07;
         tp = new THREE.Vector3(Math.sin(a) * 9.5, 4.6, Math.cos(a) * 9.5 + 2);
         tl = new THREE.Vector3(0, 0.7, 0);
       } else if (eff === "fp") {
-        // ফার্স্ট-পারসন — নিজের মাথার জায়গা থেকে, শাটলের দিকে তাকানো; ক্যামেরায় লাগানো নিজের হাত + র‍্যাকেট (ভিউমডেল) সবসময় দেখা যায়
+        // ফার্স্ট-পারসন — নিজের মাথার জায়গা থেকে, শাটলের দিকে তাকানো; নিজের হাত/র‍্যাকেট ক্যামেরায় দেখা যায় না (আগের মতো)
         tp = new THREE.Vector3(me.x, 1.64, me.z - s * 0.16);
         tl = new THREE.Vector3(SH.pos.x, Math.max(0.7, SH.pos.y * 0.82), SH.pos.z);
         fovT = 72; fast = true;
