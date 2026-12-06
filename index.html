@@ -275,6 +275,59 @@
       #previewBar button{border:none;background:var(--green-bright);color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700;min-height:38px}
       #previewBar #btnPvVenue, #previewBar #btnPvChar{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
       .seg .dotsw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid rgba(255,255,255,.35)}
+      /* ---------- ভিনিয়েট — সিনেমাটিক গভীরতা ---------- */
+      #vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,.30) 100%)}
+      /* ---------- মেনু / সেটিংস হাব — সব অপশন এক জায়গায়, প্যানেলভিত্তিক ---------- */
+      #menuOv .card{width:min(900px,100%);padding:20px 20px 16px}
+      #hud{z-index:3}
+      .mpanel{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 14px 14px;margin-top:14px;background:rgba(255,255,255,.03)}
+      .mpanel > .lbl{margin-top:10px;display:flex;align-items:center;gap:8px;color:#eaf5ee;font-size:14.5px}
+      .mpanel > .lbl svg{width:19px;height:19px;flex:none;color:#7dffb0}
+      .mpanel > .lbl:first-child{margin-top:8px}
+      @media (min-width: 720px){
+        .mpanels{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
+      }
+      .startbar{position:sticky;bottom:0;background:linear-gradient(180deg, rgba(8,19,13,0) 0%, #08130d 26%);padding:12px 0 16px;margin-top:6px;z-index:3}
+      .startbar .bigbtn{margin-top:0}
+      /* মাঠের ছবি-চিপ — প্রতিটা মাঠের নিজের রঙের থাম্বনেইল */
+      .vthumb{display:block;height:34px;border-radius:8px;margin-bottom:7px;border:1px solid rgba(255,255,255,.25)}
+      .v-indoor{background:linear-gradient(180deg,#123524 0%,#0a2015 55%,#1d9e50 56%,#157a3c 100%)}
+      .v-field{background:linear-gradient(180deg,#8ec9ee 0%,#bfe3f7 52%,#3f9142 53%,#2f7a34 100%)}
+      .v-school{background:linear-gradient(180deg,#9fd3f0 0%,#cfeafb 50%,#e8e2d2 51%,#d9d2bd 62%,#3f9142 63%,#2f7a34 100%)}
+      .v-river{background:linear-gradient(180deg,#f6bd7f 0%,#f9d9a8 48%,#7db8d9 49%,#5da3cc 68%,#4a8f4f 69%,#3a7a3e 100%)}
+      .v-beach{background:linear-gradient(180deg,#9fd8ef 0%,#cdeffb 45%,#3f8fbf 46%,#2f7ab0 62%,#e8cf9a 63%,#d9b878 100%)}
+      .v-rooftop{background:linear-gradient(180deg,#87b5dd 0%,#bcd6ee 55%,#5a6068 56%,#8a8d90 72%,#6e7174 100%)}
+      .v-tea{background:linear-gradient(180deg,#a5d8a0 0%,#c4e6c0 40%,#3e7d32 41%,#2f6626 70%,#3e7d32 71%,#2f6626 100%)}
+      .v-park{background:linear-gradient(180deg,#9fd3f0 0%,#c2e2f7 42%,#7db8d9 43%,#5da3cc 58%,#3f9142 59%,#2f7a34 100%)}
+      .v-haat{background:linear-gradient(180deg,#f2cf9a 0%,#f5d9a8 42%,#d94f4f 43%,#d94f4f 52%,#ffc72c 53%,#ffc72c 60%,#8a6f42 61%,#75592f 100%)}
+      .cthumb{display:block;height:22px;border-radius:7px;margin-bottom:6px;border:1px solid rgba(255,255,255,.25)}
+      .tthumb{display:block;height:26px;border-radius:7px;margin-bottom:6px;border:1px solid rgba(255,255,255,.25)}
+      /* ডিফিকাল্টি স্ট্যাট বার */
+      .dstat{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-top:4px;font-weight:500}
+      .dstat .bar{flex:1;height:5px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
+      .dstat .bar i{display:block;height:100%;border-radius:3px;background:#7dffb0}
+      .seg[data-diff="medium"] .dstat .bar i{background:var(--gold)}
+      .seg[data-diff="hard"] .dstat .bar i{background:#ff5b6e}
+      /* ---------- টুর্নামেন্ট ব্র্যাকেট ---------- */
+      .bracket{display:flex;flex-direction:column;gap:0;margin-top:10px}
+      .bround{display:flex;align-items:center;gap:10px;border:1.5px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.04)}
+      .bround + .bconn{width:2px;height:12px;background:rgba(255,255,255,.25);margin-left:26px}
+      .bround.done{border-color:rgba(0,166,81,.65);background:rgba(0,166,81,.13)}
+      .bround.now{border-color:var(--gold);background:rgba(255,199,44,.10);box-shadow:0 0 0 1px rgba(255,199,44,.35)}
+      .bround.lost{border-color:rgba(244,42,65,.6);background:rgba(244,42,65,.10)}
+      .bround .bstep{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:rgba(255,255,255,.12);color:#fff}
+      .bround.done .bstep{background:#00a651}
+      .bround.now .bstep{background:var(--gold);color:#231a00}
+      .bround.lost .bstep{background:#f42a41}
+      .bround .bmain{flex:1;min-width:0;text-align:left}
+      .bround .blbl{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.3px}
+      .bround .bopp{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .bround .bopp .dotsw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid rgba(255,255,255,.35)}
+      .bround .bstat{flex:none;font-size:12.5px;font-weight:700;color:#cfe6d6;text-align:right}
+      .bround.done .bstat{color:#7dffb0}
+      .bround .bdiff{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:rgba(255,255,255,.12);color:#eaf5ee;margin-left:6px;vertical-align:2px}
+      #cupEndPanel{margin-top:14px;text-align:left}
+      #cupEndPanel .bround .bopp{font-size:14.5px}
       @media (max-width: 620px) {
         #arealbl { display: none; }
         #scorebar { top: max(6px, env(safe-area-inset-top)); left: 6px; width: 126px; border-radius: 9px; }
@@ -312,6 +365,7 @@
   </head>
   <body>
     <div id="stage"></div>
+    <div id="vignette"></div>
 
     <!-- HUD -->
     <div id="hud">
@@ -401,24 +455,41 @@
         <p class="sub" id="menuGreet" style="color:#7dffb0;font-weight:600"></p>
         <button class="ghostbtn" id="btnChangeName" type="button" style="margin-top:10px">নাম বদলাও</button>
 
-        <div class="lbl">খেলার মোড</div>
+        <div class="mpanel">
+        <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="5.5"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="15.8" cy="11.2" r="0.6" fill="currentColor"/><circle cx="17.8" cy="13.6" r="0.6" fill="currentColor"/></svg>খেলার মোড</div>
         <div class="segrow" id="modeRow">
-          <button class="seg sel" type="button" data-mode="cpu">কম্পিউটারের সাথে<small>একা খেলো</small></button>
+          <button class="seg sel" type="button" data-mode="cpu">কম্পিউটারের সাথে<small>একা খেলো — লেভেল বেছে নাও</small></button>
           <button class="seg" type="button" data-mode="2p">২ জন একসাথে<small>একই কিবোর্ডে বন্ধু</small></button>
-          <button class="seg" type="button" data-mode="cup">টুর্নামেন্ট<small>৩ রাউন্ড জিতে ট্রফি</small></button>
+          <button class="seg" type="button" data-mode="cup">টুর্নামেন্ট কাপ<small>৪ রাউন্ড — একজনের পর আরেকজন, শেষে কাপ</small></button>
         </div>
 
         <div id="diffWrap">
-          <div class="lbl">কম্পিউটারের লেভেল</div>
+          <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V10M9.5 19V5M15 19v-8M20 19V7"/></svg>কম্পিউটার সিস্টেম — আলাদা লেভেল (সহজ / নরমাল / কঠিন)</div>
           <div class="segrow" id="diffRow">
-            <button class="seg" type="button" data-diff="easy">সহজ<small>রফিক — আগের চেয়ে শক্ত ডিফেন্স</small></button>
-            <button class="seg sel" type="button" data-diff="medium">মাঝারি<small>তানভীর — দ্রুত, স্মার্ট শট বাছাই</small></button>
-            <button class="seg" type="button" data-diff="hard">কঠিন<small>আরিফ — জাতীয় চ্যাম্পিয়ন, প্রায় ভুল করে না</small></button>
+            <button class="seg" type="button" data-diff="easy">সহজ · Easy<small>রফিক — ধীর, মাঝে মাঝে ভুল করে</small><span class="dstat">গতি<span class="bar"><i style="width:38%"></i></span></span><span class="dstat">রিয়্যাকশন<span class="bar"><i style="width:30%"></i></span></span><span class="dstat">নিখুঁত শট<span class="bar"><i style="width:35%"></i></span></span></button>
+            <button class="seg sel" type="button" data-diff="medium">নরমাল · Normal<small>তানভীর — দ্রুত, স্মার্ট শট বাছাই</small><span class="dstat">গতি<span class="bar"><i style="width:62%"></i></span></span><span class="dstat">রিয়্যাকশন<span class="bar"><i style="width:60%"></i></span></span><span class="dstat">নিখুঁত শট<span class="bar"><i style="width:65%"></i></span></span></button>
+            <button class="seg" type="button" data-diff="hard">কঠিন · Hard<small>আরিফ — জাতীয় চ্যাম্পিয়ন, প্রায় ভুল করে না</small><span class="dstat">গতি<span class="bar"><i style="width:92%"></i></span></span><span class="dstat">রিয়্যাকশন<span class="bar"><i style="width:95%"></i></span></span><span class="dstat">নিখুঁত শট<span class="bar"><i style="width:96%"></i></span></span></button>
           </div>
         </div>
 
+        <div id="cupWrap" style="display:none">
+          <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8.5 21h7M10 17h4l.6 4H9.4L10 17z"/></svg>টুর্নামেন্ট কাপ — কাপের লেভেল</div>
+          <div class="segrow" id="cupTierRow">
+            <button class="seg" type="button" data-tier="easy">সহজ কাপ<small>নতুনদের জন্য — প্রতিপক্ষ ধীরে ধীরে শক্ত</small></button>
+            <button class="seg sel" type="button" data-tier="normal">নরমাল কাপ<small>আসল টুর্নামেন্টের মতো বাড়তি চ্যালেঞ্জ</small></button>
+            <button class="seg" type="button" data-tier="hard">কঠিন কাপ<small>শুরু থেকেই শক্ত প্রতিপক্ষ, ফাইনালে চ্যাম্পিয়ন</small></button>
+          </div>
+          <div class="lbl" style="margin-top:14px">কাপ ব্র্যাকেট — জিতলেই পরের রাউন্ড</div>
+          <div class="bracket" id="cupBracket"></div>
+          <p class="note">একটা রাউন্ড জিতলেই পরের প্রতিপক্ষের সাথে ম্যাচ — ৪টা রাউন্ড জিতলেই কাপ তোমার। মাঝপথে হারলে কাপ শেষ, আবার প্রথম রাউন্ড থেকে শুরু হবে।</p>
+        </div>
+        </div>
+
+        <div class="mpanels">
+
+        <div class="mpanel">
         <div id="charWrap">
-          <div class="lbl">তোমার চরিত্র বেছে নাও</div>
+          <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.8-4.6 7-4.6s5.8 1.4 7 4.6"/></svg>তোমার চরিত্র বেছে নাও</div>
           <div class="segrow" id="charRow"></div>
         </div>
         <div id="char2Wrap" style="display:none">
@@ -426,7 +497,10 @@
           <div class="segrow" id="char2Row"></div>
         </div>
 
-        <div class="lbl">গ্রাফিক্স কোয়ালিটি</div>
+        </div>
+
+        <div class="mpanel">
+        <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>গ্রাফিক্স কোয়ালিটি</div>
         <div class="segrow" id="gfxRow">
           <button class="seg" type="button" data-gfx="low">লো<small>দুর্বল ফোনের জন্য</small></button>
           <button class="seg" type="button" data-gfx="medium">মিডিয়াম<small>ব্যালান্সড</small></button>
@@ -434,27 +508,32 @@
           <button class="seg" type="button" data-gfx="ultra">আল্ট্রা<small>সেরা ছবি</small></button>
         </div>
 
-        <div class="lbl">স্টেডিয়াম / মাঠ</div>
+        </div>
+
+        <div class="mpanel">
+        <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg>স্টেডিয়াম / মাঠ — ছবিসহ বেছে নাও</div>
         <div class="segrow" id="stadRow">
-          <button class="seg sel" type="button" data-stad="indoor">ঢাকা ইনডোর স্টেডিয়াম<small>গ্যালারি, ফ্লাডলাইট, স্কোরবোর্ড</small></button>
-          <button class="seg" type="button" data-stad="field">গ্রামের খোলা মাঠ<small>গাছ, ঘর, খোলা আকাশ</small></button>
-          <button class="seg" type="button" data-stad="school">স্কুল মাঠ<small>স্কুল ভবন, পতাকা, ছাত্রছাত্রী</small></button>
-          <button class="seg" type="button" data-stad="river">নদীর পাড়<small>নৌকা, তালগাছ, বিকেলের আলো</small></button>
-          <button class="seg" type="button" data-stad="beach">কক্সবাজার সৈকত<small>সমুদ্র, বালি, সৈকতের ছাতা</small></button>
-          <button class="seg" type="button" data-stad="rooftop">ঢাকার ছাদ<small>শহরের স্কাইলাইন, পানির ট্যাংকি</small></button>
-          <button class="seg" type="button" data-stad="tea">সিলেট চা বাগান<small>সবুজ চা-সারি, চা ঘর</small></button>
-          <button class="seg" type="button" data-stad="park">রমনা পার্ক<small>লেক, বটগাছ, বেঞ্চ, হাঁটার পথ</small></button>
-          <button class="seg" type="button" data-stad="haat">গ্রামের হাটবাজার<small>রঙিন দোকান, হাটের ভিড়</small></button>
+          <button class="seg sel" type="button" data-stad="indoor"><span class="vthumb v-indoor"></span>ঢাকা ইনডোর স্টেডিয়াম<small>গ্যালারি, ফ্লাডলাইট, স্কোরবোর্ড</small></button>
+          <button class="seg" type="button" data-stad="field"><span class="vthumb v-field"></span>গ্রামের খোলা মাঠ<small>গাছ, ঘর, খোলা আকাশ</small></button>
+          <button class="seg" type="button" data-stad="school"><span class="vthumb v-school"></span>স্কুল মাঠ<small>স্কুল ভবন, পতাকা, ছাত্রছাত্রী</small></button>
+          <button class="seg" type="button" data-stad="river"><span class="vthumb v-river"></span>নদীর পাড়<small>নৌকা, তালগাছ, বিকেলের আলো</small></button>
+          <button class="seg" type="button" data-stad="beach"><span class="vthumb v-beach"></span>কক্সবাজার সৈকত<small>সমুদ্র, বালি, সৈকতের ছাতা</small></button>
+          <button class="seg" type="button" data-stad="rooftop"><span class="vthumb v-rooftop"></span>ঢাকার ছাদ<small>শহরের স্কাইলাইন, পানির ট্যাংকি</small></button>
+          <button class="seg" type="button" data-stad="tea"><span class="vthumb v-tea"></span>সিলেট চা বাগান<small>সবুজ চা-সারি, চা ঘর</small></button>
+          <button class="seg" type="button" data-stad="park"><span class="vthumb v-park"></span>রমনা পার্ক<small>লেক, বটগাছ, বেঞ্চ, হাঁটার পথ</small></button>
+          <button class="seg" type="button" data-stad="haat"><span class="vthumb v-haat"></span>গ্রামের হাটবাজার<small>রঙিন দোকান, হাটের ভিড়</small></button>
         </div>
 
         <div class="lbl">কোর্টের রং</div>
         <div class="segrow" id="courtRow">
-          <button class="seg sel" type="button" data-court="green">সবুজ<small>ক্লাসিক ম্যাট</small></button>
-          <button class="seg" type="button" data-court="blue">নীল<small>টিভি স্টাইল</small></button>
-          <button class="seg" type="button" data-court="wood">কাঠের<small>কাঠের মেঝে</small></button>
+          <button class="seg sel" type="button" data-court="green"><span class="cthumb" style="background:linear-gradient(180deg,#25b45e,#157a3c)"></span>সবুজ<small>ক্লাসিক ম্যাট</small></button>
+          <button class="seg" type="button" data-court="blue"><span class="cthumb" style="background:linear-gradient(180deg,#2f83dd,#185a9e)"></span>নীল<small>টিভি স্টাইল</small></button>
+          <button class="seg" type="button" data-court="wood"><span class="cthumb" style="background:repeating-linear-gradient(90deg,#c08b4a 0 14px,#b37e3e 14px 28px)"></span>কাঠের<small>কাঠের মেঝে</small></button>
+        </div>
         </div>
 
-        <div class="lbl">শাটল / ফেদার বেছে নাও — ১০টা অপশন</div>
+        <div class="mpanel">
+        <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="17" r="3"/><path d="M9.5 14.5L6 5l4 1.5M14.5 14.5L18 5l-4 1.5M12 14V4"/></svg>শাটল / ফেদার বেছে নাও — ১০টা অপশন</div>
         <div class="segrow" id="shuttleRow"></div>
 
         <div class="lbl">কাস্টম ম্যাচ সেটিং — কত পয়েন্টে জয়</div>
@@ -469,12 +548,15 @@
           <button class="seg sel" type="button" data-sets="2">বেস্ট অফ ৩<small>২ সেট জিতলে জয়</small></button>
           <button class="seg" type="button" data-sets="3">বেস্ট অফ ৫<small>৩ সেট জিতলে জয়</small></button>
         </div>
-        <div class="lbl">আকাশ — দিন / রাত</div>
+        </div>
+
+        <div class="mpanel">
+        <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>আকাশ — দিন / রাত</div>
         <div class="segrow" id="timeRow">
-          <button class="seg sel" type="button" data-time="day">দিন<small>রোদ + নীল আকাশ</small></button>
-          <button class="seg" type="button" data-time="evening">বিকেল<small>সোনালি আলো</small></button>
-          <button class="seg" type="button" data-time="night">রাত<small>তারা + ফ্লাডলাইট</small></button>
-          <button class="seg" type="button" data-time="auto">অটো<small>দিন-রাত বদলায়</small></button>
+          <button class="seg sel" type="button" data-time="day"><span class="tthumb" style="background:linear-gradient(180deg,#5aa9e6,#bfe3f7)"></span>দিন<small>রোদ + নীল আকাশ</small></button>
+          <button class="seg" type="button" data-time="evening"><span class="tthumb" style="background:linear-gradient(180deg,#e88a4d,#f6bd7f)"></span>বিকেল<small>সোনালি আলো</small></button>
+          <button class="seg" type="button" data-time="night"><span class="tthumb" style="background:linear-gradient(180deg,#0b1a33,#274a73)"></span>রাত<small>তারা + ফ্লাডলাইট</small></button>
+          <button class="seg" type="button" data-time="auto"><span class="tthumb" style="background:linear-gradient(90deg,#5aa9e6 0%,#f6bd7f 55%,#0b1a33 100%)"></span>অটো<small>দিন-রাত বদলায়</small></button>
         </div>
         <div class="lbl">আবহাওয়া</div>
         <div class="segrow" id="weatherRow">
@@ -482,7 +564,10 @@
           <button class="seg" type="button" data-weather="wind">বাতাস<small>শাটল হাওয়ায় ভাসবে (বাইরের মাঠে)</small></button>
           <button class="seg" type="button" data-weather="rain">বৃষ্টি<small>বৃষ্টির মধ্যে খেলা (বাইরের মাঠে)</small></button>
         </div>
-        <div class="lbl">ডিভাইস — অটো ডিটেক্ট</div>
+        </div>
+
+        <div class="mpanel">
+        <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17.5h2"/></svg>ডিভাইস — অটো ডিটেক্ট</div>
         <div class="rules" id="deviceInfo" style="margin-top:0">ডিভাইস চেনা হচ্ছে…</div>
 
         <div class="lbl">মোবাইল টাচ কন্ট্রোল</div>
@@ -491,7 +576,10 @@
           <button class="seg sel" type="button" data-touch="float">ফ্লোটিং জয়স্টিক<small>যেখানে ছোঁবে সেখানেই আসবে</small></button>
         </div>
 
-        <div class="lbl">চ্যালেঞ্জ — রুম কোড দিয়ে বন্ধুকে ইনভাইট করো</div>
+        </div>
+
+        <div class="mpanel" style="grid-column:1 / -1">
+        <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M15.5 4.13a3.5 3.5 0 0 1 0 6.74"/></svg>চ্যালেঞ্জ — রুম কোড দিয়ে বন্ধুকে ইনভাইট করো</div>
         <div class="rules" id="challengeBox">
           <div>তোমার চরিত্র, মাঠ আর লেভেল দিয়ে একটা রুম কোড বানাও। বন্ধু সেই কোড দিলে তোমার চরিত্রের বিরুদ্ধে, তোমার বেছে দেওয়া মাঠেই চ্যালেঞ্জ ম্যাচ খেলতে পারবে।</div>
           <button class="ghostbtn" id="btnMakeRoom" type="button" style="margin-top:12px">রুম কোড তৈরি করো</button>
@@ -520,9 +608,13 @@
           </div>
           <div id="liveMsg" style="font-size:13.5px;margin-top:8px;color:#ffd7db;min-height:1em"></div>
         </div>
+        </div>
+        </div>
 
-        <button class="ghostbtn" id="btnPreview" type="button" style="margin-top:16px">3D প্রিভিউ দেখো — মাঠটা আগে ঘুরে দেখো</button>
+        <div class="startbar">
+        <button class="ghostbtn" id="btnPreview" type="button" style="margin-top:0">3D প্রিভিউ দেখো — মাঠটা আগে ঘুরে দেখো</button>
         <button class="bigbtn" id="btnStart" type="button">ম্যাচ শুরু করো</button>
+        </div>
 
         <div class="rules">
           <b>নিয়ম:</b> সেটের পয়েন্ট উপরে নিজে বেছে নাও (১১ / ১৫ / ২১) — ২ পয়েন্ট এগিয়ে জিততে হবে (ক্যাপ = টার্গেট + ৯)। বেছে দেওয়া সেট জিতলেই ম্যাচ জয়। যে পয়েন্ট পাবে, সে-ই পরের সার্ভ করবে। খেলার সময় ডান পাশের ইমোট বাটনে চরিত্র ইমোট দেবে।
@@ -560,6 +652,10 @@
         <div id="finalScore">2 – 0</div>
         <div id="finalSets">সেট স্কোর: 21–14, 21–17</div>
         <div id="finalStats"></div>
+        <div id="cupEndPanel" style="display:none">
+          <div class="lbl" style="margin-top:14px">টুর্নামেন্ট কাপ — তোমার ব্র্যাকেট</div>
+          <div class="bracket" id="cupEndBracket"></div>
+        </div>
         <button class="bigbtn" id="btnAgain" type="button">আবার খেলো</button>
         <button class="ghostbtn" id="btnEndReplay" type="button">শেষ র‍্যালির রিপ্লে দেখো</button>
         <button class="ghostbtn" id="btnEndHome" type="button">হোমে ফিরে যাও</button>
@@ -872,28 +968,28 @@
 
     /* কোর্ট টেক্সচার — রং বদলানো যায় (সবুজ / নীল / কাঠ) */
     function makeCourtTexture(base, wood) {
-      var t = textTexture(512, 1024, function (g, w, h) {
+      var t = textTexture(1024, 2048, function (g, w, h) {
         g.fillStyle = base; g.fillRect(0, 0, w, h);
-        for (var i = 0; i < 2600; i++) {
+        for (var i = 0; i < 5200; i++) {
           g.fillStyle = "rgba(0,0,0," + (Math.random() * 0.05) + ")";
-          g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+          g.fillRect(Math.random() * w, Math.random() * h, 3, 3);
           g.fillStyle = "rgba(255,255,255," + (Math.random() * 0.04) + ")";
-          g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+          g.fillRect(Math.random() * w, Math.random() * h, 3, 3);
         }
         if (wood) {
-          g.strokeStyle = "rgba(90,55,20,0.35)"; g.lineWidth = 2;
-          for (var y = 0; y <= h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+          g.strokeStyle = "rgba(90,55,20,0.35)"; g.lineWidth = 3;
+          for (var y = 0; y <= h; y += 128) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
           g.strokeStyle = "rgba(90,55,20,0.18)";
-          for (var x = 0; x <= w; x += 128) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+          for (var x = 0; x <= w; x += 256) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
         }
         // মাঝখানে হালকা আলোর আভা + সেন্টার এমব্লেম — কোর্টটা প্রিমিয়াম দেখায়
         var cg = g.createRadialGradient(w / 2, h / 2, 30, w / 2, h / 2, h * 0.42);
         cg.addColorStop(0, "rgba(255,255,255,0.10)"); cg.addColorStop(1, "rgba(255,255,255,0)");
         g.fillStyle = cg; g.fillRect(0, 0, w, h);
-        g.strokeStyle = "rgba(255,255,255,0.16)"; g.lineWidth = 5;
-        g.beginPath(); g.arc(w / 2, h / 2, 74, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = "rgba(255,255,255,0.16)"; g.lineWidth = 10;
+        g.beginPath(); g.arc(w / 2, h / 2, w * 0.145, 0, Math.PI * 2); g.stroke();
         g.fillStyle = "rgba(255,255,255,0.13)";
-        g.font = "700 44px 'Hind Siliguri', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.font = "700 " + Math.round(w * 0.086) + "px 'Hind Siliguri', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText("ব্যাডমিন্টন বিডি", w / 2, h / 2);
       });
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -1627,12 +1723,27 @@
       racket.position.set(0, -0.4, 0.02); racket.rotation.x = 0.5;
       foreR.add(racket);
 
+      // র‍্যাকেটের মাথার ট্রেইল — সুইংয়ের সময় পেছনে আলোর লেজ থাকে, তাই মারাটা চোখে ঝকঝকে স্পষ্ট পড়ে
+      var tipN = 14, tipPosA = new Float32Array(tipN * 3), tipColA = new Float32Array(tipN * 3), tipPts = [];
+      for (var tii = 0; tii < tipN; tii++) {
+        var tfq = 1 - tii / (tipN - 1);
+        tipColA[tii * 3] = tfq * 0.5; tipColA[tii * 3 + 1] = tfq * 0.95; tipColA[tii * 3 + 2] = tfq * 0.6;
+        tipPts.push(new THREE.Vector3(0, -10, 0));
+      }
+      var tipGeo = new THREE.BufferGeometry();
+      tipGeo.setAttribute("position", new THREE.BufferAttribute(tipPosA, 3));
+      tipGeo.setAttribute("color", new THREE.BufferAttribute(tipColA, 3));
+      var tipLine = new THREE.Line(tipGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+      tipLine.frustumCulled = false; tipLine.visible = false;
+
       g.traverse(function (o) { if (o.isMesh) { o.castShadow = true; } });
       world.add(g);
+      world.add(tipLine);
       return {
         group: g, hips: hips, headG: headG, legL: legL, legR: legR, shinL: shinL, shinR: shinR,
-        armL: armL, armR: armR, foreL: foreL, foreR: foreR, racket: racket,
-        x: 0, z: 0, vx: 0, vz: 0, facing: cfg.facing, rotY: 0, runPhase: 0, swingT: 0, swingKind: "clear", swingDur: 0.48,
+        armL: armL, armR: armR, foreL: foreL, foreR: foreR, racket: racket, racketHead: frame,
+        tipLine: tipLine, tipPts: tipPts, tipGeo: tipGeo, prevK: 0,
+        x: 0, z: 0, vx: 0, vz: 0, facing: cfg.facing, rotY: 0, runPhase: 0, swingT: 0, swingKind: "clear", swingDur: 0.56,
         queuedShot: null, queuedT: 0,
         baseY: 0, celebrateT: 0, emoteT: 0, emoteKind: "", diveT: 0, stam: 1
       };
@@ -1640,11 +1751,26 @@
 
     var P1 = spawnPlayer(0, 1);
     var P2 = spawnPlayer(2, -1);
+    /* কন্টাক্ট শ্যাডো — পায়ের নিচে নরম গোল ছায়া; আসল ছায়া-ম্যাপের সাথে মিলে চরিত্র মাটিতে শক্তভাবে বসে,
+       আর শাটলের ছায়া দেখে ওর উচ্চতা বোঝা যায় (লো গ্রাফিক্সে ছায়া-ম্যাপ বন্ধ থাকলেও এটা থাকে) */
+    var blobTex = textTexture(128, 128, function (g, w, h) {
+      var gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+      gr.addColorStop(0, "rgba(0,0,0,0.52)"); gr.addColorStop(0.6, "rgba(0,0,0,0.26)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    });
+    function mkBlob(s) {
+      var bm = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
+      bm.rotation.x = -Math.PI / 2; bm.position.y = 0.02; bm.renderOrder = 1; world.add(bm);
+      return bm;
+    }
+    var blob1 = mkBlob(1.2), blob2 = mkBlob(1.2), blobS = mkBlob(0.45);
+
     function rebuildPlayer(which, idx) {
       var old = which === 1 ? P1 : P2;
       var np = spawnPlayer(idx, old.facing);
       np.x = old.x; np.z = old.z; np.rotY = old.rotY;
       world.remove(old.group);
+      if (old.tipLine) world.remove(old.tipLine);
       if (which === 1) P1 = np; else P2 = np;
       updateScore();
       if (typeof applyFpLook === "function") applyFpLook();
@@ -1823,7 +1949,7 @@
       score: [0, 0], sets: [0, 0], setHistory: [], server: 0,
       state: "idle", stateT: 0, paused: false, matchOver: false,
       cpuTimer: 0, cpuTarget: null, cpuPlan: null, rallyHits: 0,
-      maxRally: 0, smashCount: 0, cupRound: 0, lastWinner: 0, challenge: false,
+      maxRally: 0, smashCount: 0, cupRound: 0, cupResults: [], lastWinner: 0, challenge: false,
       targetPoints: 21, setsToWin: 2, timeMode: "day", dayT: 0.35,
       online: null, isGuest: false, netTimer: 0, guestInput: { mx: 0, mz: 0 }, lastGuestShot: null,
       weather: "clear", replay: false
@@ -1992,8 +2118,9 @@
     /* সুইং শুরু — kStart = অ্যানিমেশনের কোন ধাপ থেকে শুরু হবে (0=উইন্ড-আপের শুরু, 0.42≈কন্টাক্ট) */
     function startSwing(p, kind, kStart) {
       p.swingKind = kind;
-      p.swingDur = kind === "smash" ? 0.55 : 0.48;
+      p.swingDur = kind === "smash" ? 0.62 : 0.56;
       p.swingT = p.swingDur * (1 - (kStart || 0));
+      p.prevK = 0;
     }
     function doHit(shooter, kind) {
       var humanShooter = shooter === P1 || (G.mode === "2p" && shooter === P2);
@@ -2042,7 +2169,7 @@
       SH.lastHit = shooter; SH.live = true; G.rallyHits++;
       // সুইং সিঙ্ক — প্রি-সুইং চলতে থাকলে কন্টাক্ট পয়েন্টে (k≈0.42) মিলিয়ে দাও, না থাকলে স্ট্রাইক-ঘেঁষা শুরু
       shooter.swingKind = kind;
-      shooter.swingDur = kind === "smash" ? 0.55 : 0.48;
+      shooter.swingDur = kind === "smash" ? 0.62 : 0.56;
       shooter.swingT = shooter.swingT > 0 ? shooter.swingDur * 0.58 : shooter.swingDur * 0.70;
       spawnSpark(from.x, from.y, from.z, kind === "smash");
       sndHit(kind === "smash");
@@ -2135,11 +2262,14 @@
       sndWhistle(); sndCheer();
       var trophySvg = '<svg viewBox="0 0 24 24" fill="none"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="#ffc72c"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4" stroke="#ffc72c" stroke-width="1.8"/><path d="M12 14v3M8.5 21h7M10 17h4l.6 4H9.4L10 17z" fill="#e0a91e"/></svg>';
       var againTxt = "আবার খেলো", showTrophy = wi === 0;
+      $("cupEndPanel").style.display = G.mode === "cup" ? "block" : "none";
       if (G.mode === "cup") {
         var rn = CUP[G.cupRound].label;
-        if (wi === 0 && G.cupRound < 2) { $("winnerTxt").textContent = rn + " জিতেছো!"; showTrophy = false; againTxt = "পরের রাউন্ড: " + CUP[G.cupRound + 1].label; }
-        else if (wi === 0) { $("winnerTxt").textContent = "টুর্নামেন্ট চ্যাম্পিয়ন!"; againTxt = "আবার টুর্নামেন্ট খেলো"; }
-        else { $("winnerTxt").textContent = rn + "-এ হেরে গেলে — টুর্নামেন্ট শেষ"; showTrophy = false; againTxt = "আবার চেষ্টা করো"; }
+        G.cupResults[G.cupRound] = wi === 0 ? G.setHistory.join(", ") : "lost";
+        if (wi === 0 && G.cupRound < CUP.length - 1) { $("winnerTxt").textContent = rn + " জিতেছো!"; showTrophy = false; againTxt = "পরের রাউন্ড: " + CUP[G.cupRound + 1].label + " — প্রতিপক্ষ " + CHARACTERS[CUP[G.cupRound + 1].ch].name; }
+        else if (wi === 0) { $("winnerTxt").textContent = "টুর্নামেন্ট চ্যাম্পিয়ন — কাপ তোমার!"; againTxt = "আবার টুর্নামেন্ট খেলো"; }
+        else { $("winnerTxt").textContent = rn + "-এ হেরে গেলে — টুর্নামেন্ট শেষ"; showTrophy = false; againTxt = "আবার প্রথম রাউন্ড থেকে চেষ্টা করো"; }
+        renderBracket();
       } else {
         $("winnerTxt").textContent = wi === 0 ? (G.mode === "2p" ? nameOf(P1) + " ম্যাচ জিতলো!" : "তুমিই চ্যাম্পিয়ন!") : nameOf(P2) + " ম্যাচ জিতলো";
         if (G.challenge) $("winnerTxt").textContent += wi === 0 ? " চ্যালেঞ্জ জিতেছো!" : " চ্যালেঞ্জে হারলে — আবার চেষ্টা করো!";
@@ -2152,6 +2282,7 @@
       setTimeout(function () { $("endOv").className = "overlay on"; }, 900);
     }
     function startMatch() {
+      if (G.mode === "cup" && G.cupRound === 0 && G.matchOver) { G.cupResults = []; renderBracket(); }
       if (!G.keepLiveNames) G.liveNames = null;
       G.keepLiveNames = false;
       G.replay = false; replayState = null; $("replayBar").className = ""; $("previewBar").className = "";
@@ -2335,22 +2466,67 @@
       for (var i = 0; i < all.length; i++) all[i].classList.toggle("sel", all[i].getAttribute(attr) === String(val));
     }
     var DIFF_CHAR = { easy: 1, medium: 2, hard: 3 };
-    var CUP = [
-      { diff: "easy", ch: 1, label: "কোয়ার্টার ফাইনাল" },
-      { diff: "medium", ch: 2, label: "সেমিফাইনাল" },
-      { diff: "hard", ch: 3, label: "ফাইনাল" }
+    var DIFF_LABEL = { easy: "সহজ", medium: "নরমাল", hard: "কঠিন" };
+    /* টুর্নামেন্ট কাপ সিস্টেম — ৪ রাউন্ডের ব্র্যাকেট: একজনের সাথে জিতলে পরের জনের সাথে।
+       কাপের টিয়ার (সহজ / নরমাল / কঠিন কাপ) অনুযায়ী প্রতি রাউন্ডের কম্পিউটার লেভেল বদলায়,
+       আর প্রতিপক্ষও রাউন্ড ধরে ধরে শক্ত হতে থাকে — ফাইনালে জাতীয় চ্যাম্পিয়ন আরিফ। */
+    var CUP_OPPS = [
+      { ch: 1, label: "রাউন্ড অফ ১৬" },
+      { ch: 4, label: "কোয়ার্টার ফাইনাল" },
+      { ch: 2, label: "সেমিফাইনাল" },
+      { ch: 3, label: "ফাইনাল" }
     ];
+    var CUP_TIERS = {
+      easy:   ["easy", "easy", "medium", "medium"],
+      normal: ["easy", "medium", "medium", "hard"],
+      hard:   ["medium", "medium", "hard", "hard"]
+    };
+    var cupTier = "normal";
+    var CUP = [];
+    function buildCup() {
+      var ds = CUP_TIERS[cupTier] || CUP_TIERS.normal;
+      CUP = CUP_OPPS.map(function (o, i) { return { diff: ds[i], ch: o.ch, label: o.label }; });
+    }
+    buildCup();
+    function bracketHTML() {
+      var h = "";
+      for (var i = 0; i < CUP.length; i++) {
+        var r = CUP[i], res = (G.cupResults || [])[i];
+        var cls = "", stat = "";
+        if (res === "lost") { cls = "lost"; stat = "✗ এখানেই হার"; }
+        else if (res) {
+          cls = "done";
+          stat = (i === CUP.length - 1 ? "কাপ জিতেছো!" : "✓ জিতেছো") + "<br><span style='color:#a9bcb0;font-size:11.5px'>সেট: " + res + "</span>";
+        }
+        else if (i === (G.cupRound || 0)) { cls = "now"; stat = "▶ এখন এই ম্যাচ"; }
+        else stat = "অপেক্ষায় আছে";
+        var c = CHARACTERS[r.ch];
+        var sw = "#" + c.jersey.toString(16).padStart(6, "0");
+        h += '<div class="bround ' + cls + '"><span class="bstep">' + (res && res !== "lost" ? "✓" : (i + 1)) + '</span><span class="bmain"><span class="blbl">' + r.label + '</span><span class="bopp" style="display:block"><span class="dotsw" style="background:' + sw + '"></span>' + c.name + ' — ' + c.desc + '<span class="bdiff">' + DIFF_LABEL[r.diff] + ' লেভেল</span></span></span><span class="bstat">' + stat + '</span></div>';
+        if (i < CUP.length - 1) h += '<div class="bconn"></div>';
+      }
+      return h;
+    }
+    function renderBracket() {
+      var a = $("cupBracket"); if (a) a.innerHTML = bracketHTML();
+      var b = $("cupEndBracket"); if (b) b.innerHTML = bracketHTML();
+    }
     function applyCupRound() {
       var r = CUP[G.cupRound || 0];
       G.diff = r.diff; markSeg("diffRow", "data-diff", r.diff);
       rebuildPlayer(2, r.ch);
+      renderBracket();
     }
     segWire("modeRow", "data-mode", function (v) {
       G.mode = v; G.challenge = false;
       $("diffWrap").style.display = (v === "2p" || v === "cup") ? "none" : "block";
+      $("cupWrap").style.display = v === "cup" ? "block" : "none";
       $("char2Wrap").style.display = v === "2p" ? "block" : "none";
-      if (v === "cup") { G.cupRound = 0; applyCupRound(); }
+      if (v === "cup") { G.cupRound = 0; G.cupResults = []; applyCupRound(); }
       else if (v === "cpu") rebuildPlayer(2, DIFF_CHAR[G.diff]);
+    });
+    segWire("cupTierRow", "data-tier", function (v) {
+      cupTier = v; buildCup(); G.cupRound = 0; G.cupResults = []; applyCupRound();
     });
     segWire("diffRow", "data-diff", function (v) { G.diff = v; if (G.mode === "cpu") rebuildPlayer(2, DIFF_CHAR[v]); else updateScore(); });
     segWire("gfxRow", "data-gfx", function (v) { setGfx(v); });
@@ -2481,7 +2657,7 @@
       if (!r) { msg.className = ""; msg.textContent = "কোডটা ঠিক মনে হচ্ছে না — আবার দেখে লেখো (যেমন BD-7K2P)।"; return; }
       G.mode = "cpu"; G.challenge = true;
       markSeg("modeRow", "data-mode", "cpu");
-      $("diffWrap").style.display = "block"; $("char2Wrap").style.display = "none";
+      $("diffWrap").style.display = "block"; $("char2Wrap").style.display = "none"; $("cupWrap").style.display = "none";
       G.diff = r.diff; markSeg("diffRow", "data-diff", r.diff);
       venue = r.venue; applyVenue(); markSeg("stadRow", "data-stad", r.venue);
       applyCourtColor(r.court); markSeg("courtRow", "data-court", r.court);
@@ -2524,8 +2700,8 @@
         vsh: [m.sh[3], m.sh[4], m.sh[5]], t: now
       };
       P1.rotY = m.p1[2]; P2.rotY = m.p2[2];
-      if (m.p1[3] > 0) { P1.swingT = m.p1[3]; P1.swingKind = m.p1[4]; P1.swingDur = m.p1[4] === "smash" ? 0.55 : 0.48; } if (m.p1[6] > 0) { P1.emoteKind = m.p1[5]; P1.emoteT = m.p1[6]; }
-      if (m.p2[3] > 0) { P2.swingT = m.p2[3]; P2.swingKind = m.p2[4]; P2.swingDur = m.p2[4] === "smash" ? 0.55 : 0.48; } if (m.p2[6] > 0) { P2.emoteKind = m.p2[5]; P2.emoteT = m.p2[6]; }
+      if (m.p1[3] > 0) { P1.swingT = m.p1[3]; P1.swingKind = m.p1[4]; P1.swingDur = m.p1[4] === "smash" ? 0.62 : 0.56; } if (m.p1[6] > 0) { P1.emoteKind = m.p1[5]; P1.emoteT = m.p1[6]; }
+      if (m.p2[3] > 0) { P2.swingT = m.p2[3]; P2.swingKind = m.p2[4]; P2.swingDur = m.p2[4] === "smash" ? 0.62 : 0.56; } if (m.p2[6] > 0) { P2.emoteKind = m.p2[5]; P2.emoteT = m.p2[6]; }
       SH.vel.set(m.sh[3], m.sh[4], m.sh[5]); SH.live = !!m.sh[6];
       SH.curve = m.sh[7] || 0; SH.spin = SH.curve * 7;
       var scoreChanged = G.score[0] !== m.score[0] || G.score[1] !== m.score[1];
@@ -2980,8 +3156,8 @@
     $("btnAgain").addEventListener("click", function () {
       audio();
       if (G.mode === "cup") {
-        if (G.lastWinner === 0 && G.cupRound < 2) G.cupRound++;
-        else G.cupRound = 0;
+        if (G.lastWinner === 0 && G.cupRound < CUP.length - 1) G.cupRound++;
+        else { G.cupRound = 0; G.cupResults = []; }
         applyCupRound();
       }
       startMatch();
@@ -3052,8 +3228,18 @@
       if (mv > 0.5) p.stam = Math.max(0, p.stam - dt * 0.045);
       else p.stam = Math.min(1, p.stam + dt * 0.075);
     }
+    var _hw = new THREE.Vector3();
     function animatePlayer(p, dt, t) {
       p.group.position.set(p.x, 0, p.z);
+      // র‍্যাকেট-হেড ট্রেইল — সুইং চললে মাথার পথ ধরে আলোর লেজ আঁকা হয়, থামলে মুছে যায়
+      if (p.tipLine && p.racketHead) {
+        p.racketHead.getWorldPosition(_hw);
+        if (p.swingT > 0) { p.tipPts.pop(); p.tipPts.unshift(_hw.clone()); p.tipLine.visible = true; }
+        else { for (var tpi = 0; tpi < p.tipPts.length; tpi++) p.tipPts[tpi].copy(_hw); p.tipLine.visible = false; }
+        var tpa = p.tipGeo.attributes.position.array;
+        for (var tpj = 0; tpj < p.tipPts.length; tpj++) { tpa[tpj * 3] = p.tipPts[tpj].x; tpa[tpj * 3 + 1] = p.tipPts[tpj].y; tpa[tpj * 3 + 2] = p.tipPts[tpj].z; }
+        p.tipGeo.attributes.position.needsUpdate = true;
+      }
       var moving = Math.abs(p.vx) + Math.abs(p.vz) > 0.4;
       if (moving) p.runPhase += dt * (Math.abs(p.vx) + Math.abs(p.vz)) * 1.9;
       var sw = Math.sin(p.runPhase), sw2 = Math.sin(p.runPhase + Math.PI);
@@ -3102,47 +3288,58 @@
       // আগের ০.২৮ সেকেন্ডের একটানা নড়াচড়া চোখে পড়ত না — এখন ধাপগুলো আলাদা করে বোঝা যায়।
       if (p.swingT > 0) {
         p.swingT -= dt;
-        var dur = p.swingDur || 0.48;
+        var dur = p.swingDur || 0.56;
         var k = clamp(1 - p.swingT / dur, 0, 1); // 0..1
         var over = p.swingKind === "smash" || p.swingKind === "clear";
         var sgn = (p === P1 ? 1 : -1);
-        var wu = clamp(k / 0.30, 0, 1);          // উইন্ড-আপ অগ্রগতি
-        var stR = clamp((k - 0.30) / 0.25, 0, 1); // স্ট্রাইক অগ্রগতি
-        var stE = stR * stR * (3 - 2 * stR);       // স্ট্রাইকের স্মুথস্টেপ ইজিং
-        var ft = clamp((k - 0.55) / 0.30, 0, 1);   // ফলো-থ্রু অগ্রগতি
+        // ধাপের সময় ভাগ — উইন্ড-আপ লম্বা ও ধীর (চোখে পড়ে), স্ট্রাইক খুব ছোট ও বিস্ফোরক, ফলো-থ্রু লম্বা
+        var wuR = clamp(k / 0.34, 0, 1);
+        var wu = 1 - Math.pow(1 - wuR, 2);              // উইন্ড-আপ — শেষের দিকে ধীর হয়ে জমে ওঠে
+        var stR = clamp((k - 0.34) / 0.14, 0, 1);        // স্ট্রাইক অগ্রগতি
+        var stE = 1 - Math.pow(1 - stR, 3);              // বিস্ফোরক ইজিং — শুরুতেই পুরো গতি
+        var ft = clamp((k - 0.48) / 0.34, 0, 1);         // ফলো-থ্রু অগ্রগতি
         var arc = Math.sin(Math.min(k * Math.PI, Math.PI));
+        // স্ট্রাইক শুরু হতেই হুশ শব্দ — মারার মুহূর্তটা কানেও ধরা পড়ে
+        if ((p.prevK || 0) < 0.34 && k >= 0.34) noiseBurst(0.13, p.swingKind === "smash" ? 0.30 : 0.17, p.swingKind === "smash" ? 620 : 820);
+        p.prevK = k;
         if (over) {
-          p.armR.rotation.x = lerp(lerp(-0.55, -2.55, wu), 0.62, stE);
-          if (ft > 0) p.armR.rotation.x = lerp(0.62, 1.08, ft);
-          p.armR.rotation.z = -0.3 - 0.38 * wu + 0.6 * ft; // ফলো-থ্রুতে হাত শরীরের ওপার দিকে
-          p.foreR.rotation.x = lerp(lerp(-0.7, -1.95, wu), 0.55, stE); // কনুই কক্ → কব্জির স্ন্যাপ
-          if (ft > 0) p.foreR.rotation.x = lerp(0.55, -0.35, ft);
-          p.racket.rotation.x = lerp(lerp(0.5, -0.75, wu), 0.95, stE); // র‍্যাকেটের মাথা পেছনে হেলে → স্ন্যাপে সামনে
-          if (ft > 0) p.racket.rotation.x = lerp(0.95, 0.5, ft);
-          p.hips.rotation.y = sgn * (0.52 * wu - 0.58 * stE) * (p.swingKind === "smash" ? 1 : 0.75); // কোঁচকানো কোমর খুলে যায়
+          p.armR.rotation.x = lerp(lerp(-0.55, -2.78, wu), 0.78, stE);
+          if (ft > 0) p.armR.rotation.x = lerp(0.78, 1.22, ft);
+          p.armR.rotation.z = -0.3 - 0.42 * wu + 0.68 * ft; // ফলো-থ্রুতে হাত শরীরের ওপার দিকে
+          p.armR.rotation.y = -0.5 * ft * sgn;              // হাত শরীর পেরিয়ে ওপারে চলে যায়
+          p.foreR.rotation.x = lerp(lerp(-0.7, -2.1, wu), 0.62, stE); // কনুই পুরো কক্ → কব্জির জোরালো স্ন্যাপ
+          if (ft > 0) p.foreR.rotation.x = lerp(0.62, -0.35, ft);
+          p.racket.rotation.x = lerp(lerp(0.5, -0.95, wu), 1.1, stE); // র‍্যাকেটের মাথা পেছনে হেলে → স্ন্যাপে সামনে
+          if (ft > 0) p.racket.rotation.x = lerp(1.1, 0.5, ft);
+          p.racket.rotation.z = -0.35 * wu + 0.3 * stE;     // উইন্ড-আপে র‍্যাকেটের মুখ পাশে ঘোরে (প্রোনেশন লুক)
+          p.hips.rotation.y = sgn * (0.62 * wu - 0.68 * stE) * (p.swingKind === "smash" ? 1 : 0.78); // কোঁচকানো কোমর খুলে যায়
           if (ft > 0) p.hips.rotation.y *= (1 - ft * 0.7);
-          p.hips.rotation.x = lerp(lerp(0, 0.34, wu), -0.30, stE); // প্রথমে পেছনে বাঁক, তারপর সামনে ঝুঁকে মারা
-          p.armL.rotation.x = lerp(lerp(0, -1.35, wu), 0.55, stE); // উল্টো হাত ব্যালান্সে ওপরে ওঠে, স্ট্রাইকে নিচে টানা হয়
-          p.armL.rotation.z = 0.25 + 0.55 * wu - 0.3 * ft;
-          var jump = p.swingKind === "smash" ? Math.sin(clamp((k - 0.16) / 0.55, 0, 1) * Math.PI) * 0.26 : arc * 0.08;
+          p.hips.rotation.x = lerp(lerp(0, 0.4, wu), -0.36, stE); // প্রথমে পেছনে বাঁক, তারপর সামনে ঝুঁকে মারা
+          p.headG.rotation.x = lerp(lerp(0, -0.26, wu), 0.14, stE); // চোখ শাটলের দিকে — উইন্ড-আপে উপরে, স্ট্রাইকে নিচে
+          p.armL.rotation.x = lerp(lerp(0, -1.5, wu), 0.6, stE); // উল্টো হাত ব্যালান্সে ওপরে ওঠে, স্ট্রাইকে নিচে টানা হয়
+          p.armL.rotation.z = 0.25 + 0.62 * wu - 0.3 * ft;
+          var jump = p.swingKind === "smash" ? Math.sin(clamp((k - 0.14) / 0.55, 0, 1) * Math.PI) * 0.3 : arc * 0.09;
           p.hips.position.y += jump;
-          if (p.swingKind === "smash") { var lf = Math.sin(clamp((k - 0.18) / 0.5, 0, 1) * Math.PI); p.legL.rotation.x = -0.6 * lf; p.legR.rotation.x = 0.4 * lf; p.shinL.rotation.x = 0.85 * lf; p.shinR.rotation.x = 0.55 * lf; } // লাফে পা ভাঁজ
+          if (p.swingKind === "smash") { var lf = Math.sin(clamp((k - 0.16) / 0.5, 0, 1) * Math.PI); p.legL.rotation.x = -0.68 * lf; p.legR.rotation.x = 0.46 * lf; p.shinL.rotation.x = 0.95 * lf; p.shinR.rotation.x = 0.6 * lf; } // লাফে পা ভাঁজ
         } else {
           // আন্ডারআর্ম (ড্রপ/ড্রাইভ) — হাত নিচে-পেছনে → সামনে-ওপরে স্ট্রাইক → ফলো-থ্রু
-          p.armR.rotation.x = lerp(lerp(-0.55, 0.78, wu), -1.38, stE);
-          if (ft > 0) p.armR.rotation.x = lerp(-1.38, -0.72, ft);
-          p.armR.rotation.z = -0.3 + 0.25 * ft;
-          p.foreR.rotation.x = lerp(lerp(-0.7, -0.35, wu), -1.15, stE);
-          if (ft > 0) p.foreR.rotation.x = lerp(-1.15, -0.7, ft);
-          p.racket.rotation.x = lerp(lerp(0.5, 0.15, wu), 0.78, stE);
-          if (ft > 0) p.racket.rotation.x = lerp(0.78, 0.5, ft);
-          p.hips.rotation.y = sgn * (0.32 * wu - 0.36 * stE);
+          p.armR.rotation.x = lerp(lerp(-0.55, 0.92, wu), -1.52, stE);
+          if (ft > 0) p.armR.rotation.x = lerp(-1.52, -0.72, ft);
+          p.armR.rotation.z = -0.3 + 0.3 * ft;
+          p.armR.rotation.y = -0.3 * ft * sgn;
+          p.foreR.rotation.x = lerp(lerp(-0.7, -0.3, wu), -1.3, stE);
+          if (ft > 0) p.foreR.rotation.x = lerp(-1.3, -0.7, ft);
+          p.racket.rotation.x = lerp(lerp(0.5, 0.1, wu), 0.9, stE);
+          if (ft > 0) p.racket.rotation.x = lerp(0.9, 0.5, ft);
+          p.racket.rotation.z = 0.2 * wu - 0.15 * stE;
+          p.hips.rotation.y = sgn * (0.38 * wu - 0.42 * stE);
           if (ft > 0) p.hips.rotation.y *= (1 - ft * 0.7);
-          p.hips.rotation.x = -0.30 * arc; // নিচু শটে শরীর সামনে ঝোঁকে
-          p.armL.rotation.x = -0.55 * arc;
-          p.hips.position.y -= 0.05 * arc; // হালকা ক্রাউচ
+          p.hips.rotation.x = -0.36 * arc; // নিচু শটে শরীর সামনে ঝোঁকে
+          p.headG.rotation.x = 0.14 * arc;  // চোখ নিচের শাটলের দিকে
+          p.armL.rotation.x = -0.62 * arc;
+          p.hips.position.y -= 0.08 * arc; // গভীর ক্রাউচ
         }
-        if (p.swingT <= 0) { p.armR.rotation.x = -0.55; p.armR.rotation.z = -0.3; p.foreR.rotation.x = -0.7; p.racket.rotation.x = 0.5; p.hips.rotation.x = 0; p.hips.rotation.y = 0; }
+        if (p.swingT <= 0) { p.armR.rotation.x = -0.55; p.armR.rotation.z = -0.3; p.armR.rotation.y = 0; p.foreR.rotation.x = -0.7; p.racket.rotation.x = 0.5; p.racket.rotation.z = 0; p.hips.rotation.x = 0; p.hips.rotation.y = 0; p.headG.rotation.x = 0; p.prevK = 0; }
       } else if (p.celebrateT <= 0) {
         p.armR.rotation.x = Math.sin(t * 1.8 + 1) * 0.08 - 0.15;
         p.foreR.rotation.x = -0.7 + Math.sin(t * 1.8) * 0.05;
@@ -3406,6 +3603,12 @@
       updateNetWobble(dt);
       updateSparks(dt);
       if (pool1) { pool1.position.set(P1.x, 0.03, P1.z); pool2.position.set(P2.x, 0.03, P2.z); pLight1.position.set(P1.x, 2.3, P1.z); pLight2.position.set(P2.x, 2.3, P2.z); }
+      if (blob1) {
+        blob1.position.set(P1.x, 0.02, P1.z); blob2.position.set(P2.x, 0.02, P2.z);
+        blobS.position.set(SH.pos.x, 0.02, SH.pos.z);
+        blobS.material.opacity = clamp(1.05 - SH.pos.y * 0.17, 0.22, 0.95);
+        var bss = clamp(1.25 - SH.pos.y * 0.13, 0.55, 1.25); blobS.scale.set(bss, bss, 1);
+      }
       if (G.weather === "wind") {
         windT += dt;
         if (windT > 2.5) { windT = 0; var wa = rand(0, Math.PI * 2); windX = Math.cos(wa) * rand(0.4, 1.1); windZ = Math.sin(wa) * rand(0.3, 0.8); }
