@@ -1897,9 +1897,9 @@
     function partnerShotKind(p) {
       var depth = Math.abs(p.z), y = SH.pos.y;
       var pow = p.stats ? p.stats.pow : 1;
-      if (depth < 2.1) { // সামনে — নেটের কাছে
+      if (depth < 2.1) { // সামনে — নেটের কাছে: সবসময় নেট/ড্রাইভ পরিবারের শট
         if (y > 1.9) return Math.random() < 0.55 ? "drive" : "drop";
-        if (y < 1.15 && SH.vel.y < -2.2) return "clear"; // চাপে নিচু শাটল — লিফট করে পেছনে পাঠাও
+        if (y < 1.15 && SH.vel.y < -2.2) return "drive"; // নিচু পড়ন্ত শাটল — ফ্ল্যাট ড্রাইভে সামনের প্রতিপক্ষকে পেরিয়ে পাঠাও (আগে এখানে লিফট/ক্লিয়ার হতো — সামনের খেলোয়াড়ের কাজ না)
         return Math.random() < 0.6 ? "drop" : "drive";
       }
       if (depth > 3.4) { // পেছনে
@@ -1936,9 +1936,12 @@
       if (opponentsHit && SH.vel.z * s > -1.0) {
         var land = predictLanding();
         if (land.z * s > -0.6) {
-          var tMe = (Math.abs(land.x - p.x) + Math.abs(land.z - p.z)) / spd;
+          // পৌঁছানোর সময় — সরলরেখার দূরত্বে (moveAI সরলরেখায়ই চলে; আগে Manhattan
+          // দূরত্ব ছিল, তাতে কোণাকুণি শাটলে পার্টনারের সময় ~৪০% বেশি ধরা পড়ে সে
+          // নিজের শাটলও মেইনকে ছেড়ে দিত)
+          var tMe = Math.sqrt((land.x - p.x) * (land.x - p.x) + (land.z - p.z) * (land.z - p.z)) / spd;
           var mSpd = main.stats ? main.stats.spd : 5.8;
-          var tMain = (Math.abs(land.x - main.x) + Math.abs(land.z - main.z)) / mSpd;
+          var tMain = Math.sqrt((land.x - main.x) * (land.x - main.x) + (land.z - main.z) * (land.z - main.z)) / mSpd;
           var zoneBonus = 0;
           if (land.z * s < 2.1 && Math.abs(main.z) > 3.3) zoneBonus = 0.3; // সামনের শাটল, মেইন পেছনে আটকে
           if (land.z * s > 3.5 && Math.abs(main.z) < 1.7) zoneBonus = 0.3; // পেছনের শাটল, মেইন নেটের কাছে
@@ -3080,12 +3083,19 @@
 
     /* ---------------- CPU AI ---------------- */
     function predictLanding() {
-      var p = SH.pos.clone(), v = SH.vel.clone(), dt = 1 / 60, t = 0;
+      // আসল শাটল-ফিজিক্সের (updateShuttle) হুবহু কপি — একই গ্র্যাভিটি, একই ড্র্যাগ
+      // (DRAG × শাটলের নিজের ড্র্যাগ), একই কার্ভ-ক্ষয়, ৩ সাবস্টেপে। আগে এখানে ড্র্যাগ
+      // আসলের ০.৪ গুণ ধরা হতো — ক্লিয়ারে ল্যান্ডিং ~০.৫ মিটার বেশি দূরে অনুমান হতো,
+      // তাই পার্টনার (আর CPU) ভুল জায়গায় দাঁড়িয়ে শাটল মিস করতো।
+      var p = SH.pos.clone(), v = SH.vel.clone(), t = 0;
+      var k = DRAG * (SHUTTLES[shuttleIdx] ? SHUTTLES[shuttleIdx].drag : 1);
+      var curve = SH.curve || 0, sdt = 1 / 180;
       while (t < 3) {
-        v.y -= GRAV * dt; v.multiplyScalar(1 - DRAG * dt * 0.4);
-        p.addScaledVector(v, dt); t += dt;
+        v.y -= GRAV * sdt;
+        if (curve) { v.x += curve * sdt; curve *= Math.max(0, 1 - 0.55 * sdt); }
+        v.multiplyScalar(Math.max(0, 1 - k * sdt));
+        p.addScaledVector(v, sdt); t += sdt;
         if (p.y <= 0.05) break;
-        if (p.z * -1 < 0 && v.z > 0) { /* নেটের দিকে যাচ্ছে না */ }
       }
       return p;
     }
