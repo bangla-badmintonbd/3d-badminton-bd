@@ -234,6 +234,29 @@
         background: #4d0d14; color: #ffd7db; border: 1px solid #a33; border-radius: 10px;
         padding: 10px 14px; font-size: 13px; white-space: pre-wrap;
       }
+      /* ফার্স্ট-পারসন ক্রসহেয়ার */
+      #crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;display:none;pointer-events:none;opacity:.85}
+      #crosshair.on{display:block}
+      #crosshair::before,#crosshair::after{content:"";position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 4px rgba(0,0,0,.7)}
+      #crosshair::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
+      #crosshair::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
+      #crosshair i{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#ff2d3f;transform:translate(-50%,-50%)}
+      /* স্ট্যামিনা বার */
+      #stamWrap{display:flex;align-items:center;gap:7px;padding:5px 10px;background:rgba(255,255,255,.05)}
+      #stamWrap span{font-size:10.5px;color:#a9bcb0;white-space:nowrap}
+      #stamBar{flex:1;height:6px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
+      #stamFill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#00a651,#7dffb0);border-radius:3px;transition:width .18s}
+      #stamFill.low{background:linear-gradient(90deg,#d21f35,#ff8f9d)}
+      /* রিপ্লে বার */
+      #replayBar{position:absolute;top:calc(max(8px, env(safe-area-inset-top)) + 56px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:rgba(120,10,24,.88);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 8px 6px 16px;font-size:13.5px;font-weight:700;pointer-events:auto;z-index:8;white-space:nowrap}
+      #replayBar.on{display:flex}
+      #replayBar .dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:blink .8s infinite}
+      #replayBar button{border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;min-height:32px}
+      /* প্রিভিউ বার */
+      #previewBar{position:fixed;left:50%;bottom:max(16px, env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:10px;background:rgba(5,12,8,.88);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 10px 8px 18px;font-size:14px;z-index:30;backdrop-filter:blur(6px);white-space:nowrap;max-width:94vw}
+      #previewBar.on{display:flex}
+      #previewBar button{border:none;background:var(--green-bright);color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:700;min-height:38px}
+      .seg .dotsw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid rgba(255,255,255,.35)}
       @media (max-width: 620px) {
         #arealbl { display: none; }
         #scorebar { top: max(8px, env(safe-area-inset-top)); left: 8px; width: 168px; }
@@ -284,7 +307,8 @@
           <span class="sets"><span id="setMe">0</span> – <span id="setOpp">0</span></span>
           <span class="setlbl">সেট স্কোর</span><span class="setlbl" id="tvSetsHist"></span>
         </div>
-        <div id="tvFoot">সার্ভ: <b id="tvServer">খান</b> • <span id="tvVenueLbl">ঢাকা ইনডোর</span></div>
+        <div id="stamWrap"><span>স্ট্যামিনা</span><div id="stamBar"><i id="stamFill"></i></div></div>
+        <div id="tvFoot">সার্ভ: <b id="tvServer">খান</b> • <span id="tvVenueLbl">ঢাকা ইনডোর</span> <span id="tvWind"></span><br><span id="tvComment" style="color:#ffd76a"></span></div>
       </div>
       <div id="emoteBar">
         <button class="iconbtn" id="emoteToggle" type="button" aria-label="ইমোট খোলো / বন্ধ করো"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="0.7" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="0.7" fill="currentColor" stroke="none"/><path d="M8 14.5c1.2 1.4 2.6 2 4 2s2.8-.6 4-2"/></svg></button>
@@ -298,6 +322,7 @@
       </div>
       <div id="onlineStatus"></div>
       <div id="topbtns">
+        <button class="iconbtn" id="btnReplay" type="button" aria-label="শেষ র‍্যালির রিপ্লে"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
         <button class="iconbtn" id="btnCam" type="button" aria-label="ক্যামেরা বদলাও"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
         <button class="iconbtn" id="btnFs" type="button" aria-label="ফুলস্ক্রিন চালু / বন্ধ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg></button>
         <button class="iconbtn" id="btnSound" type="button" aria-label="শব্দ চালু / বন্ধ">♪</button>
@@ -306,6 +331,8 @@
       <div id="banner"></div>
       <div id="hint">সার্ভ করতে বাটন চাপো</div>
       <div id="rotateHint">ভালো ভিউয়ের জন্য ফোনটা ঘুরিয়ে ল্যান্ডস্কেপ করো</div>
+      <div id="crosshair"><i></i></div>
+      <div id="replayBar"><span class="dot"></span>রিপ্লে চলছে<button id="btnReplaySkip" type="button">বাদ দাও</button></div>
       <div id="touch">
         <div id="touchZone"></div>
         <div id="stick"><div id="stickKnob"></div></div>
@@ -321,8 +348,10 @@
           </div>
         </div>
       </div>
-      <div id="keyhints"><b>W A S D</b> দৌড় &nbsp;·&nbsp; <b>Space</b> স্ম্যাশ &nbsp;·&nbsp; <b>K</b> ক্লিয়ার &nbsp;·&nbsp; <b>J</b> ড্রপ &nbsp;·&nbsp; <b>L</b> ড্রাইভ &nbsp;·&nbsp; <b>C</b> ক্যামেরা &nbsp;·&nbsp; <b>F</b> ফুলস্ক্রিন &nbsp;·&nbsp; <b>Esc</b> বিরতি</div>
+      <div id="keyhints"><b>W A S D</b> দৌড় &nbsp;·&nbsp; <b>Space</b> স্ম্যাশ &nbsp;·&nbsp; <b>K</b> ক্লিয়ার &nbsp;·&nbsp; <b>J</b> ড্রপ &nbsp;·&nbsp; <b>L</b> ড্রাইভ &nbsp;·&nbsp; <b>C</b> ক্যামেরা &nbsp;·&nbsp; <b>R</b> রিপ্লে &nbsp;·&nbsp; <b>F</b> ফুলস্ক্রিন &nbsp;·&nbsp; <b>Esc</b> বিরতি</div>
     </div>
+
+    <div id="previewBar"><span>লাইভ 3D প্রিভিউ — ক্যামেরা মাঠ ঘুরে দেখাচ্ছে</span><button id="btnPreviewBack" type="button">মেনুতে ফিরো</button></div>
 
     <!-- MENU -->
     <div class="overlay on" id="menuOv">
@@ -370,6 +399,9 @@
           <button class="seg" type="button" data-stad="field">গ্রামের খোলা মাঠ<small>গাছ, ঘর, খোলা আকাশ</small></button>
           <button class="seg" type="button" data-stad="school">স্কুল মাঠ<small>স্কুল ভবন, পতাকা, ছাত্রছাত্রী</small></button>
           <button class="seg" type="button" data-stad="river">নদীর পাড়<small>নৌকা, তালগাছ, বিকেলের আলো</small></button>
+          <button class="seg" type="button" data-stad="beach">কক্সবাজার সৈকত<small>সমুদ্র, বালি, সৈকতের ছাতা</small></button>
+          <button class="seg" type="button" data-stad="rooftop">ঢাকার ছাদ<small>শহরের স্কাইলাইন, পানির ট্যাংকি</small></button>
+          <button class="seg" type="button" data-stad="tea">সিলেট চা বাগান<small>সবুজ চা-সারি, চা ঘর</small></button>
         </div>
 
         <div class="lbl">কোর্টের রং</div>
@@ -378,6 +410,9 @@
           <button class="seg" type="button" data-court="blue">নীল<small>টিভি স্টাইল</small></button>
           <button class="seg" type="button" data-court="wood">কাঠের<small>কাঠের মেঝে</small></button>
         </div>
+
+        <div class="lbl">শাটল / ফেদার বেছে নাও — ১০টা অপশন</div>
+        <div class="segrow" id="shuttleRow"></div>
 
         <div class="lbl">কাস্টম ম্যাচ সেটিং — কত পয়েন্টে জয়</div>
         <div class="segrow" id="pointsRow">
@@ -397,6 +432,12 @@
           <button class="seg" type="button" data-time="evening">বিকেল<small>সোনালি আলো</small></button>
           <button class="seg" type="button" data-time="night">রাত<small>তারা + ফ্লাডলাইট</small></button>
           <button class="seg" type="button" data-time="auto">অটো<small>দিন-রাত বদলায়</small></button>
+        </div>
+        <div class="lbl">আবহাওয়া</div>
+        <div class="segrow" id="weatherRow">
+          <button class="seg sel" type="button" data-weather="clear">পরিষ্কার<small>সাধারণ খেলা</small></button>
+          <button class="seg" type="button" data-weather="wind">বাতাস<small>শাটল হাওয়ায় ভাসবে (বাইরের মাঠে)</small></button>
+          <button class="seg" type="button" data-weather="rain">বৃষ্টি<small>বৃষ্টির মধ্যে খেলা (বাইরের মাঠে)</small></button>
         </div>
         <div class="lbl">ডিভাইস — অটো ডিটেক্ট</div>
         <div class="rules" id="deviceInfo" style="margin-top:0">ডিভাইস চেনা হচ্ছে…</div>
@@ -440,6 +481,7 @@
           <div id="liveMsg" style="font-size:13.5px;margin-top:8px;color:#ffd7db;min-height:1em"></div>
         </div>
 
+        <button class="ghostbtn" id="btnPreview" type="button" style="margin-top:16px">3D প্রিভিউ দেখো — মাঠটা আগে ঘুরে দেখো</button>
         <button class="bigbtn" id="btnStart" type="button">ম্যাচ শুরু করো</button>
 
         <div class="rules">
@@ -479,6 +521,7 @@
         <div id="finalSets">সেট স্কোর: 21–14, 21–17</div>
         <div id="finalStats"></div>
         <button class="bigbtn" id="btnAgain" type="button">আবার খেলো</button>
+        <button class="ghostbtn" id="btnEndReplay" type="button">শেষ র‍্যালির রিপ্লে দেখো</button>
         <button class="ghostbtn" id="btnEndHome" type="button">হোমে ফিরে যাও</button>
       </div>
     </div>
@@ -596,11 +639,50 @@
     var stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.55, fog: false, transparent: true, opacity: 0 }));
     skyGroup.add(stars);
     var skyClouds = [];
-    for (var sci = 0; sci < 5; sci++) {
+    for (var sci = 0; sci < 8; sci++) {
       var scg = new THREE.Group(); var scm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92, fog: false });
       for (var scj = 0; scj < 3; scj++) { var scs = new THREE.Mesh(new THREE.SphereGeometry(1.8 + Math.random() * 1.2, 10, 8), scm); scs.position.set(scj * 2.1 - 2.1, Math.random() * 0.4, 0); scs.scale.y = 0.5; scg.add(scs); }
-      scg.position.set(-30 + sci * 14, 20 + (sci % 3) * 3, -30 - (sci % 2) * 12); skyGroup.add(scg); skyClouds.push(scg);
+      scg.position.set(-36 + sci * 10, 20 + (sci % 3) * 3, -30 - (sci % 2) * 12); skyGroup.add(scg); skyClouds.push(scg);
     }
+    /* আকাশে উড়ন্ত পাখি + রংধনু */
+    var skyBirds = [];
+    (function makeBirds() {
+      var bm = new THREE.MeshBasicMaterial({ color: 0x22303a, side: THREE.DoubleSide, fog: false });
+      for (var bi = 0; bi < 6; bi++) {
+        var bg3 = new THREE.Group();
+        var w1 = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.28), bm); w1.position.x = -0.42; bg3.add(w1);
+        var w2 = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.28), bm); w2.position.x = 0.42; bg3.add(w2);
+        bg3.userData = { w1: w1, w2: w2, sp: rand(1.6, 2.6), ph: Math.random() * 6.28 };
+        bg3.position.set(-45 + bi * 7, rand(13, 19), rand(-26, -14));
+        skyGroup.add(bg3); skyBirds.push(bg3);
+      }
+    })();
+    var rainbow = new THREE.Group();
+    (function makeRainbow() {
+      var cols = [0xff5b4d, 0xffa53d, 0xffe14d, 0x5fd35f, 0x4d9fff, 0x8a5fd3];
+      for (var ri = 0; ri < cols.length; ri++) {
+        var arc = new THREE.Mesh(new THREE.TorusGeometry(34 - ri * 0.85, 0.4, 6, 42, Math.PI),
+          new THREE.MeshBasicMaterial({ color: cols[ri], transparent: true, opacity: 0.38, fog: false }));
+        rainbow.add(arc);
+      }
+      rainbow.position.set(6, -1, -58);
+      skyGroup.add(rainbow);
+    })();
+    /* বৃষ্টি — পয়েন্টস সিস্টেম (বাইরের মাঠে) */
+    var rainGeo = new THREE.BufferGeometry(); var rainPos = new Float32Array(700 * 3);
+    for (var rni = 0; rni < 700; rni++) { rainPos[rni * 3] = rand(-16, 16); rainPos[rni * 3 + 1] = rand(0, 14); rainPos[rni * 3 + 2] = rand(-16, 16); }
+    rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+    var rainPts = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xbfe0ff, size: 0.09, transparent: true, opacity: 0.65 }));
+    rainPts.visible = false; scene.add(rainPts);
+    function updateRain(dt) {
+      var on = typeof G !== "undefined" && G.weather === "rain" && venue !== "indoor";
+      rainPts.visible = on;
+      if (!on) return;
+      var arr = rainGeo.attributes.position.array;
+      for (var i = 0; i < arr.length; i += 3) { arr[i + 1] -= dt * 11; arr[i] += dt * 1.2; if (arr[i + 1] < 0) { arr[i + 1] = 14; arr[i] = rand(-16, 16); arr[i + 2] = rand(-16, 16); } }
+      rainGeo.attributes.position.needsUpdate = true;
+    }
+    var windX = 0, windZ = 0, windT = 0;
     function applyTimeOfDay() {
       var tk = currentTimeKey(), T = TIMES[tk], outdoor = venue !== "indoor";
       skyGroup.visible = outdoor;
@@ -611,6 +693,7 @@
         sunBall.visible = tk !== "night"; moonBall.visible = tk === "night";
         stars.material.opacity = tk === "night" ? 0.95 : 0;
         skyClouds.forEach(function (c) { c.visible = tk !== "night"; });
+        rainbow.visible = tk === "day" && (typeof G === "undefined" || !G.weather || G.weather === "clear");
       }
     }
 
@@ -632,7 +715,7 @@
     var QORDER = ["low", "medium", "high", "ultra"];
     /* বিল্ডারদের ভরা গ্লোবাল রেফারেন্স */
     var lampGlow = null, crowdMesh = null, crowdHead = null, crowdTotal = 0, crowdBase = [], specAnim = [];
-    var courtMat = null, surroundMat = null, stadiumGroup = null, fieldGroup = null, schoolGroup = null, riverGroup = null;
+    var courtMat = null, surroundMat = null, stadiumGroup = null, fieldGroup = null, schoolGroup = null, riverGroup = null, beachGroup = null, roofGroup = null, teaGroup = null;
     var boardCtx = null, boardTex = null;
     function applyQuality() {
       var q = QLEVELS[quality], dpr = window.devicePixelRatio || 1;
@@ -745,11 +828,14 @@
       indoor: { name: "ঢাকা ইনডোর স্টেডিয়াম", bg: 0x0a1512, fogC: 0x0a1512, fogNear: 26, fogFar: 60, hemi: 0.8, hemiC: 0xdfeee6, key: 30, surround: null },
       field:  { name: "গ্রামের খোলা মাঠ", bg: 0x8ec9ee, fogC: 0xa8d4f5, fogNear: 45, fogFar: 120, hemi: 1.1, hemiC: 0xeaf6ff, key: 45, surround: 0x2f8f3a },
       school: { name: "স্কুল মাঠ", bg: 0x9fd3f0, fogC: 0xbfe0f7, fogNear: 45, fogFar: 120, hemi: 1.05, hemiC: 0xeaf6ff, key: 42, surround: 0x3f9142 },
-      river:  { name: "নদীর পাড়ের মাঠ", bg: 0xf6bd7f, fogC: 0xf2c48d, fogNear: 40, fogFar: 115, hemi: 0.95, hemiC: 0xffe3c0, key: 40, surround: 0x4a8f4f }
+      river:  { name: "নদীর পাড়ের মাঠ", bg: 0xf6bd7f, fogC: 0xf2c48d, fogNear: 40, fogFar: 115, hemi: 0.95, hemiC: 0xffe3c0, key: 40, surround: 0x4a8f4f },
+      beach:  { name: "কক্সবাজার সমুদ্র সৈকত", bg: 0x9fd8ef, fogC: 0xbfe6f5, fogNear: 45, fogFar: 130, hemi: 1.15, hemiC: 0xeaf6ff, key: 46, surround: 0xd9b878 },
+      rooftop:{ name: "ঢাকার ছাদ", bg: 0x87b5dd, fogC: 0xbcd6ee, fogNear: 50, fogFar: 140, hemi: 1.05, hemiC: 0xeaf6ff, key: 42, surround: 0x8a8d90 },
+      tea:    { name: "সিলেট চা বাগান", bg: 0xa5d8a0, fogC: 0xc4e6c0, fogNear: 45, fogFar: 125, hemi: 1.1, hemiC: 0xeaf6ff, key: 44, surround: 0x3e7d32 }
     };
     function applyVenue() {
       var V = VENUES[venue] || VENUES.indoor;
-      var groups = { indoor: stadiumGroup, field: fieldGroup, school: schoolGroup, river: riverGroup };
+      var groups = { indoor: stadiumGroup, field: fieldGroup, school: schoolGroup, river: riverGroup, beach: beachGroup, rooftop: roofGroup, tea: teaGroup };
       for (var k in groups) if (groups[k]) groups[k].visible = (k === venue);
       scene.background.setHex(V.bg);
       scene.fog.color.setHex(V.fogC);
@@ -771,6 +857,9 @@
       fieldGroup = new THREE.Group(); fieldGroup.visible = false; world.add(fieldGroup);
       schoolGroup = new THREE.Group(); schoolGroup.visible = false; world.add(schoolGroup);
       riverGroup = new THREE.Group(); riverGroup.visible = false; world.add(riverGroup);
+      beachGroup = new THREE.Group(); beachGroup.visible = false; world.add(beachGroup);
+      roofGroup = new THREE.Group(); roofGroup.visible = false; world.add(roofGroup);
+      teaGroup = new THREE.Group(); teaGroup.visible = false; world.add(teaGroup);
       // চারপাশের মেঝে (গাঢ় সবুজ রান-অফ)
       surroundMat = mat(0x0e4d2c, 0.95);
       var surround = new THREE.Mesh(new THREE.PlaneGeometry(30, 34), surroundMat);
@@ -1122,6 +1211,90 @@
         var rvSide = rvi % 2 === 0 ? -1 : 1;
         specFigure(rvSide * rand(7.0, 7.9), rand(-8.5, 8.5), rvSide < 0 ? Math.PI / 2 : -Math.PI / 2, riverGroup);
       }
+
+      /* ---------- কক্সবাজার সৈকত ---------- */
+      var bSand = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mat(0xe3c98f, 1));
+      bSand.rotation.x = -Math.PI / 2; bSand.position.y = -0.04; bSand.receiveShadow = true; beachGroup.add(bSand);
+      var bSea = new THREE.Mesh(new THREE.PlaneGeometry(120, 26), mat(0x1f7a9e, 0.25, 0.1));
+      bSea.rotation.x = -Math.PI / 2; bSea.position.set(0, -0.01, -26); beachGroup.add(bSea);
+      var bFoam = new THREE.Mesh(new THREE.PlaneGeometry(120, 1.6), mat(0xf4fbff, 0.6));
+      bFoam.rotation.x = -Math.PI / 2; bFoam.position.set(0, 0.005, -13.8); beachGroup.add(bFoam);
+      palm(-10.5, -9, 1.2, beachGroup); palm(11, -8, 1.05, beachGroup); palm(-13, 5, 1.3, beachGroup);
+      palm(13.5, 7, 1.15, beachGroup); palm(-9, 12.5, 1.0, beachGroup); palm(9.5, 13.5, 1.25, beachGroup);
+      function umbrella(x, z, colr) {
+        var ug = new THREE.Group();
+        ug.add(cyl(0.035, 0.035, 2.3, mat(0xd8dde2, 0.5), 0, 1.15, 0, 8));
+        var top = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.55, 10), mat(colr, 0.8));
+        top.position.y = 2.35; top.castShadow = true; ug.add(top);
+        ug.add(box(1.5, 0.09, 0.55, mat(0xf2f2f2, 0.8), 0.5, 0.5, 0.4));
+        ug.position.set(x, 0, z); beachGroup.add(ug);
+      }
+      umbrella(-8.6, -4, 0xf42a41); umbrella(8.8, 2, 0x14467c); umbrella(-8.8, 7.5, 0xffc72c);
+      for (var bei = 0; bei < 14; bei++) {
+        var beSide = bei % 2 === 0 ? -1 : 1;
+        specFigure(beSide * rand(7.0, 7.9), rand(-8.5, 8.5), beSide < 0 ? Math.PI / 2 : -Math.PI / 2, beachGroup);
+      }
+
+      /* ---------- ঢাকার ছাদ ---------- */
+      var rConc = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mat(0x9a9da0, 1));
+      rConc.rotation.x = -Math.PI / 2; rConc.position.y = -0.04; rConc.receiveShadow = true; roofGroup.add(rConc);
+      var parMat = mat(0xb0a89a, 0.9);
+      roofGroup.add(box(19, 1.0, 0.35, parMat, 0, 0.5, -11.5));
+      roofGroup.add(box(19, 1.0, 0.35, parMat, 0, 0.5, 11.5));
+      roofGroup.add(box(0.35, 1.0, 23, parMat, -9.5, 0.5, 0));
+      roofGroup.add(box(0.35, 1.0, 23, parMat, 9.5, 0.5, 0));
+      roofGroup.add(cyl(0.85, 0.85, 1.5, mat(0x22262b, 0.6), -7.6, 0.75, -9.6, 14));
+      roofGroup.add(cyl(0.85, 0.85, 1.5, mat(0x22262b, 0.6), 7.8, 0.75, -9.4, 14));
+      roofGroup.add(box(1.1, 0.8, 0.7, mat(0xb9c0c7, 0.5, 0.4), 8.1, 0.4, 9.8));
+      roofGroup.add(box(1.1, 0.8, 0.7, mat(0xb9c0c7, 0.5, 0.4), -8.2, 0.4, 10.1));
+      [[-8.6, -6], [8.6, -6.5], [-8.6, 5], [8.6, 5.5]].forEach(function (pp) {
+        roofGroup.add(box(0.55, 0.4, 0.55, mat(0xa34a28, 0.9), pp[0], 0.2, pp[1]));
+        var pl = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 7), mat(0x2c8a38, 0.95));
+        pl.position.set(pp[0], 0.62, pp[1]); pl.castShadow = true; roofGroup.add(pl);
+      });
+      var winTex = textTexture(128, 256, function (g, w, h) {
+        g.fillStyle = "#3d4750"; g.fillRect(0, 0, w, h);
+        for (var wy = 10; wy < h - 12; wy += 22) for (var wx = 10; wx < w - 14; wx += 24) {
+          g.fillStyle = Math.random() < 0.45 ? "#ffd76a" : "#20262c";
+          g.fillRect(wx, wy, 13, 12);
+        }
+      });
+      var skylineMat = new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.9 });
+      for (var ski = 0; ski < 22; ski++) {
+        var sang = (ski / 22) * Math.PI * 2 + rand(-0.08, 0.08);
+        var srad = rand(30, 44), sh2 = rand(6, 17);
+        var sb = new THREE.Mesh(new THREE.BoxGeometry(rand(4, 7), sh2, rand(4, 7)), skylineMat);
+        sb.position.set(Math.cos(sang) * srad, sh2 / 2 - 0.5, Math.sin(sang) * srad);
+        roofGroup.add(sb);
+      }
+      for (var roi = 0; roi < 12; roi++) {
+        var roSide = roi % 2 === 0 ? -1 : 1;
+        specFigure(roSide * rand(7.2, 8.2), rand(-8.5, 8.5), roSide < 0 ? Math.PI / 2 : -Math.PI / 2, roofGroup);
+      }
+
+      /* ---------- সিলেট চা বাগান ---------- */
+      var tGrass = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mat(0x4c9440, 1));
+      tGrass.rotation.x = -Math.PI / 2; tGrass.position.y = -0.04; tGrass.receiveShadow = true; teaGroup.add(tGrass);
+      var bushMat = mat(0x2e7d32, 0.95), bushMat2 = mat(0x3f9142, 0.95);
+      for (var trow = 0; trow < 7; trow++) {
+        [-1, 1].forEach(function (ts2) {
+          for (var tb = 0; tb < 9; tb++) {
+            var bush = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), (tb + trow) % 2 ? bushMat : bushMat2);
+            bush.scale.y = 0.62;
+            bush.position.set(ts2 * (8.6 + trow * 2.1), 0.28, -13 + tb * 3.1 + (trow % 2) * 1.2);
+            teaGroup.add(bush);
+          }
+        });
+      }
+      tree(-14, -13, 1.3, teaGroup); tree(15, -12, 1.15, teaGroup); tree(-16, 10, 1.2, teaGroup); tree(16, 12, 1.35, teaGroup);
+      var teaHouse = new THREE.Group();
+      teaHouse.add(box(4.4, 2.6, 3.4, mat(0xe8e4da, 0.9), 0, 1.3, 0));
+      teaHouse.add(box(5.2, 0.18, 4.2, mat(0x7a4a28, 0.9), 0, 2.7, 0));
+      teaHouse.position.set(0, 0, -19); teaGroup.add(teaHouse);
+      for (var tei = 0; tei < 14; tei++) {
+        var teSide = tei % 2 === 0 ? -1 : 1;
+        specFigure(teSide * rand(7.0, 7.9), rand(-8.5, 8.5), teSide < 0 ? Math.PI / 2 : -Math.PI / 2, teaGroup);
+      }
     })();
 
     /* ---------------- চরিত্র তালিকা — লুক + আসল স্ট্যাটস ---------------- */
@@ -1255,7 +1428,7 @@
         group: g, hips: hips, headG: headG, legL: legL, legR: legR, shinL: shinL, shinR: shinR,
         armL: armL, armR: armR, foreL: foreL, foreR: foreR, racket: racket,
         x: 0, z: 0, vx: 0, vz: 0, facing: cfg.facing, rotY: 0, runPhase: 0, swingT: 0, swingKind: "clear",
-        baseY: 0, celebrateT: 0, emoteT: 0, emoteKind: "", diveT: 0
+        baseY: 0, celebrateT: 0, emoteT: 0, emoteKind: "", diveT: 0, stam: 1
       };
     }
 
@@ -1268,15 +1441,75 @@
       world.remove(old.group);
       if (which === 1) P1 = np; else P2 = np;
       updateScore();
+      if (typeof applyFpLook === "function") applyFpLook();
+    }
+
+    /* ---------------- ফার্স্ট-পারসন হাত + র‍্যাকেট (ক্যামেরায় লাগানো ভিউমডেল) ---------------- */
+    var fpArm = null, fpSleeveMat = null, fpSkinMat = null;
+    (function buildFpArm() {
+      scene.add(camera);
+      fpArm = new THREE.Group();
+      fpSkinMat = mat(CHARACTERS[0].skin, 0.6);
+      fpSleeveMat = mat(CHARACTERS[0].jersey, 0.72);
+      var fore = box(0.085, 0.34, 0.085, fpSkinMat, 0, -0.1, 0.05); fore.rotation.x = 0.7; fpArm.add(fore);
+      var sleeve = box(0.105, 0.16, 0.105, fpSleeveMat, 0, -0.24, 0.13); sleeve.rotation.x = 0.7; fpArm.add(sleeve);
+      var hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), fpSkinMat); hand.position.set(0, 0.02, -0.02); fpArm.add(hand);
+      var rk = new THREE.Group();
+      var dark2 = mat(0x1d2126, 0.6);
+      rk.add(cyl(0.02, 0.022, 0.26, dark2, 0, 0.1, 0, 8));
+      rk.add(cyl(0.008, 0.008, 0.3, mat(0x9aa4ab, 0.35, 0.4), 0, 0.36, 0, 8));
+      var frame2 = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.015, 8, 28), mat(0xd21f35, 0.35, 0.4));
+      frame2.scale.y = 1.22; frame2.position.y = 0.68; rk.add(frame2);
+      var strTex2 = textTexture(128, 128, function (ctx, w, h) {
+        ctx.clearRect(0, 0, w, h); ctx.strokeStyle = "rgba(240,240,240,0.9)"; ctx.lineWidth = 1.5;
+        for (var i = 8; i < w; i += 11) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke(); }
+      });
+      var strings2 = new THREE.Mesh(new THREE.CircleGeometry(0.162, 24),
+        new THREE.MeshStandardMaterial({ map: strTex2, transparent: true, side: THREE.DoubleSide, roughness: 0.6, alphaTest: 0.05, depthWrite: false }));
+      strings2.scale.y = 1.22; strings2.position.y = 0.68; rk.add(strings2);
+      rk.position.set(0, 0.03, -0.03); rk.rotation.x = -0.25;
+      fpArm.add(rk);
+      fpArm.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+      fpArm.position.set(0.33, -0.34, -0.55);
+      fpArm.rotation.set(0.15, -0.12, 0.05);
+      fpArm.visible = false;
+      camera.add(fpArm);
+    })();
+    function applyFpLook() {
+      if (!fpArm) return;
+      var c = CHARACTERS[(G && G.isGuest ? P2 : P1).charIdx || 0];
+      fpSkinMat.color.setHex(c.skin); fpSleeveMat.color.setHex(c.jersey);
+    }
+    function updateFpArm(dt, t) {
+      if (!fpArm || !fpArm.visible) return;
+      var me = G.isGuest ? P2 : P1;
+      var moving = Math.abs(me.vx) + Math.abs(me.vz) > 0.4;
+      var bobY = moving ? Math.sin(me.runPhase * 2) * 0.012 : Math.sin(t * 1.7) * 0.004;
+      var bobX = moving ? Math.cos(me.runPhase) * 0.008 : 0;
+      var rx = 0.15, ry = -0.12;
+      if (me.swingT > 0) {
+        var k = 1 - me.swingT / 0.28;
+        if (me.swingKind === "smash" || me.swingKind === "clear") rx = lerp(-1.55, 0.75, Math.pow(k, 0.6));
+        else rx = lerp(0.85, -0.75, Math.pow(k, 0.7));
+        bobY += Math.sin(Math.min(k * Math.PI, Math.PI)) * 0.03;
+      } else if (G.state === "serve" && ((G.server === 0) === (me === P1))) {
+        rx = 0.55;
+      }
+      fpArm.position.set(0.33 + bobX, -0.34 + bobY, -0.55);
+      fpArm.rotation.x += (rx - fpArm.rotation.x) * clamp(dt * 26, 0, 1);
+      fpArm.rotation.y += (ry - fpArm.rotation.y) * clamp(dt * 26, 0, 1);
     }
 
     /* ---------------- শাটল ---------------- */
     var shuttle = new THREE.Group();
+    var shuttleMats = {};
     (function buildShuttle() {
       // কর্ক + লাল ব্যান্ড
-      var cork = new THREE.Mesh(new THREE.SphereGeometry(0.037, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xf0e6d2, 0.5));
+      shuttleMats.cork = mat(0xf0e6d2, 0.5);
+      var cork = new THREE.Mesh(new THREE.SphereGeometry(0.037, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), shuttleMats.cork);
       cork.rotation.x = Math.PI / 2; shuttle.add(cork);
-      var band = new THREE.Mesh(new THREE.CylinderGeometry(0.0375, 0.0375, 0.014, 14), mat(0xd21f35, 0.5));
+      shuttleMats.band = mat(0xd21f35, 0.5);
+      var band = new THREE.Mesh(new THREE.CylinderGeometry(0.0375, 0.0375, 0.014, 14), shuttleMats.band);
       band.rotation.x = Math.PI / 2; band.position.z = -0.008; shuttle.add(band);
       // ১৬টা আলাদা পালক — আসল শাটলের মতো ওভারল্যাপ করা
       var posArr = [], idxArr = [], N = 16;
@@ -1291,12 +1524,37 @@
       var fgeo = new THREE.BufferGeometry();
       fgeo.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
       fgeo.setIndex(idxArr); fgeo.computeVertexNormals();
-      var feathers = new THREE.Mesh(fgeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, side: THREE.DoubleSide }));
+      shuttleMats.feather = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, side: THREE.DoubleSide });
+      var feathers = new THREE.Mesh(fgeo, shuttleMats.feather);
       shuttle.add(feathers);
       shuttle.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
     })();
     world.add(shuttle);
     var SH = { pos: new THREE.Vector3(0, 1, 3), vel: new THREE.Vector3(), live: false, lastHit: null, prevZ: 0, spin: 0 };
+
+    /* শাটল / ফেদার অপশন — ১০টা (রং + গতির হালকা পার্থক্য) */
+    var SHUTTLES = [
+      { name: "সাদা পালক", desc: "আসল ফেদার শাটল", feather: 0xffffff, cork: 0xf0e6d2, band: 0xd21f35, drag: 1.0 },
+      { name: "হলুদ নাইলন", desc: "দ্রুত গতি", feather: 0xffd83d, cork: 0xf5f0e0, band: 0x14467c, drag: 0.9 },
+      { name: "গোলাপি", desc: "মাঝারি গতি", feather: 0xff9ecb, cork: 0xfff2f6, band: 0xd6336c, drag: 1.0 },
+      { name: "সবুজ", desc: "মাঝারি গতি", feather: 0x7be495, cork: 0xf0e6d2, band: 0x0b6e4f, drag: 1.0 },
+      { name: "আকাশি নীল", desc: "মাঝারি গতি", feather: 0x7cc7ff, cork: 0xf5f0e0, band: 0x14467c, drag: 0.98 },
+      { name: "কমলা", desc: "মাঝারি গতি", feather: 0xffa94d, cork: 0xf0e6d2, band: 0xb3541e, drag: 1.0 },
+      { name: "কালো", desc: "স্টাইলিশ লুক", feather: 0x2b2f36, cork: 0xe8e4da, band: 0xffc72c, drag: 1.02 },
+      { name: "সোনালি", desc: "একটু ধীর, কন্ট্রোল বেশি", feather: 0xffe08a, cork: 0xf0e6d2, band: 0xb8860b, drag: 1.08 },
+      { name: "লাল কর্ক", desc: "মাঝারি গতি", feather: 0xfff5f5, cork: 0xd21f35, band: 0xffffff, drag: 1.0 },
+      { name: "নিয়ন", desc: "দ্রুত গতি", feather: 0xc6ff4d, cork: 0xf5f0e0, band: 0x111111, drag: 0.94 }
+    ];
+    var shuttleIdx = 0;
+    function applyShuttle(i) {
+      shuttleIdx = clamp(i, 0, SHUTTLES.length - 1);
+      var s = SHUTTLES[shuttleIdx];
+      if (shuttleMats.feather) shuttleMats.feather.color.setHex(s.feather);
+      if (shuttleMats.cork) shuttleMats.cork.color.setHex(s.cork);
+      if (shuttleMats.band) shuttleMats.band.color.setHex(s.band);
+      var row = $("shuttleRow");
+      if (row) { var all = row.querySelectorAll(".seg"); for (var j = 0; j < all.length; j++) all[j].classList.toggle("sel", j === shuttleIdx); }
+    }
 
     /* ---------------- গেম স্টেট ---------------- */
     var DIFFS = {
@@ -1311,7 +1569,8 @@
       cpuTimer: 0, cpuTarget: null, cpuPlan: null, rallyHits: 0,
       maxRally: 0, smashCount: 0, cupRound: 0, lastWinner: 0, challenge: false,
       targetPoints: 21, setsToWin: 2, timeMode: "day", dayT: 0.35,
-      online: null, isGuest: false, netTimer: 0, guestInput: { mx: 0, mz: 0 }, lastGuestShot: null
+      online: null, isGuest: false, netTimer: 0, guestInput: { mx: 0, mz: 0 }, lastGuestShot: null,
+      weather: "clear", replay: false
     };
     var TIMES = {
       day:     { sky: 0x87c5eb, fog: 0xa8d4f5, hemi: 1.1, key: 45, keyC: 0xffffff, amb: "দিন" },
@@ -1346,6 +1605,7 @@
       var ts = $("tvServer"); if (ts) ts.textContent = G.server === 0 ? nameOf(P1) : nameOf(P2);
       var th = $("tvSetsHist"); if (th) th.textContent = G.setHistory.length ? "আগের সেট: " + G.setHistory.join(", ") : "";
       var tv = $("tvVenueLbl"); if (tv) tv.textContent = (VENUES[venue] ? VENUES[venue].name : "") + " • " + TIMES[currentTimeKey()].amb;
+      var tw = $("tvWind"); if (tw) tw.textContent = venue !== "indoor" ? (G.weather === "wind" ? "• বাতাস বইছে" : G.weather === "rain" ? "• বৃষ্টি হচ্ছে" : "") : "";
       drawScoreboard();
     }
     /* স্টেডিয়ামের ঝুলন্ত স্কোরবোর্ডে লাইভ স্কোর আঁকা */
@@ -1373,6 +1633,8 @@
       if (bannerTimer) clearTimeout(bannerTimer);
       bannerTimer = setTimeout(function () { b.className = ""; }, ms || 1400);
     }
+    /* বাংলা ধারাভাষ্য — স্কোরবোর্ডের নিচে লাইন */
+    function comment(txt) { var el = $("tvComment"); if (el) el.textContent = txt || ""; }
     function showHint(on, txt) {
       var h = $("hint");
       if (txt) h.textContent = txt;
@@ -1387,6 +1649,7 @@
       return { x: x, z: s * (COURT.L / 2 - 2.2) * 0.62 + s * 1.15 };
     }
     function setupServe() {
+      rallyBuf = [];
       var srv = G.server === 0 ? P1 : P2, rcv = other(srv);
       var ss = serveSpot(srv, G.score[G.server]);
       srv.x = ss.x; srv.z = ss.z;
@@ -1448,6 +1711,14 @@
       return { x: tx, z: tz };
     }
     function doHit(shooter, kind) {
+      var humanShooter = shooter === P1 || (G.mode === "2p" && shooter === P2);
+      if (humanShooter) {
+        if (shooter.stam == null) shooter.stam = 1;
+        if (kind === "smash") {
+          if (shooter.stam < 0.14) { kind = "drive"; comment("স্ট্যামিনা কম — স্ম্যাশ হলো না, ড্রাইভ হয়ে গেলো!"); }
+          else shooter.stam = Math.max(0, shooter.stam - 0.16);
+        }
+      }
       var from = SH.pos.clone();
       var s = sideSign(shooter);
       // ভুলের সম্ভাবনা: নিচু / পেছনে / দৌড়ে মারলে বাড়ে
@@ -1523,7 +1794,13 @@
       banner((winner === P1 ? (G.mode === "2p" ? nameOf(P1) : "তুমি") : nameOf(P2)) + " পয়েন্ট পেলো", whyTxt, 1250);
       sndScore(winner === P1);
       if (winner === P1 && navigator.vibrate) navigator.vibrate(45);
+      if (rallyBuf.length > 12) lastReplay = rallyBuf.slice();
       updateScore();
+      if (G.score[0] >= G.targetPoints - 1 && G.score[0] > G.score[1]) comment(nameOf(P1) + "-এর সেট পয়েন্ট!");
+      else if (G.score[1] >= G.targetPoints - 1 && G.score[1] > G.score[0]) comment(nameOf(P2) + "-এর সেট পয়েন্ট!");
+      else if (why === "smash") comment("কী জোরে স্ম্যাশ! দর্শক তালি দিচ্ছে!");
+      else if (G.rallyHits >= 10) comment("লম্বা র‍্যালি — " + G.rallyHits + " হিটের লড়াই হলো!");
+      else if (why === "out") comment("শাটল বাইরে — সিদ্ধান্তটা কাছাকাছি ছিল!");
       // সেট শেষ? — কাস্টম পয়েন্ট সেটিং অনুযায়ী (ক্যাপ = টার্গেট + ৯, সর্বোচ্চ টার্গেট+৯)
       var a = G.score[0], b = G.score[1], TP = G.targetPoints, CAP = TP + 9;
       if (((a >= TP || b >= TP) && Math.abs(a - b) >= 2) || a === CAP || b === CAP) {
@@ -1558,6 +1835,8 @@
       setTimeout(function () { $("endOv").className = "overlay on"; }, 900);
     }
     function startMatch() {
+      G.replay = false; replayState = null; $("replayBar").className = ""; $("previewBar").className = "";
+      P1.stam = 1; P2.stam = 1; comment("");
       G.score = [0, 0]; G.sets = [0, 0]; G.setHistory = []; G.server = 0; G.matchOver = false;
       G.maxRally = 0; G.smashCount = 0;
       G.screen = "play"; G.paused = false;
@@ -1630,8 +1909,10 @@
       audio();
       if (e.code === "KeyF") { toggleFullscreen(); }
       if (G.screen === "play" && !G.paused) {
+        if (G.replay) { if (e.code === "Escape" || e.code === "KeyR") endReplay(); return; }
         if (e.code === "Escape") { pauseGame(true); return; }
         if (e.code === "KeyC") { cycleCamera(); return; }
+        if (e.code === "KeyR") { startReplay(false); return; }
         if (G.state === "serve") {
           if (G.online && G.isGuest) { if ((e.code === "Space" || e.code === "Enter") && G.online.conn && G.online.conn.open) G.online.conn.send({ t: "serve" }); return; }
           if (G.server === 0 && (e.code === "Space" || e.code === "Enter")) doServe(P1);
@@ -1654,12 +1935,13 @@
 
     function bindShot(id, kind) {
       var el = $(id);
-      var fn = function (e) { e.preventDefault(); audio(); if (G.screen === "play" && !G.paused) tryHit(G.isGuest ? P2 : P1, kind); };
+      var fn = function (e) { e.preventDefault(); audio(); if (G.screen === "play" && !G.paused && !G.replay) tryHit(G.isGuest ? P2 : P1, kind); };
       el.addEventListener("pointerdown", fn);
     }
     bindShot("btnSmash", "smash"); bindShot("btnClear", "clear"); bindShot("btnDrop", "drop"); bindShot("btnDrive", "drive");
     $("btnServe").addEventListener("pointerdown", function (e) {
       e.preventDefault(); audio();
+      if (G.replay) return;
       if (G.online && G.isGuest) { if (G.online.conn && G.online.conn.open) G.online.conn.send({ t: "serve" }); return; }
       if (G.state === "serve" && G.server === 0) doServe(P1);
       else if (G.state === "serve" && G.mode === "2p" && G.server === 1) doServe(P2);
@@ -1794,13 +2076,35 @@
     buildCharRow("charRow", 1);
     buildCharRow("char2Row", 2);
 
+    /* শাটল কার্ড — ১০টা অপশন */
+    (function buildShuttleRow() {
+      var row = $("shuttleRow"); if (!row) return;
+      SHUTTLES.forEach(function (s, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "seg" + (i === shuttleIdx ? " sel" : "");
+        var dot = "#" + s.feather.toString(16).padStart(6, "0");
+        b.innerHTML = '<span class="dotsw" style="background:' + dot + '"></span>' + s.name + '<small>' + s.desc + '</small>';
+        b.addEventListener("click", function () { audio(); applyShuttle(i); });
+        row.appendChild(b);
+      });
+    })();
+    segWire("weatherRow", "data-weather", function (v) {
+      G.weather = v; applyTimeOfDay(); updateScore();
+      if (v === "wind") comment("বাতাস বইছে — শাটল হাওয়ায় ভাসতে পারে!");
+      else if (v === "rain") comment("বৃষ্টি নেমেছে — ভেজা মাঠে খেলা হবে!");
+      else comment("");
+    });
+
     /* ---------- চ্যালেঞ্জ / রুম কোড — কোডের ভেতরেই চরিত্র + মাঠ + লেভেল ---------- */
-    var VENUE_LIST = ["indoor", "field", "school", "river"], COURT_LIST = ["green", "blue", "wood"], DIFF_LIST = ["easy", "medium", "hard"];
+    var VENUE_LIST = ["indoor", "field", "school", "river", "beach", "rooftop", "tea"], COURT_LIST = ["green", "blue", "wood"], DIFF_LIST = ["easy", "medium", "hard"];
+    var WEATHER_LIST = ["clear", "wind", "rain"];
     var COURT_NAMES = { green: "সবুজ", blue: "নীল", wood: "কাঠের" };
     var POINTS_LIST = [11, 15, 21], SETS_LIST = [1, 2, 3], TIME_LIST = ["day", "evening", "night", "auto"];
     function encodeRoom() {
       var pi = Math.max(0, POINTS_LIST.indexOf(G.targetPoints)), si = Math.max(0, SETS_LIST.indexOf(G.setsToWin)), ti = Math.max(0, TIME_LIST.indexOf(G.timeMode));
-      var n = P1.charIdx + VENUE_LIST.indexOf(venue) * 8 + COURT_LIST.indexOf(courtChoice) * 32 + DIFF_LIST.indexOf(G.diff) * 128 + Math.floor(Math.random() * 8) * 512 + pi * 4096 + si * 16384 + ti * 65536;
+      var vi = Math.max(0, VENUE_LIST.indexOf(venue)), wi = Math.max(0, WEATHER_LIST.indexOf(G.weather));
+      var n = P1.charIdx + (vi % 4) * 8 + COURT_LIST.indexOf(courtChoice) * 32 + DIFF_LIST.indexOf(G.diff) * 128 + Math.floor(Math.random() * 8) * 512 + pi * 4096 + si * 16384 + ti * 65536 + shuttleIdx * 262144 + (vi >= 4 ? 4194304 : 0) + wi * 8388608;
       var s = n.toString(36).toUpperCase();
       while (s.length < 4) s = "0" + s;
       return "BD-" + s;
@@ -1813,13 +2117,16 @@
       var ch = n % 8, vn = Math.floor(n / 8) % 4, ct = Math.floor(n / 32) % 4, df = Math.floor(n / 128) % 4;
       if (ch > 5 || ct > 2 || df > 2) return null;
       var pi = Math.floor(n / 4096) % 4, si = Math.floor(n / 16384) % 4, ti = Math.floor(n / 65536) % 4;
-      return { ch: ch, venue: VENUE_LIST[vn], court: COURT_LIST[ct], diff: DIFF_LIST[df], points: POINTS_LIST[pi] || 21, sets: SETS_LIST[si] || 2, time: TIME_LIST[ti] || "day" };
+      var sh = Math.floor(n / 262144) % 16; if (sh > 9) sh = 0;
+      var vnFull = vn + (Math.floor(n / 4194304) % 2) * 4; if (vnFull > 6) vnFull = 0;
+      var wth = Math.floor(n / 8388608) % 4; if (wth > 2) wth = 0;
+      return { ch: ch, venue: VENUE_LIST[vnFull], court: COURT_LIST[ct], diff: DIFF_LIST[df], points: POINTS_LIST[pi] || 21, sets: SETS_LIST[si] || 2, time: TIME_LIST[ti] || "day", shuttle: sh, weather: WEATHER_LIST[wth] };
     }
     $("btnMakeRoom").addEventListener("click", function () {
       audio();
       var code = encodeRoom();
       $("roomCodeTxt").textContent = code;
-      $("roomSummary").textContent = "বন্ধু এই কোড দিলে তোমার চরিত্র " + nameOf(P1) + "-এর বিরুদ্ধে খেলবে • লেভেল: " + DIFFS[G.diff].name + " • মাঠ: " + VENUES[venue].name + " • কোর্ট: " + COURT_NAMES[courtChoice] + " • " + G.targetPoints + " পয়েন্ট, " + (G.setsToWin === 1 ? "১ সেট" : G.setsToWin === 2 ? "বেস্ট অফ ৩" : "বেস্ট অফ ৫");
+      $("roomSummary").textContent = "বন্ধু এই কোড দিলে তোমার চরিত্র " + nameOf(P1) + "-এর বিরুদ্ধে খেলবে • লেভেল: " + DIFFS[G.diff].name + " • মাঠ: " + VENUES[venue].name + " • কোর্ট: " + COURT_NAMES[courtChoice] + " • " + G.targetPoints + " পয়েন্ট, " + (G.setsToWin === 1 ? "১ সেট" : G.setsToWin === 2 ? "বেস্ট অফ ৩" : "বেস্ট অফ ৫") + " • শাটল: " + SHUTTLES[shuttleIdx].name;
       $("roomPanel").style.display = "block";
     });
     $("btnCopyRoom").addEventListener("click", function () {
@@ -1848,6 +2155,8 @@
       if (r.points) { G.targetPoints = r.points; markSeg("pointsRow", "data-points", r.points); }
       if (r.sets) { G.setsToWin = r.sets; markSeg("setsRow", "data-sets", r.sets); }
       if (r.time) { G.timeMode = r.time; markSeg("timeRow", "data-time", r.time); applyTimeOfDay(); }
+      if (r.shuttle != null) applyShuttle(r.shuttle);
+      if (r.weather) { G.weather = r.weather; markSeg("weatherRow", "data-weather", r.weather); updateScore(); }
       rebuildPlayer(2, r.ch);
       msg.className = "ok"; msg.textContent = "চ্যালেঞ্জ পেয়েছো! প্রতিপক্ষ: " + CHARACTERS[r.ch].name + " — ম্যাচ শুরু হচ্ছে…";
       setTimeout(startMatch, 650);
@@ -1855,7 +2164,7 @@
 
     /* ---------- PeerJS লাইভ অনলাইন — হোস্ট অথরিটেটিভ সিঙ্ক ---------- */
     function setOnlineStatus(txt) { var el = $("onlineStatus"); if (!el) return; el.textContent = txt || ""; el.className = txt ? "on" : ""; var lm = $("liveStatus"); if (lm && txt) lm.textContent = txt; }
-    function liveSettings() { return { ch1: P1.charIdx, ch2: P2.charIdx, venue: venue, court: courtChoice, points: G.targetPoints, sets: G.setsToWin, time: G.timeMode, diff: G.diff }; }
+    function liveSettings() { return { ch1: P1.charIdx, ch2: P2.charIdx, venue: venue, court: courtChoice, points: G.targetPoints, sets: G.setsToWin, time: G.timeMode, diff: G.diff, sh: shuttleIdx, wth: G.weather }; }
     function applyLiveSettings(s) {
       if (!s) return;
       rebuildPlayer(1, s.ch1); rebuildPlayer(2, s.ch2);
@@ -1863,6 +2172,8 @@
       applyCourtColor(s.court); markSeg("courtRow", "data-court", s.court);
       G.targetPoints = s.points; G.setsToWin = s.sets; G.timeMode = s.time; G.diff = s.diff || "medium";
       markSeg("pointsRow", "data-points", s.points); markSeg("setsRow", "data-sets", s.sets); markSeg("timeRow", "data-time", s.time);
+      if (s.sh != null) applyShuttle(s.sh);
+      if (s.wth) { G.weather = s.wth; markSeg("weatherRow", "data-weather", s.wth); }
       applyTimeOfDay(); updateScore();
     }
     function hostStatePacket() {
@@ -1931,6 +2242,20 @@
     });
 
     $("btnStart").addEventListener("click", function () { audio(); G.isGuest = false; if (G.online && G.online.role !== "host") G.online = null; startMatch(); });
+    $("btnPreview").addEventListener("click", function () {
+      audio();
+      $("menuOv").className = "overlay";
+      $("previewBar").className = "on";
+      banner("লাইভ প্রিভিউ", VENUES[venue].name + " — " + nameOf(P1) + " মাঠে দাঁড়িয়ে আছে", 1600);
+    });
+    $("btnPreviewBack").addEventListener("click", function () {
+      audio();
+      $("previewBar").className = "";
+      $("menuOv").className = "overlay on";
+    });
+    $("btnReplay").addEventListener("click", function () { audio(); if (G.screen === "play" && !G.paused) startReplay(false); });
+    $("btnEndReplay").addEventListener("click", function () { audio(); startReplay(true); });
+    $("btnReplaySkip").addEventListener("click", function () { audio(); if (G.replay) endReplay(); });
     $("btnAgain").addEventListener("click", function () {
       audio();
       if (G.mode === "cup") {
@@ -1980,6 +2305,9 @@
     /* ---------------- প্লেয়ার আপডেট / অ্যানিমেশন ---------------- */
     function moveHuman(p, dt) {
       var mx = 0, mz = 0, speed = p.stats ? p.stats.spd : 5.8;
+      if (p.stam == null) p.stam = 1;
+      var sf = p.stam >= 0.35 ? 1 : 0.72 + 0.28 * (p.stam / 0.35);
+      speed *= sf;
       if (p === P1) {
         if (keys["KeyA"]) mx -= 1; if (keys["KeyD"]) mx += 1;
         if (keys["KeyW"]) mz -= 1; if (keys["KeyS"]) mz += 1;
@@ -1999,6 +2327,9 @@
       var s = sideSign(p);
       p.x = clamp(p.x, -3.1, 3.1);
       p.z = clamp(p.z, s > 0 ? 0.25 : -7.1, s > 0 ? 7.1 : -0.25);
+      var mv = Math.abs(p.vx) + Math.abs(p.vz);
+      if (mv > 0.5) p.stam = Math.max(0, p.stam - dt * 0.045);
+      else p.stam = Math.min(1, p.stam + dt * 0.075);
     }
     function animatePlayer(p, dt, t) {
       p.group.position.set(p.x, 0, p.z);
@@ -2072,7 +2403,8 @@
       var steps = 3, sdt = dt / steps;
       for (var i = 0; i < steps; i++) {
         SH.vel.y -= GRAV * sdt;
-        SH.vel.multiplyScalar(Math.max(0, 1 - DRAG * sdt));
+        if (venue !== "indoor" && G.weather === "wind") { SH.vel.x += windX * sdt; SH.vel.z += windZ * sdt; }
+        SH.vel.multiplyScalar(Math.max(0, 1 - DRAG * SHUTTLES[shuttleIdx].drag * sdt));
         SH.pos.addScaledVector(SH.vel, sdt);
         // নেটে আটকালো?
         if (SH.prevZ !== 0 && Math.sign(SH.pos.z) !== Math.sign(SH.prevZ) && Math.abs(SH.pos.z) < 0.4) {
@@ -2109,6 +2441,40 @@
       // হালকা ট্রেইল — স্কেল পালস
       var s = clamp(1 + sp * 0.004, 1, 1.12);
       shuttle.scale.set(s, s, s);
+    }
+
+    /* ---------------- রিপ্লে — শেষ র‍্যালি রেকর্ড + স্লো-মো প্লেব্যাক ---------------- */
+    var rallyBuf = [], lastReplay = null, replayState = null, recTick = 0;
+    function recordFrame() {
+      rallyBuf.push([P1.x, P1.z, P1.rotY, P2.x, P2.z, P2.rotY, SH.pos.x, SH.pos.y, SH.pos.z]);
+      if (rallyBuf.length > 3600) rallyBuf.shift();
+    }
+    function startReplay(fromEnd) {
+      if (!lastReplay || lastReplay.length < 12) { banner("রিপ্লে নেই", "আগে একটা র‍্যালি খেলো", 1100); return; }
+      if (!fromEnd && G.state === "rally") { banner("র‍্যালি চলছে", "পয়েন্ট শেষ হলে রিপ্লে দেখো", 1000); return; }
+      replayState = { i: 0, fromEnd: !!fromEnd };
+      G.replay = true;
+      $("replayBar").className = "on";
+      if (fromEnd) $("endOv").className = "overlay";
+      tone(520, 0.08, "sine", 0.08);
+    }
+    function endReplay() {
+      var wasEnd = replayState && replayState.fromEnd;
+      replayState = null; G.replay = false;
+      $("replayBar").className = "";
+      if (wasEnd) { G.screen = "end"; $("endOv").className = "overlay on"; }
+      else if (!G.matchOver && G.screen === "play") setupServe();
+    }
+    function updateReplayCamera(dt) {
+      var mx = (P1.x + P2.x) / 2, mz = (P1.z + P2.z) / 2;
+      var tp = new THREE.Vector3(mx + 8.8, 3.1, mz * 0.6);
+      var tl = new THREE.Vector3(SH.pos.x * 0.5, 1.0, SH.pos.z * 0.5);
+      var k = reducedMotion ? 1 : 1 - Math.pow(0.0015, dt);
+      camPos.lerp(tp, clamp(k, 0, 1)); camLook.lerp(tl, clamp(k, 0, 1));
+      camera.position.copy(camPos);
+      camera.lookAt(camLook);
+      camFov += (46 - camFov) * clamp(dt * 6, 0, 1);
+      if (Math.abs(camera.fov - camFov) > 0.05) { camera.fov = camFov; camera.updateProjectionMatrix(); }
     }
 
     /* ---------------- ক্যামেরা — ৫টা অ্যাঙ্গেল + ফুলস্ক্রিন ---------------- */
@@ -2148,15 +2514,19 @@
       var fpOn = G.screen === "play" && eff === "fp";
       P1.headG.visible = !(fpOn && me === P1);
       P2.headG.visible = !(fpOn && me === P2);
+      P1.armR.visible = !(fpOn && me === P1);
+      P2.armR.visible = !(fpOn && me === P2);
+      if (fpArm) { fpArm.visible = fpOn; if (fpOn) applyFpLook(); }
+      var chEl = $("crosshair"); if (chEl) chEl.className = fpOn ? "on" : "";
       if (G.screen === "menu") {
         var a = reducedMotion ? 0.6 : t * 0.07;
         tp = new THREE.Vector3(Math.sin(a) * 9.5, 4.6, Math.cos(a) * 9.5 + 2);
         tl = new THREE.Vector3(0, 0.7, 0);
       } else if (eff === "fp") {
-        // ফার্স্ট-পারসন — নিজের মাথার জায়গা থেকে, শাটলের দিকে তাকানো; নিজের হাত-র‍্যাকেট দেখা যায়
-        tp = new THREE.Vector3(me.x, 1.66, me.z - s * 0.24);
+        // ফার্স্ট-পারসন — নিজের মাথার জায়গা থেকে, শাটলের দিকে তাকানো; ক্যামেরায় লাগানো নিজের হাত + র‍্যাকেট (ভিউমডেল) সবসময় দেখা যায়
+        tp = new THREE.Vector3(me.x, 1.64, me.z - s * 0.16);
         tl = new THREE.Vector3(SH.pos.x, Math.max(0.7, SH.pos.y * 0.82), SH.pos.z);
-        fovT = 68; fast = true;
+        fovT = 72; fast = true;
       } else if (eff === "behind") {
         tp = new THREE.Vector3(clamp(me.x * 0.82, -2.8, 2.8), 3.05, me.z + s * 4.6);
         tl = new THREE.Vector3(SH.pos.x * 0.4, 0.95, -s * 2.4);
@@ -2201,6 +2571,9 @@
           acc -= STEP;
         }
         if (crowdMesh && venue === "indoor" && quality !== "low") writeCrowd(animT);
+        updateFpArm(dtms / 1000, animT);
+        var sfEl = $("stamFill");
+        if (sfEl) { var spct = Math.round((P1.stam == null ? 1 : P1.stam) * 100); sfEl.style.width = spct + "%"; sfEl.classList.toggle("low", spct < 30); }
         renderer.render(scene, camera);
       } catch (err) {
         errbox.style.display = "block";
@@ -2211,11 +2584,39 @@
       elapsed += dt;
       if (G.timeMode === "auto") { var prevTk = currentTimeKey(); G.dayT = (G.dayT + dt / 90) % 1; if (currentTimeKey() !== prevTk) { applyTimeOfDay(); updateScore(); } }
       for (var cdi = 0; cdi < skyClouds.length; cdi++) { skyClouds[cdi].position.x += dt * 0.35; if (skyClouds[cdi].position.x > 42) skyClouds[cdi].position.x = -42; }
+      for (var bdi = 0; bdi < skyBirds.length; bdi++) {
+        var bd = skyBirds[bdi];
+        bd.position.x += dt * bd.userData.sp;
+        var flap = Math.sin(elapsed * 7 + bd.userData.ph) * 0.55;
+        bd.userData.w1.rotation.y = flap; bd.userData.w2.rotation.y = -flap;
+        if (bd.position.x > 48) { bd.position.x = -48; bd.position.y = rand(12, 20); }
+      }
+      updateRain(dt);
+      if (G.weather === "wind") {
+        windT += dt;
+        if (windT > 2.5) { windT = 0; var wa = rand(0, Math.PI * 2); windX = Math.cos(wa) * rand(0.4, 1.1); windZ = Math.sin(wa) * rand(0.3, 0.8); }
+      }
       for (var spi = 0; spi < specAnim.length; spi++) {
         var se = specAnim[spi];
         se.g.position.y = Math.abs(Math.sin(elapsed * 2.3 + se.ph)) * 0.05;
       }
+      if (G.replay && replayState) {
+        replayState.i += dt * 60 * 0.45;
+        var rf = lastReplay[Math.min(lastReplay.length - 1, Math.floor(replayState.i))];
+        if (rf) {
+          P1.x = rf[0]; P1.z = rf[1]; P1.rotY = rf[2]; P2.x = rf[3]; P2.z = rf[4]; P2.rotY = rf[5];
+          SH.pos.set(rf[6], rf[7], rf[8]); shuttle.position.copy(SH.pos);
+          P1.vx = 0; P1.vz = 0; P2.vx = 0; P2.vz = 0;
+        }
+        if (replayState.i >= lastReplay.length - 1) endReplay();
+        animatePlayer(P1, dt, elapsed);
+        animatePlayer(P2, dt, elapsed);
+        updateReplayCamera(dt);
+        return;
+      }
       if (G.screen === "play" && !G.paused) {
+        recTick++;
+        if ((G.state === "rally" || (G.state === "point" && G.stateT < 0.7)) && recTick % 2 === 0) recordFrame();
         if (G.state === "serve") {
           var srv = G.server === 0 ? P1 : P2;
           placeShuttleInHand(srv);
