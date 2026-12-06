@@ -56,15 +56,19 @@
       #tvHead b{font-size:11px;letter-spacing:.12em}
       #tvHead span{margin-left:auto;font-size:11px;color:#ffd7db}
       #tvFoot{padding:6px 10px;font-size:11.5px;color:#cfe6d6;background:rgba(255,255,255,.06);line-height:1.5}
-      #emoteBar{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;pointer-events:auto;z-index:5}
-      .emoteBtn{width:52px;min-height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(8,18,13,.82);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px}
-      .emoteBtn span{font-size:18px;line-height:1}
-      .emoteBtn small{font-size:9.5px;color:#cfe6d6}
+      /* ইমোট — উপরের ডান কর্নারে টগল বাটন, চাপলে ছোট সারি খোলে (মাঠ ঢাকে না) */
+      #emoteBar{position:absolute;right:10px;top:calc(max(8px, env(safe-area-inset-top)) + 54px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto;z-index:6}
+      #emoteRow{display:none;flex-direction:row;gap:6px;background:rgba(5,12,8,.78);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:6px;backdrop-filter:blur(6px);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+      #emoteRow.open{display:flex}
+      .emoteBtn{width:46px;min-height:46px;border-radius:11px;border:1px solid rgba(255,255,255,.22);background:rgba(8,18,13,.82);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px}
+      .emoteBtn span{font-size:17px;line-height:1}
+      .emoteBtn small{font-size:9px;color:#cfe6d6}
       .emoteBtn:active{transform:scale(.94);background:rgba(0,166,81,.5)}
+      .iconbtn svg{width:22px;height:22px;display:block}
+      #rotateHint{position:absolute;left:50%;bottom:158px;transform:translateX(-50%);background:rgba(5,12,8,.82);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-size:12.5px;color:#dfeee4;display:none;white-space:nowrap;pointer-events:none}
+      @media (orientation: portrait) and (max-width: 760px){ body.is-mobile #rotateHint{display:block} }
       #onlineStatus{position:absolute;left:50%;transform:translateX(-50%);bottom:86px;background:rgba(8,18,13,.88);border:1px solid rgba(255,255,255,.2);padding:7px 14px;border-radius:999px;font-size:13px;display:none;max-width:92vw;text-align:center}
       #onlineStatus.on{display:block}
-      body.is-mobile #emoteBar{right:8px;top:auto;bottom:190px;transform:none;flex-direction:row}
-      body.is-mobile .emoteBtn{width:46px;min-height:46px}
       body.is-desktop #touch{display:none!important}
       .sb-side { display: flex; align-items: center; gap: 8px; padding: 6px 12px; min-width: 0; }
       .sb-side .nm { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
@@ -113,7 +117,7 @@
       #touch { position: absolute; inset: auto 0 0 0; display: none; pointer-events: none; }
       body.touch #touch, body.is-mobile #touch { display: block; }
       /* সাইড কন্ট্রোল প্যানেল — বামে জয়স্টিক, ডানে শট, মাঝখান ফাঁকা */
-      #shots{background:rgba(5,12,8,.55);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:10px;backdrop-filter:blur(6px)}
+      /* শট বাটনগুলো প্যানেল ছাড়া ভাসমান — পেছনের বড় বাক্স নেই, মাঠ পুরো দেখা যায় */
       #stick{box-shadow:0 8px 24px rgba(0,0,0,.35)}
       #stick {
         position: fixed; left: 16px; bottom: max(16px, env(safe-area-inset-bottom));
@@ -125,18 +129,19 @@
         transform: translate(-50%, -50%);
         background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.4);
       }
-      #shots { position: absolute; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: auto; }
-      .shotrow { display: flex; gap: 10px; }
+      #shots { position: absolute; right: 10px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: auto; }
+      .shotrow { display: flex; gap: 8px; }
       .shotbtn {
         border: 1.5px solid rgba(255,255,255,0.3); color: #fff; font-weight: 700;
-        border-radius: 50%; width: 62px; height: 62px; font-size: 14px; padding: 0;
-        background: rgba(20, 40, 28, 0.72); backdrop-filter: blur(4px);
+        border-radius: 50%; width: 56px; height: 56px; font-size: 13px; padding: 0;
+        background: rgba(20, 40, 28, 0.66); backdrop-filter: blur(4px);
+        box-shadow: 0 4px 14px rgba(0,0,0,.3);
       }
       .shotbtn:active { transform: scale(0.93); }
-      .shotbtn.smash { background: rgba(190, 22, 44, 0.82); width: 72px; height: 72px; font-size: 16px; }
+      .shotbtn.smash { background: rgba(190, 22, 44, 0.82); width: 66px; height: 66px; font-size: 15px; }
       .shotbtn.clear { background: rgba(14, 92, 140, 0.82); }
       .shotbtn.drop { background: rgba(146, 96, 6, 0.85); }
-      .shotbtn.serve { background: rgba(0, 122, 74, 0.9); border-radius: 14px; width: auto; height: 52px; padding: 0 22px; font-size: 16px; display: none; }
+      .shotbtn.serve { background: rgba(0, 122, 74, 0.92); border-radius: 14px; width: auto; height: 50px; padding: 0 24px; font-size: 16px; display: none; box-shadow: 0 6px 18px rgba(0,166,81,.4); }
       .shotbtn.serve.on { display: block; }
       .shotbtn.drive { background: rgba(70, 90, 110, 0.88); }
       #touchZone { position: fixed; left: 0; top: 0; width: 58%; height: 100%; pointer-events: auto; display: none; }
@@ -245,6 +250,10 @@
         .sb-mid { padding: 3px 7px; }
         .sb-mid .sets { font-size: 15px; }
         #keyhints { display: none; }
+        .card { padding: 16px 14px 12px; }
+        .card h1 { font-size: 24px; }
+        .seg { min-height: 46px; padding: 8px 6px; font-size: 14px; }
+        .lbl { margin: 13px 0 6px; }
       }
       @media (prefers-reduced-motion: reduce) {
         #hint { animation: none; }
@@ -278,19 +287,25 @@
         <div id="tvFoot">সার্ভ: <b id="tvServer">খান</b> • <span id="tvVenueLbl">ঢাকা ইনডোর</span></div>
       </div>
       <div id="emoteBar">
-        <button class="emoteBtn" type="button" data-emote="wave"><span>👋</span><small>হাই</small></button>
-        <button class="emoteBtn" type="button" data-emote="dance"><span>🕺</span><small>নাচ</small></button>
-        <button class="emoteBtn" type="button" data-emote="clap"><span>👏</span><small>তালি</small></button>
-        <button class="emoteBtn" type="button" data-emote="heart"><span>❤️</span><small>লাভ</small></button>
-        <button class="emoteBtn" type="button" data-emote="salam"><span>🤲</span><small>সালাম</small></button>
+        <button class="iconbtn" id="emoteToggle" type="button" aria-label="ইমোট খোলো / বন্ধ করো"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="0.7" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="0.7" fill="currentColor" stroke="none"/><path d="M8 14.5c1.2 1.4 2.6 2 4 2s2.8-.6 4-2"/></svg></button>
+        <div id="emoteRow">
+          <button class="emoteBtn" type="button" data-emote="wave"><span>👋</span><small>হাই</small></button>
+          <button class="emoteBtn" type="button" data-emote="dance"><span>🕺</span><small>নাচ</small></button>
+          <button class="emoteBtn" type="button" data-emote="clap"><span>👏</span><small>তালি</small></button>
+          <button class="emoteBtn" type="button" data-emote="heart"><span>❤️</span><small>লাভ</small></button>
+          <button class="emoteBtn" type="button" data-emote="salam"><span>🤲</span><small>সালাম</small></button>
+        </div>
       </div>
       <div id="onlineStatus"></div>
       <div id="topbtns">
+        <button class="iconbtn" id="btnCam" type="button" aria-label="ক্যামেরা বদলাও"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+        <button class="iconbtn" id="btnFs" type="button" aria-label="ফুলস্ক্রিন চালু / বন্ধ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg></button>
         <button class="iconbtn" id="btnSound" type="button" aria-label="শব্দ চালু / বন্ধ">♪</button>
         <button class="iconbtn" id="btnPause" type="button" aria-label="বিরতি">❚❚</button>
       </div>
       <div id="banner"></div>
       <div id="hint">সার্ভ করতে বাটন চাপো</div>
+      <div id="rotateHint">ভালো ভিউয়ের জন্য ফোনটা ঘুরিয়ে ল্যান্ডস্কেপ করো</div>
       <div id="touch">
         <div id="touchZone"></div>
         <div id="stick"><div id="stickKnob"></div></div>
@@ -306,7 +321,7 @@
           </div>
         </div>
       </div>
-      <div id="keyhints"><b>W A S D</b> দৌড় &nbsp;·&nbsp; <b>Space</b> স্ম্যাশ &nbsp;·&nbsp; <b>K</b> ক্লিয়ার &nbsp;·&nbsp; <b>J</b> ড্রপ &nbsp;·&nbsp; <b>L</b> ড্রাইভ &nbsp;·&nbsp; <b>Esc</b> বিরতি</div>
+      <div id="keyhints"><b>W A S D</b> দৌড় &nbsp;·&nbsp; <b>Space</b> স্ম্যাশ &nbsp;·&nbsp; <b>K</b> ক্লিয়ার &nbsp;·&nbsp; <b>J</b> ড্রপ &nbsp;·&nbsp; <b>L</b> ড্রাইভ &nbsp;·&nbsp; <b>C</b> ক্যামেরা &nbsp;·&nbsp; <b>F</b> ফুলস্ক্রিন &nbsp;·&nbsp; <b>Esc</b> বিরতি</div>
     </div>
 
     <!-- MENU -->
@@ -449,6 +464,8 @@
         <button class="bigbtn" id="btnResume" type="button">আবার খেলো</button>
         <button class="ghostbtn" id="btnRestart" type="button">ম্যাচ আবার শুরু করো</button>
         <button class="ghostbtn" id="btnQuality" type="button">গ্রাফিক্স: হাই</button>
+        <button class="ghostbtn" id="btnCam2" type="button">ক্যামেরা বদলাও (টিভি / পেছন / ফার্স্ট-পারসন / উপর / সাইড)</button>
+        <button class="ghostbtn" id="btnFs2" type="button">ফুলস্ক্রিন চালু / বন্ধ</button>
         <button class="ghostbtn" id="btnHome" type="button">হোমে ফিরে যাও</button>
       </div>
     </div>
@@ -1307,6 +1324,7 @@
       return c > 0.62 ? "day" : (c > 0.3 ? "evening" : "night");
     }
     var keys = {};
+    var IS_MOBILE = false;
     var joy = { x: 0, y: 0, active: false };
 
     function sideSign(p) { return p === P1 ? 1 : -1; }
@@ -1376,7 +1394,7 @@
       SH.live = false; SH.lastHit = null; G.rallyHits = 0;
       placeShuttleInHand(srv);
       G.state = "serve"; G.stateT = 0;
-      if (srv === P1 && !G.isGuest) { showHint(true, G.mode === "2p" ? "খান — সার্ভ করো (Space)" : "সার্ভ করতে Space চাপো বা বাটনে টাচ করো"); $("btnServe").className = "shotbtn serve on"; }
+      if (srv === P1 && !G.isGuest) { showHint(true, G.mode === "2p" ? "খান — সার্ভ করো (Space)" : (IS_MOBILE ? "সার্ভ করতে সবুজ ‘সার্ভ করো’ বাটন চাপো" : "সার্ভ করতে Space চাপো")); $("btnServe").className = "shotbtn serve on"; }
       else if (srv === P2 && G.isGuest) { showHint(true, "তোমার সার্ভ — বাটন চাপো"); $("btnServe").className = "shotbtn serve on"; }
       else if (G.mode === "2p") { showHint(true, nameOf(P2) + " — সার্ভ করো (Enter)"); $("btnServe").className = "shotbtn serve"; }
       else { showHint(false); $("btnServe").className = "shotbtn serve"; G.cpuTimer = rand(0.9, 1.5); }
@@ -1545,6 +1563,7 @@
       G.screen = "play"; G.paused = false;
       $("menuOv").className = "overlay"; $("endOv").className = "overlay"; $("pauseOv").className = "overlay";
       $("hud").className = "on";
+      if (IS_MOBILE && !document.fullscreenElement) toggleFullscreen();
       updateScore(); sndWhistle();
       if (G.challenge) banner("চ্যালেঞ্জ ম্যাচ!", nameOf(P2) + "-এর পাঠানো চ্যালেঞ্জ — জিতেই দেখাও!", 1800);
       else if (G.mode === "cup") banner(CUP[G.cupRound].label + "!", "প্রতিপক্ষ: " + nameOf(P2), 1600);
@@ -1609,8 +1628,10 @@
       if (e.repeat) return;
       keys[e.code] = true;
       audio();
+      if (e.code === "KeyF") { toggleFullscreen(); }
       if (G.screen === "play" && !G.paused) {
         if (e.code === "Escape") { pauseGame(true); return; }
+        if (e.code === "KeyC") { cycleCamera(); return; }
         if (G.state === "serve") {
           if (G.online && G.isGuest) { if ((e.code === "Space" || e.code === "Enter") && G.online.conn && G.online.conn.open) G.online.conn.send({ t: "serve" }); return; }
           if (G.server === 0 && (e.code === "Space" || e.code === "Enter")) doServe(P1);
@@ -1729,6 +1750,7 @@
       var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
       var small = Math.min(window.innerWidth, window.innerHeight) < 620 || window.innerWidth < 860;
       var isMobile = coarse || small || ("ontouchstart" in window);
+      IS_MOBILE = isMobile;
       document.body.classList.toggle("is-mobile", isMobile);
       document.body.classList.toggle("is-desktop", !isMobile);
       if (isMobile) document.body.classList.add("touch");
@@ -1931,6 +1953,11 @@
     $("btnPause").addEventListener("click", function () { if (G.screen === "play") pauseGame(true); });
     $("btnQuality").addEventListener("click", function () { setGfx(QORDER[(QORDER.indexOf(quality) + 1) % QORDER.length]); });
     $("btnSound").addEventListener("click", function () { soundOn = !soundOn; $("btnSound").textContent = soundOn ? "♪" : "✕"; if (soundOn) audio(); });
+    $("btnCam").addEventListener("click", function () { audio(); cycleCamera(); });
+    $("btnCam2").addEventListener("click", function () { audio(); cycleCamera(); });
+    $("btnFs").addEventListener("click", function () { audio(); toggleFullscreen(); });
+    $("btnFs2").addEventListener("click", function () { audio(); toggleFullscreen(); });
+    $("emoteToggle").addEventListener("click", function () { audio(); $("emoteRow").classList.toggle("open"); });
     function pauseGame(on) {
       if (G.screen !== "play") return;
       G.paused = on;
@@ -2084,25 +2111,80 @@
       shuttle.scale.set(s, s, s);
     }
 
-    /* ---------------- ক্যামেরা ---------------- */
+    /* ---------------- ক্যামেরা — ৫টা অ্যাঙ্গেল + ফুলস্ক্রিন ---------------- */
     var camPos = new THREE.Vector3(0, 6.4, 11.5), camLook = new THREE.Vector3(0, 0.8, -1);
     var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var CAMS = [
+      { id: "tv", name: "টিভি ভিউ" },
+      { id: "behind", name: "পেছন থেকে ভিউ" },
+      { id: "fp", name: "ফার্স্ট-পারসন — মনে হবে নিজেই খেলছো!" },
+      { id: "top", name: "উপর থেকে ভিউ" },
+      { id: "side", name: "সাইড ভিউ" }
+    ];
+    var camIdx = 0, camMode = "tv", camFov = 50;
+    function cycleCamera() {
+      if (G.mode === "2p") { banner("২ জন মোডে ক্যামেরা টিভি ভিউতেই থাকে", "", 1100); return; }
+      camIdx = (camIdx + 1) % CAMS.length;
+      camMode = CAMS[camIdx].id;
+      banner("ক্যামেরা: " + CAMS[camIdx].name, IS_MOBILE ? "" : "C চাপলেও ক্যামেরা বদলায়", 1000);
+      tone(740, 0.06, "sine", 0.07);
+    }
+    function toggleFullscreen() {
+      try {
+        if (document.fullscreenElement) { document.exitFullscreen(); return; }
+        var el = document.documentElement;
+        if (!el.requestFullscreen) return;
+        var p = el.requestFullscreen();
+        if (p && p.catch) p.catch(function () {});
+        if (IS_MOBILE && screen.orientation && screen.orientation.lock) {
+          setTimeout(function () { try { var lp = screen.orientation.lock("landscape"); if (lp && lp.catch) lp.catch(function () {}); } catch (e) {} }, 80);
+        }
+      } catch (e) {}
+    }
     function updateCamera(dt, t) {
-      var tp, tl;
+      var tp, tl, fovT = 50, fast = false;
+      var eff = (G.mode === "2p") ? "tv" : camMode;
+      var me = G.isGuest ? P2 : P1, s = sideSign(me);
+      var fpOn = G.screen === "play" && eff === "fp";
+      P1.headG.visible = !(fpOn && me === P1);
+      P2.headG.visible = !(fpOn && me === P2);
       if (G.screen === "menu") {
         var a = reducedMotion ? 0.6 : t * 0.07;
         tp = new THREE.Vector3(Math.sin(a) * 9.5, 4.6, Math.cos(a) * 9.5 + 2);
         tl = new THREE.Vector3(0, 0.7, 0);
+      } else if (eff === "fp") {
+        // ফার্স্ট-পারসন — নিজের মাথার জায়গা থেকে, শাটলের দিকে তাকানো; নিজের হাত-র‍্যাকেট দেখা যায়
+        tp = new THREE.Vector3(me.x, 1.66, me.z - s * 0.24);
+        tl = new THREE.Vector3(SH.pos.x, Math.max(0.7, SH.pos.y * 0.82), SH.pos.z);
+        fovT = 68; fast = true;
+      } else if (eff === "behind") {
+        tp = new THREE.Vector3(clamp(me.x * 0.82, -2.8, 2.8), 3.05, me.z + s * 4.6);
+        tl = new THREE.Vector3(SH.pos.x * 0.4, 0.95, -s * 2.4);
+        fovT = 56;
+      } else if (eff === "top") {
+        tp = new THREE.Vector3(0, 13.8, s * 3.4);
+        tl = new THREE.Vector3(0, 0, 0);
+      } else if (eff === "side") {
+        tp = new THREE.Vector3(11.6, 3.2, clamp(SH.pos.z * 0.25, -1.6, 1.6));
+        tl = new THREE.Vector3(0, 0.9, 0);
+        fovT = 48;
       } else {
         var focusX = clamp((P1.x * 0.45 + SH.pos.x * 0.2), -2.6, 2.6);
         if (G.isGuest) { tp = new THREE.Vector3(-focusX, 6.1, -11.6); tl = new THREE.Vector3(-SH.pos.x * 0.18, 0.75, 1.4); }
         else { tp = new THREE.Vector3(focusX, 6.1, 11.6); tl = new THREE.Vector3(SH.pos.x * 0.18, 0.75, -1.4); }
         if (G.mode === "2p") { tp = new THREE.Vector3(0, 7.4, 12.6); tl = new THREE.Vector3(0, 0.6, 0); }
       }
-      var k = reducedMotion ? 1 : 1 - Math.pow(0.0015, dt);
-      camPos.lerp(tp, clamp(k, 0, 1)); camLook.lerp(tl, clamp(k, 0, 1));
+      if (fast) {
+        camPos.copy(tp);
+        camLook.lerp(tl, clamp(dt * 22, 0, 1));
+      } else {
+        var k = reducedMotion ? 1 : 1 - Math.pow(0.0015, dt);
+        camPos.lerp(tp, clamp(k, 0, 1)); camLook.lerp(tl, clamp(k, 0, 1));
+      }
       camera.position.copy(camPos);
       camera.lookAt(camLook);
+      camFov += (fovT - camFov) * clamp(dt * 6, 0, 1);
+      if (Math.abs(camera.fov - camFov) > 0.05) { camera.fov = camFov; camera.updateProjectionMatrix(); }
     }
 
     /* ---------------- মূল লুপ (ফিক্সড-স্টেপ) ---------------- */
