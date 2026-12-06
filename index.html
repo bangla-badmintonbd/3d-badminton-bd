@@ -224,6 +224,23 @@
       #roomSummary { font-size: 13.5px; color: #cfded2; margin-top: 4px; line-height: 1.6; }
       #joinMsg { font-size: 13.5px; margin-top: 8px; color: #ffd7db; min-height: 1em; }
       #joinMsg.ok { color: #7dffb0; }
+      /* লাইভ লবি — রুম তৈরি / অপেক্ষা / দুজনের রেডি / কাউন্টডাউন */
+      #lobbyOv { z-index: 40; }
+      #lobbyCode { font-family: "Barlow Condensed", monospace; font-size: 38px; font-weight: 700; letter-spacing: 2px; color: #7dffb0; line-height: 1.15; text-align: center; }
+      #lobbySpin { text-align: center; margin-top: 10px; }
+      .spinner { width: 36px; height: 36px; border-radius: 50%; border: 4px solid rgba(255,255,255,.15); border-top-color: #00e676; margin: 4px auto 8px; animation: spin 0.8s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      #lobbyWaitTxt { font-size: 14px; color: #cfded2; }
+      .lobbySlots { display: flex; gap: 10px; margin-top: 14px; }
+      .lobbySlot { flex: 1; min-width: 0; border: 1.5px solid rgba(255,255,255,.18); border-radius: 12px; padding: 12px 8px; background: rgba(255,255,255,.05); text-align: center; }
+      .lobbySlot.joined { border-color: rgba(0,166,81,.6); background: rgba(0,166,81,.1); }
+      .lobbySlot .who { font-size: 11.5px; color: var(--muted); }
+      .lobbySlot .pname { font-size: 17px; font-weight: 700; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .lobbySlot .rdy { font-size: 12.5px; font-weight: 700; color: #ffb3ba; }
+      .lobbySlot .rdy.ok { color: #7dffb0; }
+      #lobbyCount { display: none; font-size: 62px; font-weight: 800; color: #ffd76a; text-align: center; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      #lobbyMsg { font-size: 13.5px; margin-top: 10px; color: #ffd7db; min-height: 1em; text-align: center; }
+      #btnReady.readyOn { background: linear-gradient(90deg, #0b6e3f, #00a651); box-shadow: 0 0 0 2px rgba(125,255,176,.5); }
       .note { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.6; }
       #winnerTxt { text-align: center; }
       .trophy { font-size: 52px; text-align: center; line-height: 1.1; }
@@ -259,19 +276,27 @@
       .seg .dotsw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid rgba(255,255,255,.35)}
       @media (max-width: 620px) {
         #arealbl { display: none; }
-        #scorebar { top: max(8px, env(safe-area-inset-top)); left: 8px; width: 168px; }
+        #scorebar { top: max(6px, env(safe-area-inset-top)); left: 6px; width: 126px; border-radius: 9px; }
+        #tvHead { padding: 3px 7px; gap: 5px; }
+        #tvHead b { font-size: 9px; letter-spacing: .08em; }
+        #tvHead span { font-size: 9px; }
+        #tvHead .live { width: 6px; height: 6px; }
+        #stamWrap { padding: 3px 7px; gap: 5px; }
+        #stamWrap span { font-size: 9px; }
+        #stamBar { height: 4px; }
         #tvFoot{display:none}
         #scorebar .sb-side .nm{max-width:62px}
         #scorebar .sb-flag { display: none; }
         #scorebar .sb-serve { display: none; }
         #scorebar .sb-serve.on { display: block; }
-        .sb-side { padding: 5px 7px; gap: 5px; }
-        .sb-side .nm { flex: none; max-width: 84px; font-size: 13px; }
-        .sb-side .sc { font-size: 23px; min-width: 24px; }
+        .sb-side { padding: 3px 7px; gap: 4px; }
+        .sb-side .nm { flex: none; max-width: 52px; font-size: 11px; }
+        .sb-side .sc { font-size: 19px; min-width: 20px; }
         .sb-flag { width: 18px; height: 12px; }
         .sb-flag::after { width: 7px; height: 7px; left: 4px; top: 2.5px; }
-        .sb-mid { padding: 3px 7px; }
-        .sb-mid .sets { font-size: 15px; }
+        .sb-mid { padding: 2px 6px; }
+        .sb-mid .sets { font-size: 12.5px; letter-spacing: 1px; }
+        .sb-mid .setlbl { font-size: 8.5px; }
         #keyhints { display: none; }
         .card { padding: 16px 14px 12px; }
         .card h1 { font-size: 24px; }
@@ -370,9 +395,9 @@
         <div id="diffWrap">
           <div class="lbl">কম্পিউটারের লেভেল</div>
           <div class="segrow" id="diffRow">
-            <button class="seg" type="button" data-diff="easy">সহজ<small>রফিক — নতুন খেলোয়াড়</small></button>
-            <button class="seg sel" type="button" data-diff="medium">মাঝারি<small>তানভীর — জেলা খেলোয়াড়</small></button>
-            <button class="seg" type="button" data-diff="hard">কঠিন<small>আরিফ — জাতীয় চ্যাম্পিয়ন</small></button>
+            <button class="seg" type="button" data-diff="easy">সহজ<small>রফিক — আগের চেয়ে শক্ত ডিফেন্স</small></button>
+            <button class="seg sel" type="button" data-diff="medium">মাঝারি<small>তানভীর — দ্রুত, স্মার্ট শট বাছাই</small></button>
+            <button class="seg" type="button" data-diff="hard">কঠিন<small>আরিফ — জাতীয় চ্যাম্পিয়ন, প্রায় ভুল করে না</small></button>
           </div>
         </div>
 
@@ -465,16 +490,13 @@
           <div class="note">উপরের কাস্টম সেটিং (পয়েন্ট + সেট) এই রুম কোডের ভেতরেও থাকে — বন্ধু কোড দিলে একই নিয়মে ম্যাচ হবে।</div>
         </div>
 
-        <div class="lbl">লাইভ অনলাইন — PeerJS (দুই ফোনে একসাথে)</div>
+        <div class="lbl">লাইভ অনলাইন — বন্ধুর সাথে দুই ফোনে (PeerJS)</div>
         <div class="rules" id="onlineBox">
-          <div>হোস্ট রুম বানালে একটা লাইভ কোড পাবে। বন্ধু সেই কোড দিয়ে জয়েন করলেই দুজনে একসাথে লাইভ খেলবে — হোস্টের সেটিং (চরিত্র, মাঠ, পয়েন্ট, দিন/রাত) দুজনের জন্যই একই থাকবে। দুজনের ইন্টারনেট লাগবে।</div>
-          <button class="ghostbtn" id="btnHostLive" type="button" style="margin-top:12px">লাইভ রুম তৈরি করো (হোস্ট)</button>
-          <div id="livePanel" style="display:none;margin-top:12px;text-align:center">
-            <div id="liveCodeTxt" style="font-family:'Barlow Condensed',monospace;font-size:34px;font-weight:700;letter-spacing:2px;color:#7dffb0">—</div>
-            <div id="liveStatus" style="font-size:13.5px;color:#cfded2;margin-top:4px">বন্ধুর জন্য অপেক্ষা…</div>
-            <button class="ghostbtn" id="btnCopyLive" type="button" style="margin-top:10px">লাইভ কোড কপি করো</button>
-          </div>
-          <div class="joinrow">
+          <div>দুটো আলাদা অপশন আছে — একজন <b>রুম তৈরি</b> করবে, আরেকজন সেই <b>কোড দিয়ে জয়েন</b> করবে। বন্ধু জয়েন করলেই লবি খুলবে: দুজনে <b>রেডি</b> দিলে কাউন্টডাউন হয়ে একসাথে ম্যাচ শুরু হবে। হোস্টের সেটিং (চরিত্র, মাঠ, পয়েন্ট, দিন/রাত) দুজনের জন্যই একই থাকবে। দুজনের ইন্টারনেট লাগবে।</div>
+          <div class="lbl" style="margin-top:14px">অপশন ১ — নতুন রুম তৈরি করো (হোস্ট)</div>
+          <button class="ghostbtn" id="btnHostLive" type="button" style="margin-top:0">লাইভ রুম তৈরি করো</button>
+          <div class="lbl" style="margin-top:16px">অপশন ২ — বন্ধুর রুমে জয়েন করো</div>
+          <div class="joinrow" style="margin-top:0">
             <input id="joinLiveCode" class="codeinput" type="text" placeholder="বন্ধুর লাইভ কোড, যেমন BD-LIVE-4821" autocomplete="off" />
             <button class="ghostbtn joinbtn" id="btnJoinLive" type="button">লাইভ জয়েন</button>
           </div>
@@ -523,6 +545,33 @@
         <button class="bigbtn" id="btnAgain" type="button">আবার খেলো</button>
         <button class="ghostbtn" id="btnEndReplay" type="button">শেষ র‍্যালির রিপ্লে দেখো</button>
         <button class="ghostbtn" id="btnEndHome" type="button">হোমে ফিরে যাও</button>
+      </div>
+    </div>
+
+    <!-- LIVE LOBBY — রুম তৈরি / বন্ধুর অপেক্ষা / দুজনের রেডি / কাউন্টডাউন -->
+    <div class="overlay" id="lobbyOv">
+      <div class="card">
+        <h2 style="text-align:center">লাইভ লবি</h2>
+        <p class="sub" id="lobbySub" style="text-align:center">রুম তৈরি হয়েছে — এই কোডটা বন্ধুকে পাঠাও</p>
+        <div id="lobbyCode">BD-LIVE-0000</div>
+        <button class="ghostbtn" id="btnLobbyCopy" type="button" style="margin-top:8px">কোড কপি করো</button>
+        <div id="lobbySpin"><div class="spinner"></div><div id="lobbyWaitTxt">বন্ধুর জন্য অপেক্ষা করা হচ্ছে…</div></div>
+        <div id="lobbyCount">3</div>
+        <div class="lobbySlots">
+          <div class="lobbySlot joined" id="slotHost">
+            <div class="who">হোস্ট</div>
+            <div class="pname" id="slotHostName">তুমি</div>
+            <div class="rdy" id="slotHostRdy">রেডি না</div>
+          </div>
+          <div class="lobbySlot" id="slotGuest">
+            <div class="who">বন্ধু (অতিথি)</div>
+            <div class="pname" id="slotGuestName">অপেক্ষায়…</div>
+            <div class="rdy" id="slotGuestRdy">—</div>
+          </div>
+        </div>
+        <div id="lobbyMsg"></div>
+        <button class="bigbtn" id="btnReady" type="button" disabled>বন্ধু এলেই রেডি দিতে পারবে</button>
+        <button class="ghostbtn" id="btnLobbyCancel" type="button">রুম ছেড়ে যাও</button>
       </div>
     </div>
 
@@ -719,7 +768,10 @@
     var boardCtx = null, boardTex = null;
     function applyQuality() {
       var q = QLEVELS[quality], dpr = window.devicePixelRatio || 1;
-      renderer.setPixelRatio(Math.min(dpr, q.pr));
+      var prCap = q.pr;
+      if (IS_MOBILE) prCap = Math.min(prCap, quality === "low" ? 1 : 1.5); // কম RAM-এর ফোনে রেন্ডার হালকা
+      renderer.setPixelRatio(Math.min(dpr, prCap));
+      if (typeof rainGeo !== "undefined" && rainGeo.setDrawRange) rainGeo.setDrawRange(0, quality === "low" ? 300 : 700);
       renderer.shadowMap.type = q.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
       if (q.shadow === 0) { renderer.shadowMap.enabled = false; keyLight.castShadow = false; }
       else {
@@ -1558,9 +1610,9 @@
 
     /* ---------------- গেম স্টেট ---------------- */
     var DIFFS = {
-      easy:   { name: "রফিক",   speed: 3.1, react: 0.42, err: 0.30, shotErr: 0.16, smashP: 0.10 },
-      medium: { name: "তানভীর", speed: 4.3, react: 0.24, err: 0.15, shotErr: 0.08, smashP: 0.28 },
-      hard:   { name: "আরিফ",   speed: 5.6, react: 0.10, err: 0.05, shotErr: 0.03, smashP: 0.45 }
+      easy:   { name: "রফিক",   speed: 4.0, react: 0.30, err: 0.19, shotErr: 0.10, smashP: 0.18, reach: 1.85, place: 0.3 },
+      medium: { name: "তানভীর", speed: 5.2, react: 0.15, err: 0.09, shotErr: 0.05, smashP: 0.38, reach: 1.95, place: 0.55 },
+      hard:   { name: "আরিফ",   speed: 6.4, react: 0.05, err: 0.03, shotErr: 0.015, smashP: 0.55, reach: 2.1, place: 0.8 }
     };
     var G = {
       screen: "menu", mode: "cpu", diff: "medium",
@@ -1707,6 +1759,16 @@
       if (dirZ !== 0 && kind !== "drop") {
         var nz = tz + dirZ * s * 1.1;
         tz = s > 0 ? clamp(nz, 0.8, 6.2) : clamp(nz, -6.2, -0.8);
+      }
+      // CPU-র প্লেসমেন্ট — খেলোয়াড় যেদিকে আছে তার উল্টো কোণায় মারে (লেভেল যত কঠিন, প্লেসমেন্ট তত নিখুঁত)
+      if (shooter === P2 && G.mode !== "2p" && !(G.online && G.isGuest)) {
+        var pf = (DIFFS[G.diff] && DIFFS[G.diff].place) || 0;
+        if (pf > 0) {
+          var awayX = opp.x > 0.2 ? -1 : (opp.x < -0.2 ? 1 : (Math.random() < 0.5 ? -1 : 1));
+          tx = clamp(tx + awayX * pf * 1.15, -2.35, 2.35);
+          if (kind === "clear") tz = s * clamp(Math.abs(tz) + pf * 0.4, 5.2, 6.3);
+          if (kind === "drop") tz = s * clamp(Math.abs(tz) - pf * 0.15, 0.7, 1.5);
+        }
       }
       return { x: tx, z: tz };
     }
@@ -1878,19 +1940,23 @@
         if (G.cpuPlan == null && G.cpuTimer <= 0) {
           G.cpuPlan = { x: tx + rand(-D.err, D.err) * 2.2, z: tz + rand(-D.err, D.err) * 2.2, shot: null };
           var r = Math.random();
-          G.cpuPlan.shot = (land.y < 3 && SH.pos.y > 2.1 && Math.abs(tz) < 4.6 && r < D.smashP) ? "smash" : (r < 0.45 ? "clear" : (r < 0.72 ? "drop" : "drive"));
+          // স্মার্ট শট বাছাই — খেলোয়াড়ের পজিশন দেখে: সামনে থাকলে পেছনে ক্লিয়ার, পেছনে থাকলে সামনে ড্রপ
+          if (land.y < 3 && SH.pos.y > 2.1 && Math.abs(tz) < 4.6 && r < D.smashP) G.cpuPlan.shot = "smash";
+          else if (P1.z > 3.7) G.cpuPlan.shot = r < 0.62 ? "clear" : "drive";
+          else if (P1.z < 1.7) G.cpuPlan.shot = r < 0.55 ? "drop" : (r < 0.8 ? "drive" : "clear");
+          else G.cpuPlan.shot = r < 0.38 ? "clear" : (r < 0.68 ? "drop" : "drive");
         }
         if (G.cpuPlan) moveAI(P2, clamp(G.cpuPlan.x, -2.9, 2.9), clamp(G.cpuPlan.z, -6.6, -0.3), D.speed, dt);
         // মারার সময়
         var dx = SH.pos.x - P2.x, dz = SH.pos.z - P2.z;
-        if (Math.sqrt(dx * dx + dz * dz) < 1.75 && SH.pos.z < 0.2 && SH.pos.y < 3.1 && G.cpuTimer <= -D.react * 0.4) {
+        if (Math.sqrt(dx * dx + dz * dz) < (D.reach || 1.75) && SH.pos.z < 0.2 && SH.pos.y < 3.1 && G.cpuTimer <= -D.react * 0.4) {
           if (Math.random() < D.err * 0.55) { /* ইচ্ছে করে দেরি — মিস */ }
           else doHit(P2, G.cpuPlan ? G.cpuPlan.shot : "drive");
           G.cpuPlan = null; G.cpuTimer = D.react;
         }
       } else {
         G.cpuPlan = null; G.cpuTimer = D.react;
-        moveAI(P2, P2.x * 0.9, -3.3, D.speed * 0.75, dt);
+        moveAI(P2, P2.x * 0.9, -3.3, D.speed * 0.92, dt);
       }
     }
     function moveAI(p, tx, tz, speed, dt) {
@@ -2039,11 +2105,11 @@
       var mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
       var autoGfx = "high";
       if (isMobile) autoGfx = (mem <= 3 || cores <= 4) ? "medium" : "high";
-      if (mem <= 2) autoGfx = "low";
+      if (mem <= 2 || cores <= 2) autoGfx = "low";
       setGfx(autoGfx);
       if (isMobile) { touchMode = "float"; markSeg("touchRow", "data-touch", "float"); applyTouchMode(); }
       var di = $("deviceInfo");
-      if (di) di.innerHTML = "<b>" + (isMobile ? "মোবাইল ধরা পড়েছে" : "পিসি / ল্যাপটপ ধরা পড়েছে") + "</b> — গ্রাফিক্স অটো: " + QNAMES[autoGfx] + (isMobile ? " • টাচ: ফ্লোটিং জয়স্টিক (বাম পাশে), শট বাটন ডান পাশে" : " • কিবোর্ড কন্ট্রোল চালু") + "<br>চাইলে উপরে গ্রাফিক্স নিজে বদলাতে পারো।";
+      if (di) di.innerHTML = "<b>" + (isMobile ? "মোবাইল ধরা পড়েছে" : "পিসি / ল্যাপটপ ধরা পড়েছে") + "</b> — গ্রাফিক্স অটো: " + QNAMES[autoGfx] + (isMobile ? " • টাচ: ফ্লোটিং জয়স্টিক (বাম পাশে), শট বাটন ডান পাশে" : " • কিবোর্ড কন্ট্রোল চালু") + "<br>খেলার সময় ফ্রেম কমে গেলে গেম নিজে থেকেই হালকা হয়ে যাবে, যাতে কম RAM-এর ফোনেও মসৃণ চলে। চাইলে উপরে গ্রাফিক্স নিজে বদলাতে পারো।";
     })();
     /* চরিত্র কার্ড — স্ট্যাট বারসহ */
     function statPct(kind, c) {
@@ -2163,7 +2229,7 @@
     });
 
     /* ---------- PeerJS লাইভ অনলাইন — হোস্ট অথরিটেটিভ সিঙ্ক ---------- */
-    function setOnlineStatus(txt) { var el = $("onlineStatus"); if (!el) return; el.textContent = txt || ""; el.className = txt ? "on" : ""; var lm = $("liveStatus"); if (lm && txt) lm.textContent = txt; }
+    function setOnlineStatus(txt) { var el = $("onlineStatus"); if (!el) return; el.textContent = txt || ""; el.className = txt ? "on" : ""; }
     function liveSettings() { return { ch1: P1.charIdx, ch2: P2.charIdx, venue: venue, court: courtChoice, points: G.targetPoints, sets: G.setsToWin, time: G.timeMode, diff: G.diff, sh: shuttleIdx, wth: G.weather }; }
     function applyLiveSettings(s) {
       if (!s) return;
@@ -2176,53 +2242,191 @@
       if (s.wth) { G.weather = s.wth; markSeg("weatherRow", "data-weather", s.wth); }
       applyTimeOfDay(); updateScore();
     }
+    function r2(v) { return Math.round(v * 100) / 100; }
     function hostStatePacket() {
-      return { t: "state", p1: [P1.x, P1.z, P1.rotY, P1.swingT, P1.swingKind, P1.emoteKind, P1.emoteT], p2: [P2.x, P2.z, P2.rotY, P2.swingT, P2.swingKind, P2.emoteKind, P2.emoteT], sh: [SH.pos.x, SH.pos.y, SH.pos.z, SH.vel.x, SH.vel.y, SH.vel.z, SH.live ? 1 : 0], score: G.score, sets: G.sets, hist: G.setHistory, server: G.server, state: G.state, over: G.matchOver ? 1 : 0 };
+      return { t: "state", p1: [r2(P1.x), r2(P1.z), r2(P1.rotY), P1.swingT, P1.swingKind, P1.emoteKind, P1.emoteT], p2: [r2(P2.x), r2(P2.z), r2(P2.rotY), P2.swingT, P2.swingKind, P2.emoteKind, P2.emoteT], sh: [r2(SH.pos.x), r2(SH.pos.y), r2(SH.pos.z), r2(SH.vel.x), r2(SH.vel.y), r2(SH.vel.z), SH.live ? 1 : 0], score: G.score, sets: G.sets, hist: G.setHistory, server: G.server, state: G.state, over: G.matchOver ? 1 : 0 };
     }
     function applyStatePacket(m) {
-      P1.x = m.p1[0]; P1.z = m.p1[1]; P1.rotY = m.p1[2]; if (m.p1[3] > 0) { P1.swingT = m.p1[3]; P1.swingKind = m.p1[4]; } if (m.p1[6] > 0) { P1.emoteKind = m.p1[5]; P1.emoteT = m.p1[6]; }
-      P2.x = m.p2[0]; P2.z = m.p2[1]; P2.rotY = m.p2[2]; if (m.p2[3] > 0) { P2.swingT = m.p2[3]; P2.swingKind = m.p2[4]; } if (m.p2[6] > 0) { P2.emoteKind = m.p2[5]; P2.emoteT = m.p2[6]; }
-      SH.pos.set(m.sh[0], m.sh[1], m.sh[2]); SH.vel.set(m.sh[3], m.sh[4], m.sh[5]); SH.live = !!m.sh[6];
-      shuttle.position.copy(SH.pos);
+      // পজিশন সরাসরি বসানো হয় না — netSnap-এ রাখা হয়, step() প্রতি ফ্রেমে মসৃণভাবে লার্প করে (বাফারিং/ঝাঁকুনি নেই)
+      G.netSnap = { p1: [m.p1[0], m.p1[1], m.p1[2]], p2: [m.p2[0], m.p2[1], m.p2[2]], sh: [m.sh[0], m.sh[1], m.sh[2]] };
+      P1.rotY = m.p1[2]; P2.rotY = m.p2[2];
+      if (m.p1[3] > 0) { P1.swingT = m.p1[3]; P1.swingKind = m.p1[4]; } if (m.p1[6] > 0) { P1.emoteKind = m.p1[5]; P1.emoteT = m.p1[6]; }
+      if (m.p2[3] > 0) { P2.swingT = m.p2[3]; P2.swingKind = m.p2[4]; } if (m.p2[6] > 0) { P2.emoteKind = m.p2[5]; P2.emoteT = m.p2[6]; }
+      SH.vel.set(m.sh[3], m.sh[4], m.sh[5]); SH.live = !!m.sh[6];
       var scoreChanged = G.score[0] !== m.score[0] || G.score[1] !== m.score[1];
       G.score = m.score; G.sets = m.sets; G.setHistory = m.hist || []; G.server = m.server;
       if (G.state !== m.state) { G.state = m.state; if (m.state === "serve") { var srv2 = G.server === 0 ? P1 : P2; if (srv2 === P2) { showHint(true, "তোমার সার্ভ — বাটন চাপো"); $("btnServe").className = "shotbtn serve on"; } else { showHint(false); $("btnServe").className = "shotbtn serve"; } } }
       if (scoreChanged) updateScore();
       if (m.over && !G.matchOver) { G.matchOver = true; endMatch(G.sets[0] > G.sets[1] ? 0 : 1); }
     }
+    /* গেস্ট পাশে স্মুথিং — হোস্টের পাঠানো পজিশনের দিকে প্রতি স্টেপে লার্প, দূরে থাকলে স্ন্যাপ */
+    function smoothGuestNet(dt) {
+      var s = G.netSnap; if (!s) return;
+      var kp = clamp(dt * 20, 0, 1), ks = clamp(dt * 26, 0, 1);
+      function lp(o, tx, tz, k) {
+        var dx = tx - o.x, dz = tz - o.z;
+        if (dx * dx + dz * dz > 4.5) { o.x = tx; o.z = tz; }
+        else { o.x += dx * k; o.z += dz * k; }
+      }
+      lp(P1, s.p1[0], s.p1[1], kp);
+      lp(P2, s.p2[0], s.p2[1], kp);
+      var sx = s.sh[0] - SH.pos.x, sy = s.sh[1] - SH.pos.y, sz = s.sh[2] - SH.pos.z;
+      if (sx * sx + sy * sy + sz * sz > 4.5) SH.pos.set(s.sh[0], s.sh[1], s.sh[2]);
+      else { SH.pos.x += sx * ks; SH.pos.y += sy * ks; SH.pos.z += sz * ks; }
+      shuttle.position.copy(SH.pos);
+    }
+    /* ---------- লাইভ লবি — রুম তৈরি → বন্ধুর অপেক্ষা → দুজনের রেডি → কাউন্টডাউন → একসাথে শুরু ---------- */
+    var lobby = { active: false, role: null, code: "", joined: false, connected: false, myReady: false, hostReady: false, guestReady: false, counting: false, joinTimer: null };
+    function lobbyMsg(txt) { var el = $("lobbyMsg"); if (el) el.textContent = txt || ""; }
+    function openLobby(role, code) {
+      lobby.active = true; lobby.role = role; lobby.code = code;
+      lobby.joined = false; lobby.connected = role === "host"; lobby.myReady = false; lobby.hostReady = false; lobby.guestReady = false; lobby.counting = false;
+      $("lobbyCode").textContent = code;
+      $("lobbySub").textContent = role === "host" ? "রুম তৈরি হয়েছে — এই কোডটা বন্ধুকে পাঠাও" : "বন্ধুর রুমে জয়েন করছো — দুজনে রেডি দিলেই খেলা শুরু";
+      $("lobbyCount").style.display = "none";
+      $("lobbySpin").style.display = "block";
+      lobbyMsg("");
+      $("lobbyOv").className = "overlay on";
+      updateLobbyUI();
+    }
+    function closeLobby() {
+      lobby.active = false; lobby.counting = false;
+      if (lobby.joinTimer) { clearTimeout(lobby.joinTimer); lobby.joinTimer = null; }
+      $("lobbyOv").className = "overlay";
+    }
+    function leaveRoom(silent) {
+      if (G.online) {
+        try { if (G.online.conn && G.online.conn.open) G.online.conn.send({ t: "bye" }); } catch (e) {}
+        try { if (G.online.peer) G.online.peer.destroy(); } catch (e) {}
+      }
+      G.online = null; G.isGuest = false; G.netSnap = null;
+      closeLobby();
+      if (!silent) setOnlineStatus("");
+    }
+    function updateLobbyUI() {
+      if (!lobby.active) return;
+      var isHost = lobby.role === "host";
+      $("slotHostName").textContent = isHost ? "তুমি (" + nameOf(P1) + ")" : (lobby.joined ? nameOf(P1) : "হোস্ট");
+      $("slotGuestName").textContent = lobby.joined ? (isHost ? nameOf(P2) : "তুমি (" + nameOf(P2) + ")") : "অপেক্ষায়…";
+      $("slotGuest").className = "lobbySlot" + (lobby.joined ? " joined" : "");
+      $("slotHostRdy").textContent = lobby.hostReady ? "রেডি ✓" : "রেডি না";
+      $("slotHostRdy").className = "rdy" + (lobby.hostReady ? " ok" : "");
+      $("slotGuestRdy").textContent = !lobby.joined ? "—" : (lobby.guestReady ? "রেডি ✓" : "রেডি না");
+      $("slotGuestRdy").className = "rdy" + (lobby.guestReady ? " ok" : "");
+      $("lobbyWaitTxt").textContent = lobby.counting ? "দুজনেই রেডি — ম্যাচ শুরু হচ্ছে!" : (!lobby.joined ? (isHost ? "বন্ধুর জন্য অপেক্ষা করা হচ্ছে…" : "হোস্টের সাথে যুক্ত হওয়া হচ্ছে…") : "দুজনে রেডি দিলেই কাউন্টডাউন হয়ে ম্যাচ শুরু হবে");
+      var btn = $("btnReady");
+      btn.disabled = !(lobby.joined && !lobby.counting);
+      btn.classList.toggle("readyOn", lobby.myReady);
+      btn.textContent = lobby.counting ? "শুরু হচ্ছে…" : (!lobby.joined ? "বন্ধু এলেই রেডি দিতে পারবে" : (lobby.myReady ? "তুমি রেডি ✓ (বদলাতে আবার চাপো)" : "আমি রেডি — চাপো"));
+    }
+    function checkBothReady() {
+      if (lobby.role !== "host" || lobby.counting || !lobby.joined) return;
+      if (lobby.hostReady && lobby.guestReady) {
+        if (G.online && G.online.conn && G.online.conn.open) { try { G.online.conn.send({ t: "start" }); } catch (e) {} }
+        startCountdown();
+      }
+    }
+    function startCountdown() {
+      if (!lobby.active || lobby.counting) return;
+      lobby.counting = true;
+      updateLobbyUI();
+      $("lobbySpin").style.display = "none";
+      var cEl = $("lobbyCount"); cEl.style.display = "block";
+      var n = 3;
+      cEl.textContent = n;
+      tone(520, 0.1, "sine", 0.12);
+      var iv = setInterval(function () {
+        n--;
+        if (n <= 0) {
+          clearInterval(iv);
+          var role = lobby.role;
+          closeLobby();
+          G.mode = "cpu";
+          startMatch();
+          setOnlineStatus(role === "guest" ? "লাইভ ম্যাচ চলছে — তুমি অতিথি (উপরের পাশ)" : "লাইভ ম্যাচ চলছে — তুমি হোস্ট");
+        } else { cEl.textContent = n; tone(520 + (3 - n) * 140, 0.1, "sine", 0.12); }
+      }, 750);
+    }
+    $("btnReady").addEventListener("click", function () {
+      audio();
+      if (!lobby.joined || lobby.counting) return;
+      lobby.myReady = !lobby.myReady;
+      if (lobby.role === "host") lobby.hostReady = lobby.myReady; else lobby.guestReady = lobby.myReady;
+      if (G.online && G.online.conn && G.online.conn.open) { try { G.online.conn.send({ t: "ready", v: lobby.myReady }); } catch (e) {} }
+      updateLobbyUI();
+      checkBothReady();
+    });
+    $("btnLobbyCopy").addEventListener("click", function () {
+      var btn = $("btnLobbyCopy"), code = lobby.code;
+      function done() { btn.textContent = "কপি হয়েছে ✓"; setTimeout(function () { btn.textContent = "কোড কপি করো"; }, 1600); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = code; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = code; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fallback);
+      else fallback();
+    });
+    $("btnLobbyCancel").addEventListener("click", function () { audio(); leaveRoom(false); });
+
     function wireLiveConn(conn, isHost) {
       conn.on("data", function (m) {
         if (!m || !m.t) return;
         if (isHost) {
-          if (m.t === "hello") { conn.send({ t: "settings", s: liveSettings() }); setOnlineStatus("বন্ধু জয়েন করেছে — ম্যাচ শুরু!"); setTimeout(function () { G.mode = "cpu"; startMatch(); }, 400); }
+          if (m.t === "hello") {
+            lobby.joined = true; lobby.connected = true;
+            conn.send({ t: "settings", s: liveSettings() });
+            conn.send({ t: "lobby", hr: lobby.hostReady ? 1 : 0 });
+            setOnlineStatus("বন্ধু লবিতে এসেছে — দুজনে রেডি দিলেই শুরু!");
+            updateLobbyUI();
+          }
+          else if (m.t === "ready") { lobby.guestReady = !!m.v; updateLobbyUI(); checkBothReady(); }
           else if (m.t === "input") { G.guestInput = { mx: m.mx || 0, mz: m.mz || 0 }; }
           else if (m.t === "shot") { G.lastGuestShot = m.kind; }
           else if (m.t === "serve") { if (G.state === "serve" && G.server === 1) doServe(P2); }
           else if (m.t === "emote") { var wp = m.who === 1 ? P2 : P1; wp.emoteKind = m.kind; wp.emoteT = 1.6; }
+          else if (m.t === "bye") { lobby.joined = false; lobby.guestReady = false; if (lobby.active) { lobbyMsg("বন্ধু রুম ছেড়ে গেছে — আবার জয়েনের অপেক্ষায়।"); updateLobbyUI(); } setOnlineStatus("বন্ধু রুম ছেড়ে গেছে।"); }
         } else {
-          if (m.t === "settings") { applyLiveSettings(m.s); G.mode = "cpu"; startMatch(); setOnlineStatus("লাইভ ম্যাচ চলছে — তুমি অতিথি (উপরের পাশ)"); }
+          if (m.t === "settings") {
+            applyLiveSettings(m.s);
+            lobby.joined = true; lobby.connected = true;
+            if (lobby.joinTimer) { clearTimeout(lobby.joinTimer); lobby.joinTimer = null; }
+            setOnlineStatus("লবিতে যুক্ত হয়েছো — রেডি দাও!");
+            updateLobbyUI();
+          }
+          else if (m.t === "lobby") { lobby.hostReady = !!m.hr; updateLobbyUI(); }
+          else if (m.t === "ready") { lobby.hostReady = !!m.v; updateLobbyUI(); }
+          else if (m.t === "start") { startCountdown(); }
           else if (m.t === "state") applyStatePacket(m);
           else if (m.t === "emote") { var wp2 = m.who === 1 ? P2 : P1; wp2.emoteKind = m.kind; wp2.emoteT = 1.6; }
+          else if (m.t === "bye") { if (lobby.active) lobbyMsg("হোস্ট রুম ছেড়ে গেছে।"); setOnlineStatus("হোস্ট রুম ছেড়ে গেছে।"); }
         }
       });
-      conn.on("close", function () { setOnlineStatus("সংযোগ ছিন্ন হয়েছে — বন্ধু চলে গেছে।"); });
+      conn.on("close", function () {
+        setOnlineStatus("সংযোগ ছিন্ন হয়েছে — বন্ধু চলে গেছে।");
+        if (lobby.active) {
+          if (lobby.role === "guest") lobby.hostReady = false; else { lobby.joined = false; lobby.guestReady = false; }
+          lobbyMsg("সংযোগ ছিন্ন হয়েছে।");
+          updateLobbyUI();
+        }
+      });
       conn.on("error", function () { setOnlineStatus("সংযোগে সমস্যা হয়েছে।"); });
     }
     $("btnHostLive").addEventListener("click", function () {
       audio();
       if (typeof Peer === "undefined") { $("liveMsg").textContent = "PeerJS লোড হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করো।"; return; }
+      leaveRoom(true);
       var suffix = String(Math.floor(1000 + Math.random() * 9000));
-      var id = "bd-badminton-live-" + suffix;
-      var peer = new Peer(id);
+      var peer = new Peer("bd-badminton-live-" + suffix);
       G.online = { role: "host", peer: peer, conn: null }; G.isGuest = false;
-      $("livePanel").style.display = "block"; $("liveCodeTxt").textContent = "BD-LIVE-" + suffix; $("liveMsg").textContent = "";
-      setOnlineStatus("লাইভ রুম তৈরি — বন্ধুর জন্য অপেক্ষা…");
+      $("liveMsg").textContent = "";
+      openLobby("host", "BD-LIVE-" + suffix);
       peer.on("connection", function (conn) { G.online.conn = conn; conn.on("open", function () { wireLiveConn(conn, true); }); });
-      peer.on("error", function (e) { $("liveMsg").textContent = "সমস্যা: " + (e.type || e.message || "আবার চেষ্টা করো"); });
-    });
-    $("btnCopyLive").addEventListener("click", function () {
-      var code = $("liveCodeTxt").textContent, btn = $("btnCopyLive");
-      if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { btn.textContent = "কপি হয়েছে ✓"; setTimeout(function () { btn.textContent = "লাইভ কোড কপি করো"; }, 1500); });
+      peer.on("error", function (e) {
+        var t = (e && e.type) || "error";
+        lobbyMsg(t === "unavailable-id" ? "এই কোডটা অন্য কেউ ব্যবহার করছে — রুম ছেড়ে আবার তৈরি করো।" : "সমস্যা হয়েছে (" + t + ") — ইন্টারনেট চেক করে আবার চেষ্টা করো।");
+      });
     });
     $("btnJoinLive").addEventListener("click", function () {
       audio();
@@ -2230,15 +2434,24 @@
       var raw = String($("joinLiveCode").value || "").trim().toUpperCase();
       var mm = /(\d{4})/.exec(raw);
       if (!mm) { $("liveMsg").textContent = "লাইভ কোড ঠিক না — যেমন BD-LIVE-4821 লেখো।"; return; }
+      leaveRoom(true);
       var peer = new Peer();
       G.online = { role: "guest", peer: peer, conn: null }; G.isGuest = true;
-      $("liveMsg").textContent = "যোগ দেওয়া হচ্ছে…";
+      $("liveMsg").textContent = "";
+      openLobby("guest", "BD-LIVE-" + mm[1]);
+      lobby.joinTimer = setTimeout(function () {
+        if (lobby.active && !lobby.connected) lobbyMsg("হোস্টকে পাওয়া যাচ্ছে না — কোড ঠিক আছে কিনা, আর হোস্ট রুম খুলে রেখেছে কিনা দেখো।");
+      }, 20000);
       peer.on("open", function () {
         var conn = peer.connect("bd-badminton-live-" + mm[1], { reliable: true });
         G.online.conn = conn;
-        conn.on("open", function () { wireLiveConn(conn, false); conn.send({ t: "hello" }); setOnlineStatus("হোস্টের সাথে যুক্ত — সেটিং আসছে…"); });
+        conn.on("open", function () { lobby.connected = true; wireLiveConn(conn, false); conn.send({ t: "hello" }); setOnlineStatus("হোস্টের সাথে যুক্ত — লবি খুলছে…"); });
       });
-      peer.on("error", function (e) { $("liveMsg").textContent = "জয়েন হয়নি (" + (e.type || "error") + ") — কোড আর ইন্টারনেট চেক করো, হোস্ট রুম খোলা আছে কিনা দেখো।"; G.isGuest = false; });
+      peer.on("error", function (e) {
+        var t = (e && e.type) || "error";
+        $("liveMsg").textContent = "জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো, হোস্ট রুম খোলা আছে কিনা দেখো।";
+        if (lobby.active) lobbyMsg("জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো।");
+      });
     });
 
     $("btnStart").addEventListener("click", function () { audio(); G.isGuest = false; if (G.online && G.online.role !== "host") G.online = null; startMatch(); });
@@ -2557,20 +2770,40 @@
       if (Math.abs(camera.fov - camFov) > 0.05) { camera.fov = camFov; camera.updateProjectionMatrix(); }
     }
 
-    /* ---------------- মূল লুপ (ফিক্সড-স্টেপ) ---------------- */
-    var last = performance.now(), acc = 0, STEP = 1 / 120, elapsed = 0, animT = 0;
+    /* ---------------- মূল লুপ (ফিক্সড-স্টেপ) + অটো পারফরম্যান্স টিউনার ---------------- */
+    var last = performance.now(), acc = 0, elapsed = 0, animT = 0, frameNo = 0;
+    var perfEMA = 16, perfTimer = 0, perfDrops = 0;
     function frame(now) {
       requestAnimationFrame(frame);
       try {
         var dtms = now - last; last = now;
         if (dtms > 120) dtms = 120;
         animT += dtms / 1000;
+        frameNo++;
+        // অটো টিউনার — খেলার সময় ফ্রেম ধীর হলে ধাপে ধাপে হালকা করা হয় (সর্বোচ্চ ৩ বার), যাতে দুর্বল ফোনেও বাফারিং না হয়
+        perfEMA = perfEMA * 0.94 + Math.min(dtms, 100) * 0.06;
+        if (G.screen === "play" && !G.paused) {
+          perfTimer += dtms / 1000;
+          if (perfTimer > 3 && perfDrops < 3) {
+            perfTimer = 0;
+            if (perfEMA > 25) {
+              perfDrops++;
+              var curPR = renderer.getPixelRatio();
+              if (curPR > 1.01) renderer.setPixelRatio(Math.max(1, curPR - 0.5));
+              else if (quality === "ultra" || quality === "high") setGfx("medium");
+              else if (quality === "medium") setGfx("low");
+              if (!G.online) { setOnlineStatus("ফোনের জন্য পারফরম্যান্স মোড — গ্রাফিক্স হালকা করা হয়েছে"); setTimeout(function () { if (!G.online) setOnlineStatus(""); }, 2600); }
+            }
+          }
+        } else perfTimer = 0;
         acc += dtms / 1000;
+        if (acc > 0.25) acc = 0.25;
+        var STEP = quality === "low" ? 1 / 60 : 1 / 120; // লো মোডে অর্ধেক ফিজিক্স স্টেপ — CPU বাঁচে
         while (acc >= STEP) {
           step(STEP);
           acc -= STEP;
         }
-        if (crowdMesh && venue === "indoor" && quality !== "low") writeCrowd(animT);
+        if (crowdMesh && venue === "indoor" && quality !== "low" && frameNo % (quality === "medium" ? 3 : 2) === 0) writeCrowd(animT);
         updateFpArm(dtms / 1000, animT);
         var sfEl = $("stamFill");
         if (sfEl) { var spct = Math.round((P1.stam == null ? 1 : P1.stam) * 100); sfEl.style.width = spct + "%"; sfEl.classList.toggle("low", spct < 30); }
@@ -2615,9 +2848,12 @@
         return;
       }
       if (G.screen === "play" && !G.paused) {
+        if (G.online && G.isGuest) smoothGuestNet(dt);
         recTick++;
         if ((G.state === "rally" || (G.state === "point" && G.stateT < 0.7)) && recTick % 2 === 0) recordFrame();
         if (G.state === "serve") {
+          if (G.online && G.isGuest) { /* গেস্টে সার্ভ সেটআপ হোস্টের প্যাকেটেই আসে — লোকাল সিমুলেশন বন্ধ */ }
+          else {
           var srv = G.server === 0 ? P1 : P2;
           placeShuttleInHand(srv);
           var rcv = other(srv);
@@ -2625,6 +2861,7 @@
           else if (G.mode === "2p") moveHuman(P2, dt);
           else moveAI(P2, P2.x * 0.9, -3.2, 3, dt);
           if (G.mode !== "2p" && srv === P2) cpuThink(dt);
+          }
         } else if (G.state === "rally") {
           if (G.online && G.isGuest) {
             // গেস্ট: নিজের ইনপুট হোস্টকে পাঠায়, শাটল/স্কোর হোস্ট থেকে আসে
@@ -2633,7 +2870,7 @@
             if (keys["KeyW"] || keys["ArrowUp"]) gmz += 1; if (keys["KeyS"] || keys["ArrowDown"]) gmz -= 1;
             if (joy.active) { gmx -= joy.x; gmz += joy.y; }
             G.netTimer += dt;
-            if (G.netTimer > 0.05) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send({ t: "input", mx: gmx, mz: gmz }); } catch (e) {} } }
+            if (G.netTimer > 0.033) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send({ t: "input", mx: gmx, mz: gmz }); } catch (e) {} } }
             P2.x += gmx * 0.001; // হোস্ট প্যাকেটই আসল পজিশন দেবে
           } else if (G.online && !G.isGuest) {
             moveHuman(P1, dt);
@@ -2643,7 +2880,7 @@
             if (G.lastGuestShot) { tryHit(P2, G.lastGuestShot); G.lastGuestShot = null; }
             updateShuttle(dt);
             G.netTimer += dt;
-            if (G.netTimer > 0.066) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send(hostStatePacket()); } catch (e) {} } }
+            if (G.netTimer > 0.033) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send(hostStatePacket()); } catch (e) {} } }
           } else {
             moveHuman(P1, dt);
             if (G.mode === "2p") moveHuman(P2, dt); else cpuThink(dt);
@@ -2651,14 +2888,14 @@
           }
         } else if (G.state === "point" || G.state === "setpause") {
           G.stateT += dt;
-          updateShuttle(dt);
-          if (G.stateT > (G.state === "setpause" ? 2.6 : 1.35) && !G.matchOver) setupServe();
+          if (!(G.online && G.isGuest)) updateShuttle(dt);
+          if (G.stateT > (G.state === "setpause" ? 2.6 : 1.35) && !G.matchOver && !(G.online && G.isGuest)) setupServe();
         } else if (G.state === "over") {
-          updateShuttle(dt);
+          if (!(G.online && G.isGuest)) updateShuttle(dt);
         }
         if (G.online && !G.isGuest && G.state !== "rally") {
           G.netTimer += dt;
-          if (G.netTimer > 0.1) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send(hostStatePacket()); } catch (e) {} } }
+          if (G.netTimer > 0.05) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send(hostStatePacket()); } catch (e) {} } }
         }
         if (G.online && G.isGuest && G.state === "serve") {
           G.netTimer += dt;
