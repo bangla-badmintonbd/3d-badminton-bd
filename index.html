@@ -446,7 +446,7 @@
           <button class="voiceBtn" type="button" data-voice="5">ধন্যবাদ!</button>
           <button id="pttBtn" type="button">চেপে ধরে কথা বলো</button>
           <div id="pttMeter"><i></i></div>
-          <div style="flex-basis:100%;font-size:11px;color:#a9bcb0;line-height:1.45">লাইন চাপলে তোমার আর বন্ধুর দুজনের ফোনেই বাংলা ভয়েসে বাজবে। মাইক বাটনে নিজের গলা শোনা যায়, কিন্তু রিলে দিয়ে আসল গলা পাঠানো যায় না — বন্ধু শুধু "কথা বলছে" সিগন্যাল পাবে, শোনার জন্য ভয়েস লাইন ব্যবহার করো।</div>
+          <div style="flex-basis:100%;font-size:11px;color:#a9bcb0;line-height:1.45">লাইন চাপলে তোমার আর বন্ধুর দুজনের ফোনেই বাংলা ভয়েসে বাজবে। অনলাইন ম্যাচে মাইক বাটন চেপে ধরলেই তোমার <b style="color:#ffd76a">আসল গলা সরাসরি বন্ধুর ফোনে যাবে</b> (লাইভ ভয়েস চ্যাট) — ছাড়লেই মাইক বন্ধ হয়ে যাবে। <span id="rtcState">ভয়েস চ্যাট: বন্ধু রুমে এলেই যুক্ত হওয়ার চেষ্টা হবে।</span></div>
         </div>
         <div id="talkInd">বন্ধু কথা বলছে…</div>
       </div>
@@ -496,7 +496,7 @@
       <div class="card" style="text-align:center">
         <span class="flagchip"><span class="sb-flag"></span>3D ব্যাডমিন্টন বিডি</span>
         <h2 style="margin-top:12px">প্রথমে তোমার নামটা লেখো</h2>
-        <p class="sub">খেলা শুরু করার আগে নিজের নাম লিখতে হবে — এই নামেই বন্ধুরা তোমাকে লাইভ লবিতে দেখবে, আর লাইভ ম্যাচের স্কোরবোর্ডেও তোমার নামটাই উঠবে।</p>
+        <p class="sub">একবার নাম লিখলেই এই ডিভাইসে তোমার নামে একটা অ্যাকাউন্ট তৈরি হবে — কয়েন, লেভেল, ক্যারিয়ার আর সেটিংস সব সেভ থাকবে, পরের বার সাইট খুললেই সরাসরি মেনু আসবে, আবার নাম লিখতে হবে না। চাইলে মেনু থেকে যেকোনো সময় অ্যাকাউন্ট মুছে ফেলতে পারবে। এই নামেই বন্ধুরা তোমাকে লাইভ লবিতে আর স্কোরবোর্ডে দেখবে।</p>
         <div id="nameInviteNote" style="display:none;margin-top:12px;color:#7dffb0;font-size:15px;font-weight:600"></div>
         <input id="playerNameInput" class="codeinput" type="text" placeholder="তোমার নাম, যেমন: খান" maxlength="20" autocomplete="name" style="text-align:center;margin-top:14px;text-transform:none" />
         <div id="nameMsg" style="font-size:13.5px;margin-top:8px;color:#ffd7db;min-height:1em"></div>
@@ -512,6 +512,8 @@
         <p class="sub">সবুজ কোর্টে আসল নিয়মে ব্যাডমিন্টন — সার্ভ, ক্লিয়ার, ড্রপ আর জাম্প স্ম্যাশ। কম্পিউটারকে হারিয়ে চ্যাম্পিয়ন হও, অথবা একই কিবোর্ডে বন্ধুর সাথে খেলো।</p>
         <p class="sub" id="menuGreet" style="color:#7dffb0;font-weight:600"></p>
         <button class="ghostbtn" id="btnChangeName" type="button" style="margin-top:10px">নাম বদলাও</button>
+        <button class="ghostbtn" id="btnDeleteAcct" type="button" style="margin-top:10px;margin-left:8px;color:#ff9aa5;border-color:rgba(255,120,130,.45)">অ্যাকাউন্ট মুছো</button>
+        <div id="acctInfo" style="margin-top:8px;font-size:12.5px;color:#a9bcb0"></div>
 
         <div class="mpanel">
         <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="5.5"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="15.8" cy="11.2" r="0.6" fill="currentColor"/><circle cx="17.8" cy="13.6" r="0.6" fill="currentColor"/></svg>খেলার মোড</div>
@@ -577,14 +579,14 @@
         <div class="mpanel">
         <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11h10.4l2-8H7"/></svg>শপ — কয়েন দিয়ে র‍্যাকেট আর জার্সি</div>
         <div id="shopPanel"></div>
-        <p class="note">ম্যাচ জিতলে কয়েন আর XP পাবে। লেভেল বাড়লেও কিছু জিনিস ফ্রি আনলক হয় — শপে "লেভেল X-এ ফ্রি" লেখা থাকলে লেভেল পৌঁছালেই পেয়ে যাবে। ভালো র‍্যাকেটে স্ম্যাশের পাওয়ার বাড়ে। সব অগ্রগতি শুধু এই সেশনের জন্য — পেজ রিফ্রেশ করলে আবার শুরু থেকে।</p>
+        <p class="note">ম্যাচ জিতলে কয়েন আর XP পাবে। লেভেল বাড়লেও কিছু জিনিস ফ্রি আনলক হয় — শপে "লেভেল X-এ ফ্রি" লেখা থাকলে লেভেল পৌঁছালেই পেয়ে যাবে। ভালো র‍্যাকেটে স্ম্যাশের পাওয়ার বাড়ে। সব অগ্রগতি তোমার ডিভাইস-অ্যাকাউন্টে সেভ থাকে — পেজ রিফ্রেশ বা ব্রাউজার বন্ধ করলেও আগের জায়গা থেকেই চলবে।</p>
         <div class="lbl" style="margin-top:14px">ভয়েস — কমেন্ট্রি, আম্পায়ার আর ভয়েস লাইন</div>
         <div class="segrow" id="voiceSetRow">
           <button class="seg sel" type="button" data-vset="on">ভয়েস চালু<small>বাংলা কমেন্ট্রি + আম্পায়ারের স্কোর ঘোষণা</small></button>
           <button class="seg" type="button" data-vset="off">ভয়েস বন্ধ<small>শুধু খেলার শব্দ থাকবে</small></button>
         </div>
         <button class="ghostbtn" id="btnVoiceTest" type="button" style="margin-top:10px">ভয়েস টেস্ট করো</button>
-        <p class="note">ভয়েস তোমার ডিভাইসের নিজের বাংলা টেক্সট-টু-স্পিচ দিয়ে বাজে — ডিভাইসে বাংলা ভয়েস না থাকলে ইংরেজি উচ্চারণে শোনাতে পারে। অনলাইন ম্যাচে ডান পাশের মাইক বাটন থেকে ভয়েস লাইন পাঠালে বন্ধুর ফোনেও বাজবে।</p>
+        <p class="note">কমেন্ট্রি ডিভাইসের সেরা বাংলা ভয়েসটা নিজে বেছে নিয়ে বাজে — বাংলাদেশের (bn-BD) বাংলা ভয়েস থাকলে সেটাই সবার আগে পায়, তারপর অন্য বাংলা ভয়েস। ডিভাইসে কোনো বাংলা ভয়েসই না থাকলে উচ্চারণ ইংরেজি-ঘেঁষা হতে পারে। অনলাইন ম্যাচে ভয়েস লাইন পাঠালে বন্ধুর ফোনেও বাজবে, আর মাইক বাটন চেপে ধরলে আসল গলায় লাইভ ভয়েস চ্যাটও হয়।</p>
         </div>
 
         <div class="mpanel">
@@ -1883,33 +1885,79 @@
       if (P3) { P3.group.visible = on; if (P3.tipLine) P3.tipLine.visible = false; }
       if (P4) { P4.group.visible = on; if (P4.tipLine) P4.tipLine.visible = false; }
     }
-    /* পার্টনার AI — শাটল নিজের অর্ধেকে এলে আর মেইন খেলোয়াড় দূরে থাকলে পার্টনার নেয়,
-       নইলে নেটের সামনে/পেছনে পজিশন ধরে থাকে। হোস্ট/লোকাল সিমুলেশনেই চলে (গেস্ট প্যাকেট থেকে পায়) */
+    /* পার্টনার AI (Step 11 — আরও স্মার্ট) — হোস্ট/লোকাল সিমুলেশনেই চলে (গেস্ট প্যাকেট থেকে পায়)।
+       • ফর্মেশন রোটেশন: মেইন পেছনে থাকলে পার্টনার সামনে, মেইন সামনে থাকলে পার্টনার পেছনে,
+         দুজনে মাঝে থাকলে পাশাপাশি ডিফেন্স — আসল ডাবলসের মতো।
+       • দায়িত্ব ভাগ: শাটল কার কাছে আগে পৌঁছাবে (দূরত্ব ÷ গতি) + জোন-বোনাস (সামনের শাটল অথচ
+         মেইন পেছনে আটকে, বা উল্টোটা) দেখে সিদ্ধান্ত। একবার দায়িত্ব নিলে (claim) শেষ পর্যন্ত
+         সেটাই ধরে রাখে — দুজনে একই শাটলের পেছনে ছোটে না, ধাক্কাও লাগে না (সেপারেশন)।
+       • CPU মেইন (P2) পার্টনারের claim মান্য করে নিজে কভারে সরে যায় (cpuThink-এ হুক)।
+       • শট বাছাই পজিশন অনুযায়ী (partnerShotKind): সামনে → নেট/ড্রাইভ, পেছনে উঁচু → স্ম্যাশ
+         সুযোগমতো, চাপে নিচু শাটল → লিফট/ক্লিয়ার। প্রি-সুইংও করে, তাই মারাটা চোখে পড়ে। */
+    function partnerShotKind(p) {
+      var depth = Math.abs(p.z), y = SH.pos.y;
+      var pow = p.stats ? p.stats.pow : 1;
+      if (depth < 2.1) { // সামনে — নেটের কাছে
+        if (y > 1.9) return Math.random() < 0.55 ? "drive" : "drop";
+        if (y < 1.15 && SH.vel.y < -2.2) return "clear"; // চাপে নিচু শাটল — লিফট করে পেছনে পাঠাও
+        return Math.random() < 0.6 ? "drop" : "drive";
+      }
+      if (depth > 3.4) { // পেছনে
+        if (y > 2.05 && Math.random() < 0.3 + pow * 0.25) return "smash";
+        return Math.random() < 0.62 ? "clear" : "drop";
+      }
+      if (y > 2.2 && Math.random() < 0.3) return "smash";
+      return Math.random() < 0.5 ? "drive" : "drop";
+    }
     function partnerThink(p, dt) {
       if (!p) return;
       var main = mainOf(p), s = sideSign(p);
-      var spd = (p.stats ? p.stats.spd : 5.6) * 0.94;
-      if (G.state !== "rally" || !SH.live) { moveAI(p, main.x * -0.45, s * 2.1, spd * 0.7, dt); return; }
-      var incoming = SH.vel.z * s > -0.5 && idxOf(SH.lastHit) !== idxOf(p);
-      if (incoming) {
+      var spd = p.stats ? p.stats.spd : 5.6;
+      if (p.claimT > 0) p.claimT -= dt;
+      function goTo(tx, tz, mul) {
+        // মেইনের সাথে ধাক্কা এড়ানো — টার্গেট মেইনের খুব কাছে হলে নির্দিষ্ট দূরত্বে সরিয়ে নাও
+        var dx = tx - main.x, dz = tz - main.z, d = Math.sqrt(dx * dx + dz * dz);
+        if (d < 1.0) {
+          if (d > 0.01) { tx = main.x + dx / d * 1.0; tz = main.z + dz / d * 1.0; }
+          else { tx = main.x + (p.x >= main.x ? 1.0 : -1.0); tz = main.z; } // টার্গেট হুবহু মেইনের উপর হলে পাশে সরে দাঁড়াও
+        }
+        tx = clamp(tx, -2.95, 2.95); tz = clamp(tz, s > 0 ? 0.3 : -6.95, s > 0 ? 6.95 : -0.3);
+        var ddx = tx - p.x, ddz = tz - p.z, dd = Math.sqrt(ddx * ddx + ddz * ddz);
+        moveAI(p, tx, tz, spd * (mul || 1) * (dd > 2.2 ? 1.18 : 1), dt); // দূরে থাকলে স্প্রিন্ট
+      }
+      if (G.state === "serve") {
+        // সার্ভ ফর্মেশন: নিজেদের সার্ভে পার্টনার সামনে-পাশে, রিসিভে অন্য বক্সের সামনে কভার
+        if (G.server === idxOf(p)) goTo(clamp(-main.x * 0.8, -2.2, 2.2), s * 1.5, 0.8);
+        else goTo(clamp(-main.x * 0.75, -2.2, 2.2), s * 1.9, 0.8);
+        return;
+      }
+      if (G.state !== "rally" || !SH.live) { p.claimT = 0; goTo(main.x * -0.45, s * 2.6, 0.7); return; }
+      var opponentsHit = idxOf(SH.lastHit) !== idxOf(p);
+      if (opponentsHit && SH.vel.z * s > -1.0) {
         var land = predictLanding();
-        if (Math.sign(land.z) === s || Math.abs(land.z) < 0.6) {
-          var dMain = Math.abs(land.x - main.x) + Math.abs(land.z - main.z);
-          var dMe = Math.abs(land.x - p.x) + Math.abs(land.z - p.z);
-          if (dMe < dMain + 0.4 || Math.abs(main.z) < 1.2) {
-            moveAI(p, clamp(land.x, -3, 3), clamp(land.z, s > 0 ? 0.3 : -6.9, s > 0 ? 6.9 : -0.3), spd, dt);
-            var dx = SH.pos.x - p.x, dz = SH.pos.z - p.z, dist = Math.sqrt(dx * dx + dz * dz);
-            if (dist < 1.8 && SH.pos.y < 3.1 && SH.pos.z * s > -0.4 && idxOf(SH.lastHit) !== idxOf(p)) {
-              var kind = SH.pos.y > 2.0 ? "smash" : (Math.abs(SH.pos.z) < 2.2 ? "drop" : (Math.random() < 0.5 ? "clear" : "drive"));
-              if (p.swingT <= 0) startSwing(p, kind, 0);
-              doHit(p, kind);
-            }
+        if (land.z * s > -0.6) {
+          var tMe = (Math.abs(land.x - p.x) + Math.abs(land.z - p.z)) / spd;
+          var mSpd = main.stats ? main.stats.spd : 5.8;
+          var tMain = (Math.abs(land.x - main.x) + Math.abs(land.z - main.z)) / mSpd;
+          var zoneBonus = 0;
+          if (land.z * s < 2.1 && Math.abs(main.z) > 3.3) zoneBonus = 0.3; // সামনের শাটল, মেইন পেছনে আটকে
+          if (land.z * s > 3.5 && Math.abs(main.z) < 1.7) zoneBonus = 0.3; // পেছনের শাটল, মেইন নেটের কাছে
+          if (p.claimT > 0 || tMe < tMain + zoneBonus - 0.04) {
+            p.claimT = 0.5; // দায়িত্ব নিলাম — claim রিনিউ হতে থাকে যতক্ষণ তাড়া করছি
+            goTo(land.x, land.z, 1);
+            var dx2 = SH.pos.x - p.x, dz2 = SH.pos.z - p.z, dist2 = Math.sqrt(dx2 * dx2 + dz2 * dz2);
+            if (dist2 < 2.6 && SH.pos.y < 3.3 && SH.pos.z * s > -0.5 && p.swingT <= 0) startSwing(p, partnerShotKind(p), 0); // প্রি-সুইং
+            if (dist2 < 1.85 && SH.pos.y < 3.15 && SH.pos.z * s > -0.45) { doHit(p, partnerShotKind(p)); p.claimT = 0; }
             return;
           }
         }
       }
-      // পজিশন — মেইনের উল্টো দিকে, মাঝামাঝি গভীরতায়
-      moveAI(p, clamp(-main.x * 0.55, -2.6, 2.6), s * (Math.abs(main.z) > 3.4 ? 1.7 : 3.1), spd * 0.8, dt);
+      if (!opponentsHit) p.claimT = 0; // আমরাই মেরেছি — claim শেষ, ফর্মেশনে ফেরো
+      // ফর্মেশন — মেইনের গভীরতা অনুযায়ী কভার
+      var mainDepth = Math.abs(main.z);
+      if (mainDepth > 3.5) goTo(clamp(-main.x * 0.4, -2.2, 2.2), s * 1.55, 0.92);      // মেইন পেছনে → আমি সামনে
+      else if (mainDepth < 1.8) goTo(clamp(-main.x * 0.5, -2.4, 2.4), s * 4.4, 0.92);  // মেইন সামনে → আমি পেছনে
+      else goTo(clamp(-main.x * 0.62, -2.5, 2.5), s * 2.9, 0.85);                       // দুজনে মাঝে → পাশাপাশি ডিফেন্স
     }
     /* কন্টাক্ট শ্যাডো — পায়ের নিচে নরম গোল ছায়া; আসল ছায়া-ম্যাপের সাথে মিলে চরিত্র মাটিতে শক্তভাবে বসে,
        আর শাটলের ছায়া দেখে ওর উচ্চতা বোঝা যায় (লো গ্রাফিক্সে ছায়া-ম্যাপ বন্ধ থাকলেও এটা থাকে) */
@@ -1937,7 +1985,7 @@
     }
 
     /* ================= Step 10 — প্রোফাইল / কয়েন / লেভেল / শপ / মিশন / ক্যারিয়ার =================
-       সব অগ্রগতি শুধু এই সেশনের মেমরিতে থাকে (আগের নাম-নীতির মতোই — কোনো স্টোরেজে লেখা হয় না) */
+       Step 11 — অগ্রগতি এখন ডিভাইস-অ্যাকাউন্টে সেভ থাকে (নিচের অ্যাকাউন্ট মডিউল দেখো) */
     var RACKETS = [
       { name: "সাধারণ র‍্যাকেট", price: 0, freeLv: 1, col: 0x9aa4ab, pow: 1.0, desc: "শুরুর র‍্যাকেট" },
       { name: "কার্বন প্রো র‍্যাকেট", price: 150, freeLv: 3, col: 0x14467c, pow: 1.06, desc: "স্ম্যাশ পাওয়ার +৬%" },
@@ -1954,6 +2002,94 @@
       careerStage: 0, careerDone: false, missionDay: "", missions: null
     };
     function xpNeed(lv) { return 60 + (lv - 1) * 40; }
+
+    /* ================= Step 11 — ডিভাইস অ্যাকাউন্ট (এই ব্রাউজার/ডিভাইসেই সেভ) =================
+       একবার নাম লিখলেই এই ডিভাইসে ওই নামে অ্যাকাউন্ট তৈরি হয়: নাম + কয়েন/লেভেল/ক্যারিয়ার/
+       মিশন/শপ + পছন্দের সেটিংস localStorage-এ সেভ থাকে। পরের বার সাইট খুললে নাম-গেট আসে না —
+       সরাসরি মেনু। মেনুর "অ্যাকাউন্ট মুছো" বাটনে দুই ধাপে নিশ্চিত করে সব মুছে আবার নাম-গেটে ফেরা যায়।
+       স্টোরেজ না পাওয়া গেলে (প্রাইভেট মোড ইত্যাদি) গেম আগের মতো সেশন-মেমরিতেই চলবে, ভাঙবে না। */
+    var ACCT_KEY = "bdBadmintonAcctV1";
+    var acct = null;
+    function acctLoad() {
+      try { var raw = window.localStorage.getItem(ACCT_KEY); if (!raw) return null; var a = JSON.parse(raw); return (a && a.name) ? a : null; }
+      catch (e) { return null; }
+    }
+    function acctSave() {
+      try {
+        if (typeof playerName === "undefined" || !playerName) return;
+        if (!acct) acct = { created: Date.now() };
+        acct.name = playerName;
+        acct.prof = {
+          coins: PROF.coins, xp: PROF.xp, level: PROF.level, wins: PROF.wins, losses: PROF.losses, matches: PROF.matches,
+          racket: PROF.racket, jersey: PROF.jersey, ownR: PROF.ownR.slice(), ownJ: PROF.ownJ.slice(),
+          careerStage: PROF.careerStage, careerDone: PROF.careerDone, missionDay: PROF.missionDay, missions: PROF.missions
+        };
+        acct.set = {
+          ch: (typeof P1 !== "undefined" && P1) ? (P1.charIdx || 0) : 0,
+          venue: (typeof venue !== "undefined") ? venue : "indoor",
+          court: (typeof courtChoice !== "undefined") ? courtChoice : "green",
+          gfx: (typeof quality !== "undefined") ? quality : "high",
+          voice: (typeof voiceOn !== "undefined" && voiceOn) ? 1 : 0,
+          diff: (typeof G !== "undefined" && G) ? G.diff : "medium",
+          shuttle: (typeof shuttleIdx !== "undefined") ? shuttleIdx : 0,
+          weather: (typeof G !== "undefined" && G) ? G.weather : "clear",
+          time: (typeof G !== "undefined" && G) ? G.timeMode : "day"
+        };
+        window.localStorage.setItem(ACCT_KEY, JSON.stringify(acct));
+      } catch (e) {}
+    }
+    function acctDelete() {
+      acct = null;
+      try { window.localStorage.removeItem(ACCT_KEY); } catch (e) {}
+    }
+    function acctResetProf() {
+      PROF.coins = 120; PROF.xp = 0; PROF.level = 1; PROF.wins = 0; PROF.losses = 0; PROF.matches = 0;
+      PROF.racket = 0; PROF.jersey = 0; PROF.ownR = [true, false, false]; PROF.ownJ = [true, false, false];
+      PROF.careerStage = 0; PROF.careerDone = false; PROF.missionDay = ""; PROF.missions = null;
+      ensureMissions();
+    }
+    function updateAcctBar() {
+      var el = $("acctInfo"); if (!el) return;
+      el.textContent = acct ? ("অ্যাকাউন্ট: " + playerName + " — এই ডিভাইসে সেভ আছে (কয়েন, লেভেল, ক্যারিয়ার, সেটিংস)। মুছতে চাইলে পাশের লাল বাটনটা চাপো।") : "";
+    }
+    /* বুটে অ্যাকাউন্ট থাকলে: প্রোফাইল + সেটিংস ফিরিয়ে আনো, নাম-গেট বাদ দিয়ে সরাসরি মেনু */
+    function acctBoot() {
+      var a = acctLoad();
+      if (!a) return false;
+      acct = a;
+      if (a.prof) {
+        var keys = ["coins", "xp", "level", "wins", "losses", "matches", "racket", "jersey", "careerStage", "missionDay"];
+        for (var i = 0; i < keys.length; i++) { if (a.prof[keys[i]] != null) PROF[keys[i]] = a.prof[keys[i]]; }
+        if (a.prof.ownR && a.prof.ownR.length === 3) PROF.ownR = a.prof.ownR;
+        if (a.prof.ownJ && a.prof.ownJ.length === 3) PROF.ownJ = a.prof.ownJ;
+        PROF.careerDone = !!a.prof.careerDone;
+        if (a.prof.missions) PROF.missions = a.prof.missions;
+      }
+      ensureMissions();
+      playerName = a.name;
+      var st = a.set || {};
+      rebuildPlayer(1, (st.ch != null && CHARACTERS[st.ch]) ? st.ch : (P1.charIdx || 0));
+      buildCharRow("charRow", 1);
+      if (st.venue && VENUES[st.venue]) { venue = st.venue; applyVenue(); markSeg("stadRow", "data-stad", venue); }
+      if (st.court && COURT_COLORS[st.court]) { applyCourtColor(st.court); markSeg("courtRow", "data-court", st.court); }
+      if (st.gfx && QLEVELS[st.gfx]) setGfx(st.gfx);
+      if (st.voice != null) { voiceOn = !!st.voice; markSeg("voiceSetRow", "data-vset", voiceOn ? "on" : "off"); }
+      if (st.diff && DIFFS[st.diff]) { G.diff = st.diff; markSeg("diffRow", "data-diff", st.diff); }
+      if (st.shuttle != null && SHUTTLES[st.shuttle]) applyShuttle(st.shuttle);
+      if (st.weather) { G.weather = st.weather; markSeg("weatherRow", "data-weather", st.weather); applyTimeOfDay(); }
+      if (st.time && TIME_LIST.indexOf(st.time) >= 0) { G.timeMode = st.time; markSeg("timeRow", "data-time", st.time); applyTimeOfDay(); }
+      $("playerNameInput").value = playerName;
+      $("nameOv").className = "overlay";
+      $("menuOv").className = "overlay on";
+      $("menuGreet").textContent = "স্বাগতম ফিরে এলে, " + playerName + "! তোমার অ্যাকাউন্ট এই ডিভাইসে সেভ আছে — কয়েন, লেভেল আর ক্যারিয়ার আগের জায়গা থেকেই চলবে।";
+      updateAcctBar();
+      if (pendingInvite) { var code = pendingInvite; pendingInvite = null; joinLiveRoom(code); }
+      return true;
+    }
+    /* অটো-সেভ — প্রতি ৫ সেকেন্ডে + ট্যাব লুকালে/বন্ধ করলে, যাতে কোনো অগ্রগতি না হারায় */
+    setInterval(function () { acctSave(); }, 5000);
+    window.addEventListener("pagehide", function () { acctSave(); });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") acctSave(); });
     function p1Skin() {
       var j = JERSEYS[PROF.jersey] || JERSEYS[0], r = RACKETS[PROF.racket] || RACKETS[0];
       return { jersey: j.jersey, band: j.band, racketCol: r.col, powMul: r.pow, jname: (typeof playerName !== "undefined" && playerName) ? playerName : null };
@@ -2001,7 +2137,7 @@
             var id = b.getAttribute("data-claim");
             PROF.missions.forEach(function (m) { if (m.id === id && !m.claimed && m.prog >= missionGoal(id)) { m.claimed = true; PROF.coins += missionDef(id).reward; } });
             tone(880, 0.1, "sine", 0.14); setTimeout(function () { tone(1180, 0.14, "sine", 0.14); }, 90);
-            renderProfile(); renderShop(); updateCoinChip();
+            renderProfile(); renderShop(); updateCoinChip(); acctSave();
           });
         });
       }
@@ -2039,7 +2175,7 @@
           if (kind === "r") { PROF.ownR[i] = true; PROF.racket = i; } else { PROF.ownJ[i] = true; PROF.jersey = i; }
           rebuildPlayer(1, P1.charIdx || 0);
           tone(880, 0.1, "sine", 0.14);
-          renderShop(); renderProfile(); updateCoinChip();
+          renderShop(); renderProfile(); updateCoinChip(); acctSave();
         });
       });
       el.querySelectorAll("[data-eq]").forEach(function (b) {
@@ -2047,7 +2183,7 @@
           var pr = b.getAttribute("data-eq").split(":"), kind = pr[0], i = +pr[1];
           if (kind === "r") PROF.racket = i; else PROF.jersey = i;
           rebuildPlayer(1, P1.charIdx || 0);
-          renderShop();
+          renderShop(); acctSave();
         });
       });
     }
@@ -2106,6 +2242,7 @@
         JERSEYS.forEach(function (j, i) { if (j.freeLv === PROF.level) PROF.ownJ[i] = true; });
       }
       renderProfile(); renderShop(); updateCoinChip();
+      acctSave();
       return "+" + bnN(coins) + " কয়েন • +" + bnN(xp) + " XP" + (lvMsg ? " • " + lvMsg : "") + (careerMsg ? "<br>" + careerMsg : "");
     }
 
@@ -2113,35 +2250,69 @@
     var voiceOn = true;
     var VOICE_LINES = ["ভালো শট!", "আবার!", "চমৎকার!", "দুঃখিত!", "শুভকামনা!", "ধন্যবাদ!"];
     var COMMENTARY = {
-      smash: ["কী অসাধারণ স্ম্যাশ!", "দর্শক মুগ্ধ — জোরালো স্ম্যাশ!", "বজ্রপাতের মতো স্ম্যাশ নেমে এলো!"],
-      rally: ["লম্বা র‍্যালি — দুজনেই দুর্দান্ত!", "শ্বাসরুদ্ধকর লড়াই চলছে!"],
-      setpoint: ["সেট পয়েন্ট! স্টেডিয়ামে উত্তেজনা তুঙ্গে!"],
-      matchpoint: ["ম্যাচ পয়েন্ট! আর একটা পয়েন্টেই জয়!"]
+      smash: ["কী অসাধারণ স্ম্যাশ!", "দর্শক মুগ্ধ — জোরালো স্ম্যাশ!", "বজ্রপাতের মতো স্ম্যাশ নেমে এলো!", "ঝড়ের গতিতে স্ম্যাশ — ফেরানোর কোনো সুযোগই ছিল না!", "কী পাওয়ার! শাটল যেন আগুনের গোলা!"],
+      rally: ["লম্বা র‍্যালি — দুজনেই দুর্দান্ত!", "শ্বাসরুদ্ধকর লড়াই চলছে!", "দুজনেই হার মানতে রাজি না — কী লড়াই!", "একটার পর একটা আক্রমণ, দর্শক মুগ্ধ!"],
+      setpoint: ["সেট পয়েন্ট! স্টেডিয়ামে উত্তেজনা তুঙ্গে!", "সেট পয়েন্ট — আর একটা পয়েন্টেই সেট জয়!"],
+      matchpoint: ["ম্যাচ পয়েন্ট! আর একটা পয়েন্টেই জয়!", "ম্যাচ পয়েন্ট — পুরো স্টেডিয়াম দাঁড়িয়ে গেছে!"],
+      deuce: ["ডিউস! দুজনেই সমানে সমান — এখন পরপর দুই পয়েন্ট নিতেই হবে!", "স্কোর সমান! কী টেনশনের মুহূর্ত!"],
+      netplay: ["নেটের কাছে সূক্ষ্ম ছোঁয়া — নিখুঁত নেট শট!", "জালের উপর দিয়ে আলতো করে ফেললো — প্রতিপক্ষ ছুটেও পেলো না!", "কী নরম হাতের কাজ নেটের সামনে!"],
+      defense: ["কী দুর্দান্ত ডিফেন্স! অসম্ভব শাটল ফিরিয়ে দিলো!", "অবিশ্বাস্য সেভ — দর্শক দাঁড়িয়ে তালি দিচ্ছে!", "শরীর ছুঁড়ে দিয়ে বাঁচালো — অসাধারণ!"],
+      lead: ["লিড বদলে গেলো! খেলা এখন আরও জমে উঠেছে!", "এগিয়ে গেলো — প্রতিপক্ষের উপর চাপ বাড়ছে এবার!"]
     };
-    function speakBn(txt) {
+    function pickLine(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    /* Step 11 — সেরা বাংলা ভয়েস বাছাই: bn-BD সবার আগে, তারপর bn-IN, তারপর যেকোনো বাংলা;
+       Google-এর ভয়েস সাধারণত সবচেয়ে পরিষ্কার শোনায়, তাই সেটা বাড়তি পয়েন্ট পায়।
+       ভয়েস তালিকা পরে এলেও (voiceschanged) আবার বাছাই হয়। */
+    var bnVoice = null, lastSpeakT = 0;
+    function pickBnVoice() {
+      if (!("speechSynthesis" in window) || !window.speechSynthesis.getVoices) return null;
+      var vs = window.speechSynthesis.getVoices() || [], best = null, bestSc = -1;
+      for (var i = 0; i < vs.length; i++) {
+        var v = vs[i], lang = String(v.lang || "").toLowerCase(), nm = String(v.name || "").toLowerCase();
+        if (lang.indexOf("bn") !== 0) continue;
+        var sc = 10;
+        if (lang === "bn-bd") sc += 8; else if (lang === "bn-in") sc += 5;
+        if (nm.indexOf("google") >= 0) sc += 6;
+        if (nm.indexOf("female") >= 0) sc += 1;
+        if (!v.localService) sc += 1;
+        if (sc > bestSc) { bestSc = sc; best = v; }
+      }
+      bnVoice = best;
+      return best;
+    }
+    /* speakBn(txt, prio) — prio=true হলে বড় মুহূর্ত/ব্যবহারকারীর চাপ: চলতি লাইন থামিয়ে সাথে সাথে বলে।
+       সাধারণ কমেন্ট্রি অন্তত ৩.৫ সেকেন্ড বিরতি মানে, যাতে ঠাসাঠাসি না লাগে। */
+    function speakBn(txt, prio) {
       if (!voiceOn || !txt) return;
       try {
         if (!("speechSynthesis" in window)) return;
+        var ss = window.speechSynthesis;
+        var now = Date.now();
+        if (!prio) {
+          if (now - lastSpeakT < 3500) return;
+          if (ss.speaking || ss.pending) return;
+        } else if (ss.speaking) { try { ss.cancel(); } catch (e) {} }
+        lastSpeakT = now;
         var u = new SpeechSynthesisUtterance(txt);
-        u.lang = "bn-BD"; u.rate = 1.02; u.pitch = 1;
-        var vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        for (var i = 0; i < vs.length; i++) { if (/^bn/i.test(vs[i].lang)) { u.voice = vs[i]; break; } }
-        window.speechSynthesis.speak(u);
+        u.lang = "bn-BD"; u.rate = 0.98; u.pitch = 1.06; u.volume = 1;
+        var v = bnVoice || pickBnVoice();
+        if (v) { u.voice = v; u.lang = v.lang; }
+        ss.speak(u);
       } catch (e) {}
     }
-    if ("speechSynthesis" in window) { try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function () { try { window.speechSynthesis.getVoices(); } catch (e) {} }; } catch (e) {} }
+    if ("speechSynthesis" in window) { try { pickBnVoice(); window.speechSynthesis.onvoiceschanged = function () { pickBnVoice(); }; } catch (e) {} }
     function umpireScore() {
       // আম্পায়ারের ভয়েসে স্কোর — শুধু বড় মুহূর্তে (সেট/ম্যাচ পয়েন্ট, সেট শেষ) যাতে বিরক্ত না লাগে
       var a = G.score[0], b = G.score[1], TP = G.targetPoints;
       var n1 = G.liveNames ? G.liveNames.host : nameOf(P1), n2 = G.liveNames ? G.liveNames.guest : nameOf(P2);
-      if (a >= TP - 1 && a > b) { speakBn(n1 + " " + bnN(a) + ", " + n2 + " " + bnN(b) + "। সেট পয়েন্ট!"); return true; }
-      if (b >= TP - 1 && b > a) { speakBn(n2 + " " + bnN(b) + ", " + n1 + " " + bnN(a) + "। সেট পয়েন্ট!"); return true; }
+      if (a >= TP - 1 && a > b) { speakBn(n1 + " " + bnN(a) + ", " + n2 + " " + bnN(b) + "। সেট পয়েন্ট!", true); return true; }
+      if (b >= TP - 1 && b > a) { speakBn(n2 + " " + bnN(b) + ", " + n1 + " " + bnN(a) + "। সেট পয়েন্ট!", true); return true; }
       return false;
     }
     function sendLive(obj) { if (G.online && G.online.conn && G.online.conn.open) { try { G.online.conn.send(obj); } catch (e) {} } }
     function playVoiceLine(i, fromFriend) {
       var txt = VOICE_LINES[i]; if (!txt) return;
-      speakBn(txt);
+      speakBn(txt, true);
       if (!fromFriend) sendLive({ t: "voice", line: i });
       if (fromFriend) comment("বন্ধু বললো: " + txt);
     }
@@ -2160,29 +2331,135 @@
       chatAdd(nm + ": " + txt, "me");
       sendLive({ t: "chat", txt: txt, name: nm });
     }
-    /* পুশ-টু-টক — মাইক ধরা হয়, লেভেল মিটার চলে, বন্ধু "কথা বলছে" সিগন্যাল পায়।
-       আসল অডিও রিলে দিয়ে পাঠানো যায় না (রিলে শুধু ছোট JSON মেসেজের জন্য) — তাই শোনার মাধ্যম ভয়েস লাইন। */
-    var ptt = { stream: null, ctx: null, an: null, raf: 0, on: false };
+    /* ================= Step 11 — আসল লাইভ ভয়েস চ্যাট (WebRTC অডিও) =================
+       সিগন্যালিং যায় আগের Cloudflare রিলে WebSocket দিয়েই ({t:"rtc-offer"/"rtc-answer"/"rtc-ice"}
+       ছোট JSON মেসেজ), কিন্তু আসল গলা যায় WebRTC পিয়ার-কানেকশনে সরাসরি দুই ডিভাইসের মধ্যে —
+       রিলে শুধু দুজনকে পরিচয় করিয়ে দেয়, গলা রিলে ছোঁয় না। অতিথি (guest) অফার পাঠায়, হোস্ট উত্তর দেয়।
+       মাইক বাটন চেপে ধরলেই ট্র্যাক চালু (push-to-talk), ছাড়লেই বন্ধ। STUN + ফ্রি TURN রিলে দুটোই
+       দেওয়া আছে; কোনো কারণে পিয়ার-কানেকশন না হলে ভয়েস লাইন আগের মতোই চলবে (ফলব্যাক), গেম থামবে না। */
+    var RTC_ICE = { iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443", "turns:openrelay.metered.ca:443?transport=tcp"], username: "openrelayproject", credential: "openrelayproject" }
+    ] };
+    var rtc = { pc: null, micStream: null, sender: null, audioEl: null, connected: false, restartTried: false };
+    var ptt = { ctx: null, an: null, raf: 0, on: false };
+    function rtcSupported() { return !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+    function rtcStatus(txt, ok) { var el = $("rtcState"); if (el) { el.textContent = txt; el.style.color = ok ? "#7dffb0" : "#a9bcb0"; } }
+    function rtcAudioEl() {
+      if (!rtc.audioEl) { rtc.audioEl = document.createElement("audio"); rtc.audioEl.autoplay = true; rtc.audioEl.setAttribute("playsinline", ""); document.body.appendChild(rtc.audioEl); }
+      return rtc.audioEl;
+    }
+    function rtcMakePc() {
+      rtcClosePc();
+      var pc = new RTCPeerConnection(RTC_ICE);
+      rtc.pc = pc; rtc.connected = false;
+      var tr = pc.addTransceiver("audio", { direction: "sendrecv" });
+      rtc.sender = tr.sender;
+      if (rtc.micStream) {
+        var mt = rtc.micStream.getAudioTracks()[0];
+        if (mt) { mt.enabled = !!ptt.on; rtc.sender.replaceTrack(mt).catch(function () {}); }
+      }
+      pc.ontrack = function (ev) {
+        var el = rtcAudioEl();
+        if (ev.streams && ev.streams[0]) { el.srcObject = ev.streams[0]; var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      };
+      pc.onicecandidate = function (ev) { if (ev.candidate) sendLive({ t: "rtc-ice", c: ev.candidate }); };
+      pc.onconnectionstatechange = function () {
+        if (rtc.pc !== pc) return;
+        var st = pc.connectionState;
+        if (st === "connected") {
+          rtc.connected = true; rtc.restartTried = false;
+          rtcStatus("ভয়েস চ্যাট যুক্ত ✓ — মাইক বাটন চেপে ধরে কথা বলো, বন্ধু সরাসরি তোমার গলা শুনবে।", true);
+        } else if (st === "failed") {
+          rtc.connected = false;
+          rtcStatus("ভয়েস চ্যাটের সরাসরি সংযোগ হয়নি — ভয়েস লাইন ব্যবহার করো (বাটন চাপলেই বাংলা ভয়েসে বাজবে)।", false);
+          if (G.isGuest && !rtc.restartTried) { rtc.restartTried = true; setTimeout(function () { if (G.online) rtcOffer(true); }, 700); }
+        }
+      };
+      return pc;
+    }
+    function rtcOffer(restart) {
+      if (!rtcSupported() || !G.online) return;
+      var pc = rtc.pc;
+      if (!pc || pc.signalingState === "closed" || pc.connectionState === "failed" || pc.connectionState === "closed") pc = rtcMakePc();
+      pc.createOffer(restart ? { iceRestart: true } : {}).then(function (off) { return pc.setLocalDescription(off); }).then(function () {
+        sendLive({ t: "rtc-offer", sdp: pc.localDescription });
+      }).catch(function () {});
+    }
+    /* ICE ক্যান্ডিডেট মাঝে মাঝে অফারের আগেই পৌঁছে যায় — PC তৈরি/রিমোট ডেসক্রিপশন সেট না হওয়া
+       পর্যন্ত সেগুলো কিউতে রাখা হয়, নইলে ক্যান্ডিডেট হারিয়ে সংযোগ আটকে যেতে পারে */
+    var rtcIceQueue = [];
+    function rtcFlushIce() {
+      if (!rtc.pc) return;
+      var q = rtcIceQueue; rtcIceQueue = [];
+      for (var i = 0; i < q.length; i++) { try { rtc.pc.addIceCandidate(new RTCIceCandidate(q[i])); } catch (e) {} }
+    }
+    function rtcSignal(m) {
+      if (!rtcSupported()) return;
+      try {
+        if (m.t === "rtc-offer") {
+          var pc = rtc.pc;
+          if (pc && (pc.connectionState === "failed" || pc.connectionState === "closed" || pc.signalingState === "closed")) { rtcClosePc(); pc = null; }
+          if (!pc) pc = rtcMakePc();
+          pc.setRemoteDescription(new RTCSessionDescription(m.sdp)).then(function () { rtcFlushIce(); return pc.createAnswer(); }).then(function (ans) { return pc.setLocalDescription(ans); }).then(function () {
+            sendLive({ t: "rtc-answer", sdp: pc.localDescription });
+          }).catch(function () {});
+        } else if (m.t === "rtc-answer") {
+          if (rtc.pc && rtc.pc.signalingState !== "closed") rtc.pc.setRemoteDescription(new RTCSessionDescription(m.sdp)).then(function () { rtcFlushIce(); }).catch(function () {});
+        } else if (m.t === "rtc-ice") {
+          if (!m.c) return;
+          if (rtc.pc && rtc.pc.remoteDescription) { try { rtc.pc.addIceCandidate(new RTCIceCandidate(m.c)); } catch (e) {} }
+          else { rtcIceQueue.push(m.c); if (rtcIceQueue.length > 40) rtcIceQueue.shift(); }
+        }
+      } catch (e) {}
+    }
+    function rtcClosePc() {
+      if (rtc.pc) { try { rtc.pc.close(); } catch (e) {} rtc.pc = null; }
+      rtc.connected = false; rtc.sender = null;
+      // rtcIceQueue এখানে মোছা হয় না — অফারের আগেই আসা ক্যান্ডিডেটগুলো নতুন PC-তেও লাগে (rtcSignal ফ্লাশ করে)
+    }
+    function rtcClose() {
+      rtcClosePc();
+      rtcIceQueue = [];
+      if (rtc.micStream) { rtc.micStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); rtc.micStream = null; }
+      if (rtc.audioEl) { try { rtc.audioEl.srcObject = null; } catch (e) {} }
+      rtcStatus("ভয়েস চ্যাট: বন্ধু রুমে এলেই যুক্ত হওয়ার চেষ্টা হবে।", false);
+    }
+    /* পুশ-টু-টক — বাটন চেপে ধরলে মাইক ট্র্যাক চালু হয়ে আসল গলা WebRTC দিয়ে বন্ধুর ফোনে যায়,
+       ছাড়লে ট্র্যাক বন্ধ। মাইক স্ট্রিম অনলাইন সেশনজুড়ে তৈরি থাকে (বারবার অনুমতি চায় না);
+       লেভেল মিটার আগের মতোই চলে, বন্ধু "কথা বলছে" ইন্ডিকেটরও পায়। */
     function pttSend(onOff) { sendLive({ t: "ptt", on: onOff ? 1 : 0 }); }
     function pttStop() {
       if (!ptt.on) return;
       ptt.on = false;
       $("pttBtn").classList.remove("talking"); $("pttMeter").style.display = "none";
       if (ptt.raf) cancelAnimationFrame(ptt.raf);
-      if (ptt.stream) { ptt.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); ptt.stream = null; }
+      if (rtc.micStream) {
+        var mt = rtc.micStream.getAudioTracks()[0]; if (mt) mt.enabled = false;
+        if (!G.online) { rtc.micStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); rtc.micStream = null; }
+      }
       if (ptt.ctx) { try { ptt.ctx.close(); } catch (e) {} ptt.ctx = null; }
       pttSend(false);
     }
     function pttStart() {
       if (ptt.on) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { comment("এই ডিভাইসে মাইক পাওয়া যাচ্ছে না — ভয়েস লাইন ব্যবহার করো।"); return; }
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-        ptt.stream = stream; ptt.on = true;
+      ptt.on = true;
+      function begin(stream) {
+        if (!ptt.on) { if (!G.online) { stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } return; }
+        rtc.micStream = stream;
+        var mt = stream.getAudioTracks()[0];
+        if (mt) mt.enabled = true;
+        if (G.online && rtcSupported()) {
+          if (rtc.sender && rtc.pc) { rtc.sender.replaceTrack(mt).catch(function () {}); }
+          else { rtcMakePc(); if (G.isGuest) rtcOffer(false); }
+        }
         $("pttBtn").classList.add("talking"); $("pttMeter").style.display = "block";
         pttSend(true);
         try {
-          var AC = window.AudioContext || window.webkitAudioContext;
-          ptt.ctx = new AC();
+          var AC2 = window.AudioContext || window.webkitAudioContext;
+          ptt.ctx = new AC2();
           var src = ptt.ctx.createMediaStreamSource(stream);
           ptt.an = ptt.ctx.createAnalyser(); ptt.an.fftSize = 256;
           src.connect(ptt.an);
@@ -2196,7 +2473,9 @@
             ptt.raf = requestAnimationFrame(meter);
           })();
         } catch (e) {}
-      }).catch(function () { comment("মাইকের অনুমতি পাওয়া যায়নি — ভয়েস লাইন ব্যবহার করো।"); });
+      }
+      if (rtc.micStream) begin(rtc.micStream);
+      else navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(begin).catch(function () { ptt.on = false; comment("মাইকের অনুমতি পাওয়া যায়নি — ভয়েস লাইন ব্যবহার করো।"); });
     }
 
     /* ---------------- ফার্স্ট-পারসন হাত + র‍্যাকেট (ক্যামেরায় লাগানো ভিউমডেল) ---------------- */
@@ -2713,9 +2992,14 @@
       var setPt = (G.score[0] >= G.targetPoints - 1 && G.score[0] > G.score[1]) || (G.score[1] >= G.targetPoints - 1 && G.score[1] > G.score[0]);
       if (setPt) crowdExcite = 1;
       else if (why === "smash") crowdExcite = Math.max(crowdExcite, 0.55);
-      if (setPt) { umpireScore(); var cp = COMMENTARY.setpoint; speakBn(cp[Math.floor(Math.random() * cp.length)]); }
-      else if (why === "smash" && Math.random() < 0.5) { var cs2 = COMMENTARY.smash; speakBn(cs2[Math.floor(Math.random() * cs2.length)]); }
-      else if (G.rallyHits >= 12 && Math.random() < 0.6) { var cr = COMMENTARY.rally; speakBn(cr[Math.floor(Math.random() * cr.length)]); }
+      var ca = G.score[0], cb = G.score[1];
+      if (setPt) { umpireScore(); speakBn(pickLine(G.sets[wi] >= G.setsToWin - 1 ? COMMENTARY.matchpoint : COMMENTARY.setpoint)); }
+      else if (ca === cb && ca >= G.targetPoints - 2 && ca >= 8) { if (Math.random() < 0.85) speakBn(pickLine(COMMENTARY.deuce)); }
+      else if (why === "smash" && Math.random() < 0.55) speakBn(pickLine(COMMENTARY.smash));
+      else if (why === "net" && Math.random() < 0.4) speakBn(pickLine(COMMENTARY.netplay));
+      else if (G.rallyHits >= 12 && Math.random() < 0.6) speakBn(pickLine(COMMENTARY.rally));
+      else if (G.rallyHits >= 7 && Math.random() < 0.3) speakBn(pickLine(COMMENTARY.defense));
+      else if (ca >= 5 && cb >= 5 && Math.abs(ca - cb) === 1 && Math.random() < 0.22) speakBn(pickLine(COMMENTARY.lead));
       // সেট শেষ? — কাস্টম পয়েন্ট সেটিং অনুযায়ী (ক্যাপ = টার্গেট + ৯, সর্বোচ্চ টার্গেট+৯)
       var a = G.score[0], b = G.score[1], TP = G.targetPoints, CAP = TP + 9;
       if (((a >= TP || b >= TP) && Math.abs(a - b) >= 2) || a === CAP || b === CAP) {
@@ -2725,7 +3009,7 @@
         if (G.sets[setWinner] >= G.setsToWin) { endMatch(setWinner); return; }
         G.score = [0, 0]; G.server = setWinner;
         crowdExcite = 1;
-        speakBn((setWinner === 0 ? nameOf(P1) : nameOf(P2)) + " সেট জিতলো!");
+        speakBn((setWinner === 0 ? nameOf(P1) : nameOf(P2)) + " সেট জিতলো!", true);
         setTimeout(function () { banner("সেট শেষ!", (setWinner === 0 ? nameOf(P1) : nameOf(P2)) + " সেট জিতলো — নতুন সেট শুরু", 1700); sndCheer(); }, 1300);
         G.state = "setpause"; G.stateT = 0;
       }
@@ -2764,7 +3048,7 @@
         spawnConfetti(G.mode === "cup" || G.mode === "career" || PROF.careerDone);
         var wp = P1; wp.celebrateT = 2.6; wp.emoteKind = "dance"; wp.emoteT = 2.6;
         if (dblOn() && P3) { P3.celebrateT = 2.6; P3.emoteKind = "clap"; P3.emoteT = 2.6; }
-        speakBn(G.mode === "career" && PROF.careerStage >= CAREER.length - 1 && !PROF.careerDone ? "অভিনন্দন! তুমি জাতীয় চ্যাম্পিয়ন!" : "অভিনন্দন! তুমি ম্যাচ জিতেছো!");
+        speakBn(G.mode === "career" && PROF.careerStage >= CAREER.length - 1 && !PROF.careerDone ? "অভিনন্দন! তুমি জাতীয় চ্যাম্পিয়ন!" : "অভিনন্দন! তুমি ম্যাচ জিতেছো!", true);
       }
       $("finalReward").innerHTML = grantMatchRewards(wi);
       crowdExcite = 1;
@@ -2790,6 +3074,7 @@
       else if (G.mode === "cup") banner(CUP[G.cupRound].label + "!", "প্রতিপক্ষ: " + nameOf(P2), 1600);
       else banner("ম্যাচ শুরু!", "প্রথম সার্ভ " + nameOf(P1) + "-এর", 1400);
       G.state = "preservice"; G.stateT = 0;
+      speakBn("ম্যাচ শুরু হচ্ছে! " + nameOf(P1) + " বনাম " + nameOf(P2) + "!", true);
       setTimeout(setupServe, 1500);
     }
 
@@ -2814,6 +3099,12 @@
       if (G.state !== "rally") { moveAI(P2, 0, sideSign(P2) * 3.2, D.speed * 0.7, dt); return; }
       var toCPU = SH.vel.z < 0 && SH.lastHit === P1 || (SH.lastHit === P1 && SH.pos.z < 1.5);
       if (SH.lastHit === P1) {
+        // Step 11 — ডাবলসে পার্টনার (P4) শাটলের দায়িত্ব নিলে CPU মেইন নিজে তাড়া না করে কভারে সরে যায়
+        if (dblOn() && typeof P4 !== "undefined" && P4 && P4.claimT > 0) {
+          G.cpuPlan = null;
+          moveAI(P2, clamp(-P4.x * 0.5, -2.4, 2.4), Math.abs(P4.z) > 3.2 ? -1.6 : -3.5, D.speed * 0.95, dt);
+          return;
+        }
         G.cpuTimer -= dt;
         var land = predictLanding();
         var tx = land.x, tz = land.z;
@@ -3276,6 +3567,7 @@
         try { if (G.online.conn) G.online.conn.close(); } catch (e) {}
       }
       G.online = null; G.isGuest = false; G.netSnap = null;
+      pttStop(); rtcClose(); // Step 11 — রুম ছাড়লে ভয়েস চ্যাট + মাইক পুরো বন্ধ
       closeLobby();
       if (!silent) setOnlineStatus("");
     }
@@ -3357,6 +3649,7 @@
     function wireLiveConn(conn, isHost) {
       conn.on("data", function (m) {
         if (!m || !m.t) return;
+        if (m.t === "rtc-offer" || m.t === "rtc-answer" || m.t === "rtc-ice") { rtcSignal(m); return; } // Step 11 — ভয়েস চ্যাট সিগন্যালিং
         if (isHost) {
           if (m.t === "hello") {
             lobby.joined = true; lobby.connected = true;
@@ -3383,6 +3676,7 @@
             if (lobby.joinTimer) { clearTimeout(lobby.joinTimer); lobby.joinTimer = null; }
             setOnlineStatus("লবিতে যুক্ত হয়েছো — রেডি দাও!");
             updateLobbyUI();
+            if (rtcSupported()) { rtcClosePc(); rtcOffer(false); } // Step 11 — অতিথি ভয়েস চ্যাটের অফার পাঠায়
           }
           else if (m.t === "lobby") { lobby.hostReady = !!m.hr; updateLobbyUI(); }
           else if (m.t === "ready") { lobby.hostReady = !!m.v; updateLobbyUI(); }
@@ -3479,8 +3773,10 @@
       return conn;
     }
     /* ---------------- খেলোয়াড়ের নাম + ইনভাইট লিংক ----------------
-       ওয়েবসাইট খুললেই প্রথমে নাম-গেট (#nameOv) আসে — নাম না লিখলে মেনুই খোলে না। নামটা এই সেশনের
-       মেমরিতেই থাকে: লাইভ লবিতে নিজের স্লটে, বন্ধুর স্ক্রিনে, আর লাইভ ম্যাচের স্কোরবোর্ডে দেখা যায়।
+       Step 11 — নাম এখন ডিভাইস-অ্যাকাউন্টের নাম: প্রথমবার নাম-গেট (#nameOv) আসে, নাম লিখলেই
+       অ্যাকাউন্ট তৈরি হয়ে localStorage-এ সেভ থাকে; পরের বার সাইট খুললে acctBoot সরাসরি মেনু
+       দেখায় (ইনভাইট লিংক থাকলে সরাসরি রুমেও জয়েন হয়)। নাম লাইভ লবিতে নিজের স্লটে, বন্ধুর
+       স্ক্রিনে, আর লাইভ ম্যাচের স্কোরবোর্ডে দেখা যায়।
        ইনভাইট লিংক: হোস্ট লবি থেকে লিংক কপি করে পাঠালে (?join=কোড) বন্ধু লিংক খুলে নাম লিখলেই
        সরাসরি রুমে জয়েন হয়ে যায় — কোড টাইপ করার ভুল বা পুরনো কোডের ঝামেলা থাকে না। */
     var playerName = "";
@@ -3504,13 +3800,18 @@
     function submitPlayerName() {
       var v = String($("playerNameInput").value || "").trim();
       if (v.length < 2) { $("nameMsg").textContent = "আগে তোমার নামটা লেখো (কমপক্ষে ২ অক্ষর)।"; try { $("playerNameInput").focus(); } catch (e) {} return; }
+      var isNewAcct = !acct && !acctLoad();
       playerName = v.slice(0, 20);
       rebuildPlayer(1, P1.charIdx || 0); // জার্সির পিঠে নিজের নাম বসবে
+      acctSave(); // প্রথমবার হলে অ্যাকাউন্ট তৈরি, নাম বদলালে অ্যাকাউন্টের নাম আপডেট (অগ্রগতি থেকে যায়)
+      updateAcctBar();
       renderProfile();
       $("nameMsg").textContent = "";
       $("nameOv").className = "overlay";
       $("menuOv").className = "overlay on";
-      $("menuGreet").textContent = "স্বাগতম, " + playerName + "! এই নামেই বন্ধুরা তোমাকে লাইভ লবিতে দেখবে।";
+      $("menuGreet").textContent = isNewAcct
+        ? ("স্বাগতম, " + playerName + "! এই ডিভাইসে তোমার নামে অ্যাকাউন্ট তৈরি হয়ে গেছে — কয়েন, লেভেল, ক্যারিয়ার সব সেভ থাকবে।")
+        : ("স্বাগতম, " + playerName + "! এই নামেই বন্ধুরা তোমাকে লাইভ লবিতে দেখবে।");
       if (pendingInvite) {
         var code = pendingInvite; pendingInvite = null;
         joinLiveRoom(code);
@@ -3521,6 +3822,35 @@
     $("btnChangeName").addEventListener("click", function () {
       audio();
       $("playerNameInput").value = playerName;
+      $("nameMsg").textContent = "";
+      $("menuOv").className = "overlay";
+      $("nameOv").className = "overlay on";
+      try { $("playerNameInput").focus(); } catch (e) {}
+    });
+    /* অ্যাকাউন্ট মুছো — দুই ধাপে: প্রথম চাপে সতর্কবার্তা, ৪ সেকেন্ডের মধ্যে আবার চাপলেই সত্যিই মুছবে */
+    var delArm = false, delArmTimer = null;
+    $("btnDeleteAcct").addEventListener("click", function () {
+      audio();
+      var btn = $("btnDeleteAcct");
+      if (!delArm) {
+        delArm = true;
+        btn.textContent = "সত্যিই মুছবে? আবার চাপো — কয়েন, লেভেল, ক্যারিয়ার সব মুছে যাবে!";
+        btn.style.background = "rgba(160,30,40,.35)";
+        delArmTimer = setTimeout(function () {
+          delArm = false; btn.textContent = "অ্যাকাউন্ট মুছো"; btn.style.background = "";
+        }, 4000);
+        return;
+      }
+      if (delArmTimer) { clearTimeout(delArmTimer); delArmTimer = null; }
+      delArm = false;
+      btn.textContent = "অ্যাকাউন্ট মুছো"; btn.style.background = "";
+      acctDelete();
+      acctResetProf();
+      playerName = "";
+      leaveRoom(true);
+      renderProfile(); renderShop(); renderCareer(); updateCoinChip();
+      $("acctInfo").textContent = "";
+      $("playerNameInput").value = "";
       $("nameMsg").textContent = "";
       $("menuOv").className = "overlay";
       $("nameOv").className = "overlay on";
@@ -3620,7 +3950,7 @@
       if (document.visibilityState === "visible" && G.online && G.online.conn && !G.online.conn.open) { try { G.online.conn.retryNow(); } catch (e) {} }
     });
 
-    $("btnStart").addEventListener("click", function () { audio(); G.isGuest = false; if (G.online && G.online.role !== "host") { try { G.online.conn.close(); } catch (e) {} G.online = null; } startMatch(); });
+    $("btnStart").addEventListener("click", function () { audio(); G.isGuest = false; if (G.online && G.online.role !== "host") { try { G.online.conn.close(); } catch (e) {} G.online = null; pttStop(); rtcClose(); } startMatch(); });
     /* প্রিভিউ — মাঠ + চরিত্র দুটোই আগে দেখে নেওয়া যায়: ক্যামেরা কাছে ঘোরে, চরিত্র সুইং দেখায়, মাঠ/চরিত্র বদলানো যায় */
     var preview = { on: false, swingT: 0 };
     function previewLabel() {
@@ -3724,7 +4054,7 @@
       voiceOn = v === "on";
       if (!voiceOn && "speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     });
-    $("btnVoiceTest").addEventListener("click", function () { audio(); speakBn("স্বাগতম! থ্রি ডি ব্যাডমিন্টন বিডিতে। ম্যাচ শুরু হতে যাচ্ছে!"); });
+    $("btnVoiceTest").addEventListener("click", function () { audio(); speakBn("স্বাগতম! থ্রি ডি ব্যাডমিন্টন বিডিতে। ম্যাচ শুরু হতে যাচ্ছে! শুভকামনা রইলো!", true); });
     segWire("onlineFmtRow", "data-ofmt", function (v) { G.dblOnline = v === "dbl"; });
 
     /* ---------------- প্লেয়ার আপডেট / অ্যানিমেশন ---------------- */
@@ -4251,6 +4581,7 @@
     applyVenue();
     applyTouchMode();
     updateScore();
+    acctBoot(); // Step 11 — ডিভাইসে অ্যাকাউন্ট থাকলে প্রোফাইল/সেটিংস ফিরিয়ে সরাসরি মেনু
     ensureMissions(); renderProfile(); renderShop(); renderCareer(); updateCoinChip();
     if (document.fonts && document.fonts.load) {
       document.fonts.load("700 74px 'Hind Siliguri'").then(function () { /* ব্যানার টেক্সচার ফন্টসহ আবার আঁকা হবে না — প্রাথমিক লোডই যথেষ্ট */ });
