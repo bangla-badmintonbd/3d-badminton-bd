@@ -670,7 +670,7 @@
     var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.16;
+    renderer.toneMappingExposure = 1.02; // আগে 1.16 + জোরালো কী-লাইটে মাঠ ধুয়ে সাদা হয়ে যেত — এখন ভারসাম্য রাখা হলো
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     stage.appendChild(renderer.domElement);
@@ -690,9 +690,9 @@
     keyLight.shadow.camera.near = 4; keyLight.shadow.camera.far = 30;
     keyLight.shadow.bias = -0.0004;
     scene.add(keyLight); scene.add(keyLight.target);
-    var fillL = new THREE.DirectionalLight(0xbfe3ff, 0.28); fillL.position.set(-10, 8, -8); scene.add(fillL);
-    var rimL = new THREE.DirectionalLight(0xffe2b0, 0.3); rimL.position.set(8, 6, -12); scene.add(rimL);
-    var camFill = new THREE.DirectionalLight(0xeaf4ff, 0.5); camFill.position.set(0, 5, 14); scene.add(camFill);
+    var fillL = new THREE.DirectionalLight(0xbfe3ff, 0.2); fillL.position.set(-10, 8, -8); scene.add(fillL);
+    var rimL = new THREE.DirectionalLight(0xffe2b0, 0.22); rimL.position.set(8, 6, -12); scene.add(rimL);
+    var camFill = new THREE.DirectionalLight(0xeaf4ff, 0.3); camFill.position.set(0, 5, 14); scene.add(camFill);
     /* আকাশ — গম্বুজ, সূর্য/চাঁদ, তারা, ভাসমান মেঘ (দিন-রাত সিস্টেম) */
     var skyGroup = new THREE.Group(); scene.add(skyGroup);
     var skyDome = new THREE.Mesh(new THREE.SphereGeometry(85, 24, 14), new THREE.MeshBasicMaterial({ color: 0x87c5eb, side: THREE.BackSide, fog: false }));
@@ -765,10 +765,10 @@
       }
       // রাতের আলো — বাইরের মাঠে ফ্লাডলাইট খুঁটি, আর দুই খেলোয়াড়ের চারপাশে আসল আলোর আভা (সব মাঠে)
       if (floodGroup) floodGroup.visible = outdoor && tk !== "day";
-      if (lampHeadMat) lampHeadMat.emissiveIntensity = tk === "night" ? 2.4 : (tk === "evening" ? 1.1 : 0.25);
-      var poolO = tk === "night" ? 0.5 : (tk === "evening" ? 0.16 : 0);
+      if (lampHeadMat) lampHeadMat.emissiveIntensity = tk === "night" ? 1.4 : (tk === "evening" ? 0.6 : 0.25);
+      var poolO = tk === "night" ? 0.24 : (tk === "evening" ? 0.07 : 0); // আগে আলোর পুল এতটাই জোরালো ছিল যে মাঠ ভেসে যেত
       if (poolMat) poolMat.opacity = poolO;
-      var pInt = tk === "night" ? 26 : (tk === "evening" ? 8 : 0);
+      var pInt = tk === "night" ? 9 : (tk === "evening" ? 3.5 : 0);
       if (pLight1) { pLight1.intensity = pInt; pLight2.intensity = pInt; }
       if (pool1) { pool1.visible = poolO > 0.01; pool2.visible = poolO > 0.01; }
     }
@@ -916,15 +916,15 @@
       if (surroundMat && venue === "indoor") surroundMat.color.setHex(c.surround);
     }
     var VENUES = {
-      indoor: { name: "ঢাকা ইনডোর স্টেডিয়াম", bg: 0x0a1512, fogC: 0x0a1512, fogNear: 26, fogFar: 60, hemi: 0.8, hemiC: 0xdfeee6, key: 30, surround: null },
-      field:  { name: "গ্রামের খোলা মাঠ", bg: 0x8ec9ee, fogC: 0xa8d4f5, fogNear: 45, fogFar: 120, hemi: 1.1, hemiC: 0xeaf6ff, key: 45, surround: 0x2f8f3a },
-      school: { name: "স্কুল মাঠ", bg: 0x9fd3f0, fogC: 0xbfe0f7, fogNear: 45, fogFar: 120, hemi: 1.05, hemiC: 0xeaf6ff, key: 42, surround: 0x3f9142 },
-      river:  { name: "নদীর পাড়ের মাঠ", bg: 0xf6bd7f, fogC: 0xf2c48d, fogNear: 40, fogFar: 115, hemi: 0.95, hemiC: 0xffe3c0, key: 40, surround: 0x4a8f4f },
-      beach:  { name: "কক্সবাজার সমুদ্র সৈকত", bg: 0x9fd8ef, fogC: 0xbfe6f5, fogNear: 45, fogFar: 130, hemi: 1.15, hemiC: 0xeaf6ff, key: 46, surround: 0xd9b878 },
-      rooftop:{ name: "ঢাকার ছাদ", bg: 0x87b5dd, fogC: 0xbcd6ee, fogNear: 50, fogFar: 140, hemi: 1.05, hemiC: 0xeaf6ff, key: 42, surround: 0x8a8d90 },
-      tea:    { name: "সিলেট চা বাগান", bg: 0xa5d8a0, fogC: 0xc4e6c0, fogNear: 45, fogFar: 125, hemi: 1.1, hemiC: 0xeaf6ff, key: 44, surround: 0x3e7d32 },
-      park:   { name: "রমনা পার্ক", bg: 0x9fd3f0, fogC: 0xc2e2f7, fogNear: 45, fogFar: 130, hemi: 1.08, hemiC: 0xeaf6ff, key: 43, surround: 0x3f9142 },
-      haat:   { name: "গ্রামের হাটবাজার", bg: 0xf2cf9a, fogC: 0xf5d9a8, fogNear: 42, fogFar: 120, hemi: 1.0, hemiC: 0xffe9c4, key: 42, surround: 0x8a6f42 }
+      indoor: { name: "ঢাকা ইনডোর স্টেডিয়াম", bg: 0x0a1512, fogC: 0x0a1512, fogNear: 26, fogFar: 60, hemi: 0.7, hemiC: 0xdfeee6, key: 24, surround: null },
+      field:  { name: "গ্রামের খোলা মাঠ", bg: 0x8ec9ee, fogC: 0xa8d4f5, fogNear: 45, fogFar: 120, hemi: 0.95, hemiC: 0xeaf6ff, key: 34, surround: 0x2f8f3a },
+      school: { name: "স্কুল মাঠ", bg: 0x9fd3f0, fogC: 0xbfe0f7, fogNear: 45, fogFar: 120, hemi: 0.92, hemiC: 0xeaf6ff, key: 32, surround: 0x3f9142 },
+      river:  { name: "নদীর পাড়ের মাঠ", bg: 0xf6bd7f, fogC: 0xf2c48d, fogNear: 40, fogFar: 115, hemi: 0.85, hemiC: 0xffe3c0, key: 31, surround: 0x4a8f4f },
+      beach:  { name: "কক্সবাজার সমুদ্র সৈকত", bg: 0x9fd8ef, fogC: 0xbfe6f5, fogNear: 45, fogFar: 130, hemi: 1.0, hemiC: 0xeaf6ff, key: 35, surround: 0xd9b878 },
+      rooftop:{ name: "ঢাকার ছাদ", bg: 0x87b5dd, fogC: 0xbcd6ee, fogNear: 50, fogFar: 140, hemi: 0.92, hemiC: 0xeaf6ff, key: 32, surround: 0x8a8d90 },
+      tea:    { name: "সিলেট চা বাগান", bg: 0xa5d8a0, fogC: 0xc4e6c0, fogNear: 45, fogFar: 125, hemi: 0.98, hemiC: 0xeaf6ff, key: 33, surround: 0x3e7d32 },
+      park:   { name: "রমনা পার্ক", bg: 0x9fd3f0, fogC: 0xc2e2f7, fogNear: 45, fogFar: 130, hemi: 0.95, hemiC: 0xeaf6ff, key: 33, surround: 0x3f9142 },
+      haat:   { name: "গ্রামের হাটবাজার", bg: 0xf2cf9a, fogC: 0xf5d9a8, fogNear: 42, fogFar: 120, hemi: 0.9, hemiC: 0xffe9c4, key: 32, surround: 0x8a6f42 }
     };
     function applyVenue() {
       var V = VENUES[venue] || VENUES.indoor;
@@ -1468,7 +1468,7 @@
         floodGroup.add(cyl(0.06, 0.09, 5.2, mat(0x39424a, 0.5, 0.4), fp[0], 2.6, fp[1], 10));
         var hdLamp = box(0.55, 0.22, 0.3, lampHeadMat, fp[0], 5.25, fp[1], false);
         hdLamp.lookAt(0, 0.6, 0); floodGroup.add(hdLamp);
-        var gs = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.75 }));
+        var gs = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.45 }));
         gs.scale.set(3.2, 3.2, 1); gs.position.set(fp[0], 5.2, fp[1]); floodGroup.add(gs);
       });
       var poolTex = textTexture(128, 128, function (g, w, h) {
@@ -1632,7 +1632,8 @@
       return {
         group: g, hips: hips, headG: headG, legL: legL, legR: legR, shinL: shinL, shinR: shinR,
         armL: armL, armR: armR, foreL: foreL, foreR: foreR, racket: racket,
-        x: 0, z: 0, vx: 0, vz: 0, facing: cfg.facing, rotY: 0, runPhase: 0, swingT: 0, swingKind: "clear",
+        x: 0, z: 0, vx: 0, vz: 0, facing: cfg.facing, rotY: 0, runPhase: 0, swingT: 0, swingKind: "clear", swingDur: 0.48,
+        queuedShot: null, queuedT: 0,
         baseY: 0, celebrateT: 0, emoteT: 0, emoteKind: "", diveT: 0, stam: 1
       };
     }
@@ -1693,9 +1694,10 @@
       var bobX = moving ? Math.cos(me.runPhase) * 0.008 : 0;
       var rx = 0.15, ry = -0.12;
       if (me.swingT > 0) {
-        var k = 1 - me.swingT / 0.28;
-        if (me.swingKind === "smash" || me.swingKind === "clear") rx = lerp(-1.55, 0.75, Math.pow(k, 0.6));
-        else rx = lerp(0.85, -0.75, Math.pow(k, 0.7));
+        var k = clamp(1 - me.swingT / (me.swingDur || 0.48), 0, 1);
+        var wuF = clamp(k / 0.30, 0, 1), stF = clamp((k - 0.30) / 0.25, 0, 1);
+        if (me.swingKind === "smash" || me.swingKind === "clear") rx = lerp(lerp(0.15, -1.6, wuF), 0.8, stF * stF * (3 - 2 * stF));
+        else rx = lerp(lerp(0.15, 0.9, wuF), -0.85, Math.pow(stF, 0.7));
         bobY += Math.sin(Math.min(k * Math.PI, Math.PI)) * 0.03;
       } else if (G.state === "serve" && ((G.server === 0) === (me === P1))) {
         rx = 0.55;
@@ -1827,9 +1829,9 @@
       weather: "clear", replay: false
     };
     var TIMES = {
-      day:     { sky: 0x87c5eb, fog: 0xa8d4f5, hemi: 1.1, key: 45, keyC: 0xffffff, amb: "দিন" },
-      evening: { sky: 0xf6bd7f, fog: 0xf2c48d, hemi: 0.95, key: 40, keyC: 0xffd9a0, amb: "বিকেল" },
-      night:   { sky: 0x0b1a33, fog: 0x0e2238, hemi: 0.45, key: 26, keyC: 0xcfe4ff, amb: "রাত" }
+      day:     { sky: 0x87c5eb, fog: 0xa8d4f5, hemi: 0.92, key: 33, keyC: 0xffffff, amb: "দিন" },
+      evening: { sky: 0xf6bd7f, fog: 0xf2c48d, hemi: 0.82, key: 29, keyC: 0xffd9a0, amb: "বিকেল" },
+      night:   { sky: 0x0b1a33, fog: 0x0e2238, hemi: 0.32, key: 12, keyC: 0xcfe4ff, amb: "রাত" }
     };
     function currentTimeKey() {
       if (G.timeMode !== "auto") return G.timeMode;
@@ -1925,11 +1927,24 @@
     }
 
     /* ---------------- শট ফিজিক্স ---------------- */
+    /* ড্র্যাগসহ সঠিক সমাধান — শাটল যেন ঠিক টার্গেটেই পড়ে। আগের হিসাবে peakExtra দুইবার
+       যোগ হয়ে ক্লিয়ার লক্ষ্যের ~২ মিটার বেশি দূরে পড়ত (তাই CPU-র শট খালি বাইরে যেত)।
+       এখন: প্রথমে ড্র্যাগ-সমন্বিত ব্যালিস্টিক বেগ, তারপর peak চাইলে উল্লম্ব বেগ বাড়িয়ে
+       আসল ওড়ার সময় আবার মেপে আনুভূমিক বেগ সেই অনুযায়ী ঠিক করা হয়। */
     function solveShot(from, target, T, peakExtra) {
-      var vx = (target.x - from.x) / T;
-      var vz = (target.z - from.z) / T;
-      var vy = (target.y - from.y) / T + 0.5 * (GRAV + (peakExtra || 0)) * T;
-      if (peakExtra) vy += peakExtra * T * 0.4;
+      var k = Math.max(0.02, DRAG * (SHUTTLES[shuttleIdx] ? SHUTTLES[shuttleIdx].drag : 1));
+      var e = 1 - Math.exp(-k * T);
+      var vx = (target.x - from.x) * k / e;
+      var vz = (target.z - from.z) * k / e;
+      var vy = ((target.y - from.y) + GRAV * T / k) * k / e - GRAV / k;
+      if (peakExtra) {
+        vy += peakExtra * 1.35; // উঁচু আর্ক — কিন্তু ল্যান্ডিং যেন টার্গেটেই থাকে
+        var y = from.y, v = vy, dt = 1 / 240, tf = 0;
+        while (tf < 4) { v -= GRAV * dt; v *= Math.max(0, 1 - k * dt); y += v * dt; tf += dt; if (y <= target.y && v < 0) break; }
+        var e2 = 1 - Math.exp(-k * tf);
+        vx = (target.x - from.x) * k / e2;
+        vz = (target.z - from.z) * k / e2;
+      }
       return new THREE.Vector3(vx, vy, vz);
     }
     function aimPoint(shooter, kind) {
@@ -1967,12 +1982,18 @@
         var pf = (DIFFS[G.diff] && DIFFS[G.diff].place) || 0;
         if (pf > 0) {
           var awayX = opp.x > 0.2 ? -1 : (opp.x < -0.2 ? 1 : (Math.random() < 0.5 ? -1 : 1));
-          tx = clamp(tx + awayX * pf * 1.15, -2.35, 2.35);
-          if (kind === "clear") tz = s * clamp(Math.abs(tz) + pf * 0.4, 5.2, 6.3);
+          tx = clamp(tx + awayX * pf * 1.15, -2.05, 2.05); // সাইডলাইন থেকে নিরাপদ মার্জিন — কার্ভ ড্রিফটেও বাইরে যাবে না
+          if (kind === "clear") tz = s * clamp(Math.abs(tz) + pf * 0.4, 5.2, 6.05);
           if (kind === "drop") tz = s * clamp(Math.abs(tz) - pf * 0.15, 0.7, 1.5);
         }
       }
       return { x: tx, z: tz };
+    }
+    /* সুইং শুরু — kStart = অ্যানিমেশনের কোন ধাপ থেকে শুরু হবে (0=উইন্ড-আপের শুরু, 0.42≈কন্টাক্ট) */
+    function startSwing(p, kind, kStart) {
+      p.swingKind = kind;
+      p.swingDur = kind === "smash" ? 0.55 : 0.48;
+      p.swingT = p.swingDur * (1 - (kStart || 0));
     }
     function doHit(shooter, kind) {
       var humanShooter = shooter === P1 || (G.mode === "2p" && shooter === P2);
@@ -2010,11 +2031,19 @@
       }
       SH.vel.copy(solveShot(from, tgt, T, peak));
       // বাঁকানো শট — স্লাইস/স্পিনে শাটল পাশে বাঁকে, শুধু সোজা যায় না (দৌড়ে মারলে বাঁক বেশি)
+      // তবে কার্ভের মাত্রা টার্গেটের সাইডলাইন-মার্জিন অনুযায়ী বাঁধা — কোণায় মারলে বাঁক কম, যাতে ড্রিফটে আউট না হয়
       var slice = kind === "drop" ? rand(-0.9, 0.9) : kind === "clear" ? rand(-0.55, 0.55) : kind === "smash" ? rand(-0.3, 0.3) : rand(-0.5, 0.5);
-      SH.curve = clamp(shooter.vx * 0.38 + slice, -2.1, 2.1);
+      // ড্রিফট ফ্লাইট-টাইমের বর্গের প্রায় সমানুপাতে বাড়ে — লম্বা ক্লিয়ারে ক্যাপ আরও কড়া
+      var tfEst = T + (peak || 0) * 0.22;
+      var driftF = Math.max(0.12, tfEst / 0.55 - (1 - Math.exp(-0.55 * tfEst)) / 0.3025);
+      var curveCap = bad ? 2.1 : clamp((COURT.W / 2 + 0.02 - Math.abs(target.x)) * 0.8 / driftF, 0.08, 1.15);
+      SH.curve = clamp(shooter.vx * 0.24 + slice, -curveCap, curveCap);
       SH.spin = SH.curve * 7;
       SH.lastHit = shooter; SH.live = true; G.rallyHits++;
-      shooter.swingT = 0.28; shooter.swingKind = kind;
+      // সুইং সিঙ্ক — প্রি-সুইং চলতে থাকলে কন্টাক্ট পয়েন্টে (k≈0.42) মিলিয়ে দাও, না থাকলে স্ট্রাইক-ঘেঁষা শুরু
+      shooter.swingKind = kind;
+      shooter.swingDur = kind === "smash" ? 0.55 : 0.48;
+      shooter.swingT = shooter.swingT > 0 ? shooter.swingDur * 0.58 : shooter.swingDur * 0.70;
       spawnSpark(from.x, from.y, from.z, kind === "smash");
       sndHit(kind === "smash");
       if (kind === "smash") noiseBurst(0.16, 0.16, 480);
@@ -2031,7 +2060,7 @@
       SH.vel.copy(solveShot(from, target, rand(0.85, 1.0), 0.9));
       SH.curve = rand(-0.35, 0.35); SH.spin = SH.curve * 7;
       SH.lastHit = server; SH.live = true;
-      server.swingT = 0.28; server.swingKind = "drop";
+      startSwing(server, "drop", 0.30);
       G.state = "rally"; showHint(false); $("btnServe").className = "shotbtn serve";
       sndHit(false);
     }
@@ -2047,7 +2076,24 @@
       var dx = SH.pos.x - p.x, dz = SH.pos.z - p.z;
       var dist = Math.sqrt(dx * dx + dz * dz);
       var reach = kind === "smash" ? 1.95 : 1.8;
-      if (dist < reach && SH.pos.y < 3.1) doHit(p, kind);
+      if (dist < reach && SH.pos.y < 3.1) { p.queuedShot = null; doHit(p, kind); return; }
+      // অ্যান্টিসিপেশন — একটু আগেই শট চাপলে সুইং (হাত পেছনে নেওয়া) তখনই শুরু হয়,
+      // শাটল রিচে পৌঁছালেই আসল হিট — আসল খেলায় যেমন হয়, মারাটা চোখে স্পষ্ট পড়ে
+      if (dist < reach + 0.95 && SH.pos.y < 3.3 && SH.vel.z * s > 0) {
+        p.queuedShot = kind; p.queuedT = 0.24;
+        if (p.swingT <= 0) startSwing(p, kind, 0);
+      }
+    }
+    /* কিউ করা শট — শাটল রিচে এলেই হিট কার্যকর হয় */
+    function processQueue(p, dt) {
+      if (!p.queuedShot) return;
+      p.queuedT -= dt;
+      if (p.queuedT <= 0 || G.state !== "rally" || !SH.live || SH.lastHit === p) { p.queuedShot = null; return; }
+      var s = sideSign(p);
+      var dx = SH.pos.x - p.x, dz = SH.pos.z - p.z;
+      var dist = Math.sqrt(dx * dx + dz * dz);
+      var reach = p.queuedShot === "smash" ? 1.95 : 1.8;
+      if (dist < reach && SH.pos.y < 3.1 && SH.pos.z * s >= -0.55) { var qk = p.queuedShot; p.queuedShot = null; doHit(p, qk); }
     }
 
     /* ---------------- পয়েন্ট / সেট / ম্যাচ ---------------- */
@@ -2162,6 +2208,11 @@
           // দূরে থাকলে স্প্রিন্ট — লাফিয়ে/ছুটে গিয়ে ধরে
           var pdx = G.cpuPlan.x - P2.x, pdz = G.cpuPlan.z - P2.z, pd = Math.sqrt(pdx * pdx + pdz * pdz);
           moveAI(P2, clamp(G.cpuPlan.x, -2.9, 2.9), clamp(G.cpuPlan.z, -6.6, -0.3), D.speed * (pd > 2.1 ? 1.25 : 1), dt);
+        }
+        // প্রি-সুইং — শাটল কাছে এলেই CPU হাত পেছনে নেওয়া শুরু করে, যাতে কন্টাক্টের মুহূর্তে স্ট্রাইকটা চোখে পড়ে
+        if (P2.swingT <= 0 && G.cpuPlan && SH.pos.z < 1.2 && SH.pos.y < 3.4) {
+          var pwDx = SH.pos.x - P2.x, pwDz = SH.pos.z - P2.z;
+          if (Math.sqrt(pwDx * pwDx + pwDz * pwDz) < (D.reach || 1.75) + 1.2) startSwing(P2, G.cpuPlan.shot || "drive", 0);
         }
         // মারার সময়
         var dx = SH.pos.x - P2.x, dz = SH.pos.z - P2.z;
@@ -2473,8 +2524,8 @@
         vsh: [m.sh[3], m.sh[4], m.sh[5]], t: now
       };
       P1.rotY = m.p1[2]; P2.rotY = m.p2[2];
-      if (m.p1[3] > 0) { P1.swingT = m.p1[3]; P1.swingKind = m.p1[4]; } if (m.p1[6] > 0) { P1.emoteKind = m.p1[5]; P1.emoteT = m.p1[6]; }
-      if (m.p2[3] > 0) { P2.swingT = m.p2[3]; P2.swingKind = m.p2[4]; } if (m.p2[6] > 0) { P2.emoteKind = m.p2[5]; P2.emoteT = m.p2[6]; }
+      if (m.p1[3] > 0) { P1.swingT = m.p1[3]; P1.swingKind = m.p1[4]; P1.swingDur = m.p1[4] === "smash" ? 0.55 : 0.48; } if (m.p1[6] > 0) { P1.emoteKind = m.p1[5]; P1.emoteT = m.p1[6]; }
+      if (m.p2[3] > 0) { P2.swingT = m.p2[3]; P2.swingKind = m.p2[4]; P2.swingDur = m.p2[4] === "smash" ? 0.55 : 0.48; } if (m.p2[6] > 0) { P2.emoteKind = m.p2[5]; P2.emoteT = m.p2[6]; }
       SH.vel.set(m.sh[3], m.sh[4], m.sh[5]); SH.live = !!m.sh[6];
       SH.curve = m.sh[7] || 0; SH.spin = SH.curve * 7;
       var scoreChanged = G.score[0] !== m.score[0] || G.score[1] !== m.score[1];
@@ -3046,28 +3097,52 @@
         p.armL.rotation.z = 2.6; p.armR.rotation.z = -2.6;
         p.hips.position.y = 0.98 + Math.abs(Math.sin(t * 10)) * 0.12;
       } else if (p.emoteT <= 0) { p.armL.rotation.z = 0.25; p.armR.rotation.z = -0.3; }
-      // সুইং — পুরো শরীর বাঁকিয়ে মারা: কোমর মোচড়, সামনে ঝোঁক, উল্টো হাতের ব্যালান্স, লাফে পা ভাঁজ (মারলেই স্পষ্ট বোঝা যায়)
+      // সুইং — আসল ব্যাডমিন্টনের মতো ৪ ধাপে: উইন্ড-আপ (হাত মাথার পেছনে, কনুই কক্‌ড, কোমর কোঁচকানো)
+      // → স্ট্রাইক (বিস্ফোরক সামনে, কব্জির স্ন্যাপ) → ফলো-থ্রু (হাত শরীরের ওপারে) → রিকভারি।
+      // আগের ০.২৮ সেকেন্ডের একটানা নড়াচড়া চোখে পড়ত না — এখন ধাপগুলো আলাদা করে বোঝা যায়।
       if (p.swingT > 0) {
         p.swingT -= dt;
-        var k = 1 - p.swingT / 0.28; // 0..1
+        var dur = p.swingDur || 0.48;
+        var k = clamp(1 - p.swingT / dur, 0, 1); // 0..1
         var over = p.swingKind === "smash" || p.swingKind === "clear";
-        var swEnv = Math.sin(Math.min(Math.max(k, 0), 1) * Math.PI); // সুইংয়ের মাঝখানে সবচেয়ে বেশি
+        var sgn = (p === P1 ? 1 : -1);
+        var wu = clamp(k / 0.30, 0, 1);          // উইন্ড-আপ অগ্রগতি
+        var stR = clamp((k - 0.30) / 0.25, 0, 1); // স্ট্রাইক অগ্রগতি
+        var stE = stR * stR * (3 - 2 * stR);       // স্ট্রাইকের স্মুথস্টেপ ইজিং
+        var ft = clamp((k - 0.55) / 0.30, 0, 1);   // ফলো-থ্রু অগ্রগতি
+        var arc = Math.sin(Math.min(k * Math.PI, Math.PI));
         if (over) {
-          p.armR.rotation.x = lerp(-2.4, 0.95, Math.pow(k, 0.55));
-          p.foreR.rotation.x = lerp(-0.6, 0.85, k);
-          p.hips.position.y += Math.sin(Math.min(k * Math.PI, Math.PI)) * (p.swingKind === "smash" ? 0.24 : 0.09);
-          p.hips.rotation.x = lerp(0.3, -0.38, Math.pow(k, 0.7)); // প্রথমে পেছনে বাঁক, তারপর সামনে ঝুঁকে মারা
-          p.hips.rotation.y = (p === P1 ? 1 : -1) * 0.45 * swEnv * (p.swingKind === "smash" ? 1 : 0.6); // কোমরের মোচড়
-          p.armL.rotation.x = lerp(0.4, -1.5, k); p.armL.rotation.z = 0.25 + 0.7 * swEnv; // উল্টো হাত ব্যালান্সে ছড়িয়ে যায়
-          if (p.swingKind === "smash") { p.legL.rotation.x = -0.55 * swEnv; p.legR.rotation.x = 0.35 * swEnv; p.shinL.rotation.x = 0.8 * swEnv; p.shinR.rotation.x = 0.5 * swEnv; } // লাফের সময় পা ভাঁজ
+          p.armR.rotation.x = lerp(lerp(-0.55, -2.55, wu), 0.62, stE);
+          if (ft > 0) p.armR.rotation.x = lerp(0.62, 1.08, ft);
+          p.armR.rotation.z = -0.3 - 0.38 * wu + 0.6 * ft; // ফলো-থ্রুতে হাত শরীরের ওপার দিকে
+          p.foreR.rotation.x = lerp(lerp(-0.7, -1.95, wu), 0.55, stE); // কনুই কক্ → কব্জির স্ন্যাপ
+          if (ft > 0) p.foreR.rotation.x = lerp(0.55, -0.35, ft);
+          p.racket.rotation.x = lerp(lerp(0.5, -0.75, wu), 0.95, stE); // র‍্যাকেটের মাথা পেছনে হেলে → স্ন্যাপে সামনে
+          if (ft > 0) p.racket.rotation.x = lerp(0.95, 0.5, ft);
+          p.hips.rotation.y = sgn * (0.52 * wu - 0.58 * stE) * (p.swingKind === "smash" ? 1 : 0.75); // কোঁচকানো কোমর খুলে যায়
+          if (ft > 0) p.hips.rotation.y *= (1 - ft * 0.7);
+          p.hips.rotation.x = lerp(lerp(0, 0.34, wu), -0.30, stE); // প্রথমে পেছনে বাঁক, তারপর সামনে ঝুঁকে মারা
+          p.armL.rotation.x = lerp(lerp(0, -1.35, wu), 0.55, stE); // উল্টো হাত ব্যালান্সে ওপরে ওঠে, স্ট্রাইকে নিচে টানা হয়
+          p.armL.rotation.z = 0.25 + 0.55 * wu - 0.3 * ft;
+          var jump = p.swingKind === "smash" ? Math.sin(clamp((k - 0.16) / 0.55, 0, 1) * Math.PI) * 0.26 : arc * 0.08;
+          p.hips.position.y += jump;
+          if (p.swingKind === "smash") { var lf = Math.sin(clamp((k - 0.18) / 0.5, 0, 1) * Math.PI); p.legL.rotation.x = -0.6 * lf; p.legR.rotation.x = 0.4 * lf; p.shinL.rotation.x = 0.85 * lf; p.shinR.rotation.x = 0.55 * lf; } // লাফে পা ভাঁজ
         } else {
-          p.armR.rotation.x = lerp(0.75, -1.2, Math.pow(k, 0.65));
-          p.foreR.rotation.x = lerp(-1.45, -0.25, k);
-          p.hips.rotation.x = -0.28 * swEnv; // নিচু শটে শরীর সামনে ঝোঁকে
-          p.hips.rotation.y = (p === P1 ? 1 : -1) * 0.3 * swEnv;
-          p.armL.rotation.x = -0.5 * swEnv;
+          // আন্ডারআর্ম (ড্রপ/ড্রাইভ) — হাত নিচে-পেছনে → সামনে-ওপরে স্ট্রাইক → ফলো-থ্রু
+          p.armR.rotation.x = lerp(lerp(-0.55, 0.78, wu), -1.38, stE);
+          if (ft > 0) p.armR.rotation.x = lerp(-1.38, -0.72, ft);
+          p.armR.rotation.z = -0.3 + 0.25 * ft;
+          p.foreR.rotation.x = lerp(lerp(-0.7, -0.35, wu), -1.15, stE);
+          if (ft > 0) p.foreR.rotation.x = lerp(-1.15, -0.7, ft);
+          p.racket.rotation.x = lerp(lerp(0.5, 0.15, wu), 0.78, stE);
+          if (ft > 0) p.racket.rotation.x = lerp(0.78, 0.5, ft);
+          p.hips.rotation.y = sgn * (0.32 * wu - 0.36 * stE);
+          if (ft > 0) p.hips.rotation.y *= (1 - ft * 0.7);
+          p.hips.rotation.x = -0.30 * arc; // নিচু শটে শরীর সামনে ঝোঁকে
+          p.armL.rotation.x = -0.55 * arc;
+          p.hips.position.y -= 0.05 * arc; // হালকা ক্রাউচ
         }
-        if (p.swingT <= 0) { p.armR.rotation.x = 0; p.foreR.rotation.x = -0.7; p.hips.rotation.x = 0; p.hips.rotation.y = 0; }
+        if (p.swingT <= 0) { p.armR.rotation.x = -0.55; p.armR.rotation.z = -0.3; p.foreR.rotation.x = -0.7; p.racket.rotation.x = 0.5; p.hips.rotation.x = 0; p.hips.rotation.y = 0; }
       } else if (p.celebrateT <= 0) {
         p.armR.rotation.x = Math.sin(t * 1.8 + 1) * 0.08 - 0.15;
         p.foreR.rotation.x = -0.7 + Math.sin(t * 1.8) * 0.05;
@@ -3384,12 +3459,15 @@
             var gi = G.guestInput, gsp = P2.stats ? P2.stats.spd : 5.8, gm = Math.sqrt(gi.mx * gi.mx + gi.mz * gi.mz);
             if (gm > 0.05) { var gg = gm > 1 ? 1 / gm : 1; P2.vx = gi.mx * gg * gsp; P2.vz = gi.mz * gg * gsp; P2.x = clamp(P2.x + P2.vx * dt, -3.1, 3.1); P2.z = clamp(P2.z + P2.vz * dt, -7.1, -0.25); } else { P2.vx = 0; P2.vz = 0; }
             if (G.lastGuestShot) { tryHit(P2, G.lastGuestShot); G.lastGuestShot = null; }
+            processQueue(P1, dt); processQueue(P2, dt);
             updateShuttle(dt);
             G.netTimer += dt;
             if (G.netTimer > 0.02) { G.netTimer = 0; if (G.online.conn && G.online.conn.open) { try { G.online.conn.send(hostStatePacket()); } catch (e) {} } }
           } else {
             moveHuman(P1, dt);
             if (G.mode === "2p") moveHuman(P2, dt); else cpuThink(dt);
+            processQueue(P1, dt);
+            if (G.mode === "2p") processQueue(P2, dt);
             updateShuttle(dt);
           }
         } else if (G.state === "point" || G.state === "setpause") {
@@ -3414,11 +3492,11 @@
           if (preview.swingT <= 0) {
             preview.swingT = 1.6;
             var kinds = ["smash", "clear", "drop", "drive"];
-            P1.swingT = 0.28; P1.swingKind = kinds[Math.floor(Math.random() * kinds.length)];
-            if (Math.random() < 0.5) { P2.swingT = 0.28; P2.swingKind = kinds[Math.floor(Math.random() * kinds.length)]; }
+            startSwing(P1, kinds[Math.floor(Math.random() * kinds.length)], 0);
+            if (Math.random() < 0.5) startSwing(P2, kinds[Math.floor(Math.random() * kinds.length)], 0);
           }
           placeShuttleInHand(P1);
-        } else if (Math.random() < 0.002) { P1.swingT = 0.28; P1.swingKind = "clear"; }
+        } else if (Math.random() < 0.002) { startSwing(P1, "clear", 0); }
       }
       animatePlayer(P1, dt, elapsed);
       animatePlayer(P2, dt, elapsed);
