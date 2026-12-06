@@ -378,12 +378,27 @@
 
     <div id="previewBar"><span>লাইভ 3D প্রিভিউ — ক্যামেরা মাঠ ঘুরে দেখাচ্ছে</span><button id="btnPreviewBack" type="button">মেনুতে ফিরো</button></div>
 
+    <!-- NAME GATE — ওয়েবসাইট খুললেই সবার আগে নাম লিখতে হবে, নাম না দিলে মেনু খোলে না -->
+    <div class="overlay on" id="nameOv">
+      <div class="card" style="text-align:center">
+        <span class="flagchip"><span class="sb-flag"></span>3D ব্যাডমিন্টন বিডি</span>
+        <h2 style="margin-top:12px">প্রথমে তোমার নামটা লেখো</h2>
+        <p class="sub">খেলা শুরু করার আগে নিজের নাম লিখতে হবে — এই নামেই বন্ধুরা তোমাকে লাইভ লবিতে দেখবে, আর লাইভ ম্যাচের স্কোরবোর্ডেও তোমার নামটাই উঠবে।</p>
+        <div id="nameInviteNote" style="display:none;margin-top:12px;color:#7dffb0;font-size:15px;font-weight:600"></div>
+        <input id="playerNameInput" class="codeinput" type="text" placeholder="তোমার নাম, যেমন: খান" maxlength="20" autocomplete="name" style="text-align:center;margin-top:14px;text-transform:none" />
+        <div id="nameMsg" style="font-size:13.5px;margin-top:8px;color:#ffd7db;min-height:1em"></div>
+        <button class="bigbtn" id="btnNameGo" type="button">খেলা শুরু করো</button>
+      </div>
+    </div>
+
     <!-- MENU -->
-    <div class="overlay on" id="menuOv">
+    <div class="overlay" id="menuOv">
       <div class="card">
         <span class="flagchip"><span class="sb-flag"></span>ঢাকা ইনডোর স্টেডিয়াম</span>
         <h1>3D ব্যাডমিন্টন <span class="bd">বিডি</span></h1>
         <p class="sub">সবুজ কোর্টে আসল নিয়মে ব্যাডমিন্টন — সার্ভ, ক্লিয়ার, ড্রপ আর জাম্প স্ম্যাশ। কম্পিউটারকে হারিয়ে চ্যাম্পিয়ন হও, অথবা একই কিবোর্ডে বন্ধুর সাথে খেলো।</p>
+        <p class="sub" id="menuGreet" style="color:#7dffb0;font-weight:600"></p>
+        <button class="ghostbtn" id="btnChangeName" type="button" style="margin-top:10px">নাম বদলাও</button>
 
         <div class="lbl">খেলার মোড</div>
         <div class="segrow" id="modeRow">
@@ -492,7 +507,7 @@
 
         <div class="lbl">লাইভ অনলাইন — বন্ধুর সাথে দুই ফোনে (PeerJS)</div>
         <div class="rules" id="onlineBox">
-          <div>দুটো আলাদা অপশন আছে — একজন <b>রুম তৈরি</b> করবে, আরেকজন সেই <b>কোড দিয়ে জয়েন</b> করবে। বন্ধু জয়েন করলেই লবি খুলবে: দুজনে <b>রেডি</b> দিলে কাউন্টডাউন হয়ে একসাথে ম্যাচ শুরু হবে। হোস্টের সেটিং (চরিত্র, মাঠ, পয়েন্ট, দিন/রাত) দুজনের জন্যই একই থাকবে। দুজনের ইন্টারনেট লাগবে।</div>
+          <div>দুটো আলাদা অপশন আছে — একজন <b>রুম তৈরি</b> করবে, আরেকজন সেই <b>কোড দিয়ে জয়েন</b> করবে। বন্ধু জয়েন করলেই লবি খুলবে: দুজনে <b>রেডি</b> দিলে কাউন্টডাউন হয়ে একসাথে ম্যাচ শুরু হবে। হোস্টের সেটিং (চরিত্র, মাঠ, পয়েন্ট, দিন/রাত) দুজনের জন্যই একই থাকবে। দুজনের ইন্টারনেট লাগবে। কোডের পাশাপাশি <b>ইনভাইট লিংক</b>ও আছে — হোস্ট লবি থেকে লিংকটা কপি করে বন্ধুকে পাঠালে, বন্ধু লিংক খুলে নিজের নাম লিখলেই সরাসরি রুমে জয়েন হবে, কোড টাইপ করতে হবে না।</div>
           <div class="lbl" style="margin-top:14px">অপশন ১ — নতুন রুম তৈরি করো (হোস্ট)</div>
           <button class="ghostbtn" id="btnHostLive" type="button" style="margin-top:0">লাইভ রুম তৈরি করো</button>
           <div class="lbl" style="margin-top:16px">অপশন ২ — বন্ধুর রুমে জয়েন করো</div>
@@ -555,6 +570,8 @@
         <p class="sub" id="lobbySub" style="text-align:center">রুম তৈরি হয়েছে — এই কোডটা বন্ধুকে পাঠাও</p>
         <div id="lobbyCode">BD-LIVE-000000</div>
         <button class="ghostbtn" id="btnLobbyCopy" type="button" style="margin-top:8px">কোড কপি করো</button>
+        <button class="ghostbtn" id="btnLobbyLink" type="button">ইনভাইট লিংক কপি করো</button>
+        <div id="lobbyLinkTxt" style="display:none;font-size:12.5px;color:#9fd8b4;word-break:break-all;margin-top:2px"></div>
         <div id="lobbySpin"><div class="spinner"></div><div id="lobbyWaitTxt">বন্ধুর জন্য অপেক্ষা করা হচ্ছে…</div></div>
         <div id="lobbyCount">3</div>
         <div class="lobbySlots">
@@ -1651,8 +1668,8 @@
       $("setOpp").textContent = bnNum(G.sets[1]);
       $("svMe").className = "sb-serve" + (G.server === 0 ? " on" : "");
       $("svOpp").className = "sb-serve" + (G.server === 1 ? " on" : "");
-      $("nmMe").textContent = nameOf(P1);
-      $("nmOpp").textContent = nameOf(P2);
+      $("nmMe").textContent = G.liveNames ? G.liveNames.host : nameOf(P1);
+      $("nmOpp").textContent = G.liveNames ? G.liveNames.guest : nameOf(P2);
       var tt = $("tvTarget"); if (tt) tt.textContent = G.targetPoints + " পয়েন্ট • " + (G.setsToWin === 1 ? "১ সেট" : G.setsToWin === 2 ? "বেস্ট অফ ৩" : "বেস্ট অফ ৫");
       var ts = $("tvServer"); if (ts) ts.textContent = G.server === 0 ? nameOf(P1) : nameOf(P2);
       var th = $("tvSetsHist"); if (th) th.textContent = G.setHistory.length ? "আগের সেট: " + G.setHistory.join(", ") : "";
@@ -1897,6 +1914,8 @@
       setTimeout(function () { $("endOv").className = "overlay on"; }, 900);
     }
     function startMatch() {
+      if (!G.keepLiveNames) G.liveNames = null;
+      G.keepLiveNames = false;
       G.replay = false; replayState = null; $("replayBar").className = ""; $("previewBar").className = "";
       P1.stam = 1; P2.stam = 1; comment("");
       G.score = [0, 0]; G.sets = [0, 0]; G.setHistory = []; G.server = 0; G.matchOver = false;
@@ -2276,11 +2295,11 @@
       shuttle.position.copy(SH.pos);
     }
     /* ---------- লাইভ লবি — রুম তৈরি → বন্ধুর অপেক্ষা → দুজনের রেডি → কাউন্টডাউন → একসাথে শুরু ---------- */
-    var lobby = { active: false, role: null, code: "", joined: false, connected: false, registered: false, myReady: false, hostReady: false, guestReady: false, counting: false, joinTimer: null };
+    var lobby = { active: false, role: null, code: "", joined: false, connected: false, registered: false, myReady: false, hostReady: false, guestReady: false, counting: false, joinTimer: null, hostName: "", guestName: "" };
     function lobbyMsg(txt) { var el = $("lobbyMsg"); if (el) el.textContent = txt || ""; }
     function openLobby(role, code) {
       lobby.active = true; lobby.role = role; lobby.code = code;
-      lobby.joined = false; lobby.connected = role === "host"; lobby.registered = false; lobby.myReady = false; lobby.hostReady = false; lobby.guestReady = false; lobby.counting = false;
+      lobby.joined = false; lobby.connected = role === "host"; lobby.registered = false; lobby.myReady = false; lobby.hostReady = false; lobby.guestReady = false; lobby.counting = false; lobby.hostName = ""; lobby.guestName = "";
       $("lobbyCode").textContent = code;
       $("lobbySub").textContent = role === "host" ? "রুম তৈরি হয়েছে — এই কোডটা বন্ধুকে পাঠাও" : "বন্ধুর রুমে জয়েন করছো — দুজনে রেডি দিলেই খেলা শুরু";
       $("lobbyCount").style.display = "none";
@@ -2306,8 +2325,13 @@
     function updateLobbyUI() {
       if (!lobby.active) return;
       var isHost = lobby.role === "host";
-      $("slotHostName").textContent = isHost ? "তুমি (" + nameOf(P1) + ")" : (lobby.joined ? nameOf(P1) : "হোস্ট");
-      $("slotGuestName").textContent = lobby.joined ? (isHost ? nameOf(P2) : "তুমি (" + nameOf(P2) + ")") : "অপেক্ষায়…";
+      $("slotHostName").textContent = isHost ? (playerName || "তুমি") + " • হোস্ট (তুমি)" : (lobby.joined ? (lobby.hostName || nameOf(P1)) : "হোস্ট");
+      $("slotGuestName").textContent = isHost ? (lobby.joined ? (lobby.guestName || nameOf(P2)) : "অপেক্ষায়…") : (playerName || "তুমি") + " • তুমি";
+      var lkEl = $("lobbyLinkTxt"), lkBtn = $("btnLobbyLink");
+      if (lkEl && lkBtn) {
+        if (isHost) { lkBtn.style.display = ""; lkEl.style.display = "block"; lkEl.textContent = inviteLinkFor(lobby.code); }
+        else { lkBtn.style.display = "none"; lkEl.style.display = "none"; }
+      }
       $("slotGuest").className = "lobbySlot" + (lobby.joined ? " joined" : "");
       $("slotHostRdy").textContent = lobby.hostReady ? "রেডি ✓" : "রেডি না";
       $("slotHostRdy").className = "rdy" + (lobby.hostReady ? " ok" : "");
@@ -2340,6 +2364,8 @@
         if (n <= 0) {
           clearInterval(iv);
           var role = lobby.role;
+          G.liveNames = role === "host" ? { host: playerName || nameOf(P1), guest: lobby.guestName || nameOf(P2) } : { host: lobby.hostName || nameOf(P1), guest: playerName || nameOf(P2) };
+          G.keepLiveNames = true;
           closeLobby();
           G.mode = "cpu";
           startMatch();
@@ -2377,7 +2403,8 @@
         if (isHost) {
           if (m.t === "hello") {
             lobby.joined = true; lobby.connected = true;
-            conn.send({ t: "settings", s: liveSettings() });
+            if (m.name) lobby.guestName = String(m.name).slice(0, 20);
+            conn.send({ t: "settings", s: liveSettings(), name: playerName });
             conn.send({ t: "lobby", hr: lobby.hostReady ? 1 : 0 });
             setOnlineStatus("বন্ধু লবিতে এসেছে — দুজনে রেডি দিলেই শুরু!");
             updateLobbyUI();
@@ -2390,6 +2417,7 @@
           else if (m.t === "bye") { lobby.joined = false; lobby.guestReady = false; if (lobby.active) { lobbyMsg("বন্ধু রুম ছেড়ে গেছে — আবার জয়েনের অপেক্ষায়।"); updateLobbyUI(); } setOnlineStatus("বন্ধু রুম ছেড়ে গেছে।"); }
         } else {
           if (m.t === "settings") {
+            if (m.name) lobby.hostName = String(m.name).slice(0, 20);
             applyLiveSettings(m.s);
             lobby.joined = true; lobby.connected = true;
             if (lobby.joinTimer) { clearTimeout(lobby.joinTimer); lobby.joinTimer = null; }
@@ -2414,16 +2442,83 @@
       });
       conn.on("error", function () { setOnlineStatus("সংযোগে সমস্যা হয়েছে।"); });
     }
-    /* PeerJS অপশন — STUN + ফ্রি TURN রিলে (OpenRelay)। TURN ছাড়া PC-র Wi-Fi আর মোবাইলের মোবাইল-ডেটার মতো
+    /* PeerJS অপশন — STUN + একাধিক ফ্রি TURN রিলে। TURN ছাড়া PC-র Wi-Fi আর মোবাইলের মোবাইল-ডেটার মতো
        আলাদা নেটওয়ার্কের (NAT-এর পেছনের) দুই ডিভাইসের মধ্যে WebRTC সরাসরি পথ পায় না — কোড ঠিক থাকলেও
-       কানেকশন তৈরি হয় না, গেস্ট শুধু ঘুরতেই থাকে। TURN রিলে থাকলে মাঝখান দিয়ে ঘুরে হলেও সংযোগ হয়। */
+       কানেকশন তৈরি হয় না, গেস্ট শুধু ঘুরতেই থাকে। আগের সংস্করণে শুধু একটাই রিলে (OpenRelay) ছিল — সেটা
+       ডাউন বা ব্যস্ত থাকলেই সব জয়েন ব্যর্থ হতো, কোড ঠিক থাকার পরেও। এখন দুটো আলাদা ফ্রি রিলে
+       (FreeStun + OpenRelay, UDP/TCP/TLS সব পোর্টে) আর বাড়তি STUN সার্ভার আছে — একটা ব্যর্থ হলে
+       ICE অন্যটা দিয়ে পথ বানাবে। */
     var PEER_OPTS = { config: { iceServers: [
       { urls: "stun:stun.l.google.com:19302" },
       { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun.cloudflare.com:3478" },
+      { urls: "stun:freestun.net:3478" },
+      { urls: "turn:freestun.net:3478", username: "free", credential: "free" },
       { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:openrelay.metered.ca:3478", username: "openrelayproject", credential: "openrelayproject" },
       { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
       { urls: "turns:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
     ] } };
+    /* ---------------- খেলোয়াড়ের নাম + ইনভাইট লিংক ----------------
+       ওয়েবসাইট খুললেই প্রথমে নাম-গেট (#nameOv) আসে — নাম না লিখলে মেনুই খোলে না। নামটা এই সেশনের
+       মেমরিতেই থাকে: লাইভ লবিতে নিজের স্লটে, বন্ধুর স্ক্রিনে, আর লাইভ ম্যাচের স্কোরবোর্ডে দেখা যায়।
+       ইনভাইট লিংক: হোস্ট লবি থেকে লিংক কপি করে পাঠালে (?join=কোড) বন্ধু লিংক খুলে নাম লিখলেই
+       সরাসরি রুমে জয়েন হয়ে যায় — কোড টাইপ করার ভুল বা পুরনো কোডের ঝামেলা থাকে না। */
+    var playerName = "";
+    var pendingInvite = null;
+    var INVITE_BASE = "https://3d-badminton-bd.pages.dev/";
+    function inviteLinkFor(code) { return INVITE_BASE + "?join=" + encodeURIComponent(code || ""); }
+    (function readInviteLink() {
+      try {
+        var src = (location.search || "") + "&" + (location.hash || "");
+        var m = /join=([A-Za-z0-9\-]+)/.exec(src);
+        if (m) { var d = /(\d{4,6})/.exec(m[1]); if (d) pendingInvite = d[1]; }
+      } catch (e) {}
+    })();
+    if (pendingInvite) {
+      $("joinLiveCode").value = "BD-LIVE-" + pendingInvite;
+      var invNote = $("nameInviteNote");
+      invNote.style.display = "block";
+      invNote.textContent = "তুমি বন্ধুর ইনভাইট লিংক দিয়ে এসেছো — নাম লিখলেই সরাসরি বন্ধুর রুমে জয়েন হবে।";
+      $("btnNameGo").textContent = "নাম লিখে রুমে জয়েন করো";
+    }
+    function submitPlayerName() {
+      var v = String($("playerNameInput").value || "").trim();
+      if (v.length < 2) { $("nameMsg").textContent = "আগে তোমার নামটা লেখো (কমপক্ষে ২ অক্ষর)।"; try { $("playerNameInput").focus(); } catch (e) {} return; }
+      playerName = v.slice(0, 20);
+      $("nameMsg").textContent = "";
+      $("nameOv").className = "overlay";
+      $("menuOv").className = "overlay on";
+      $("menuGreet").textContent = "স্বাগতম, " + playerName + "! এই নামেই বন্ধুরা তোমাকে লাইভ লবিতে দেখবে।";
+      if (pendingInvite) {
+        var code = pendingInvite; pendingInvite = null;
+        joinLiveRoom(code);
+      }
+    }
+    $("btnNameGo").addEventListener("click", function () { audio(); submitPlayerName(); });
+    $("playerNameInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { audio(); submitPlayerName(); } });
+    $("btnChangeName").addEventListener("click", function () {
+      audio();
+      $("playerNameInput").value = playerName;
+      $("nameMsg").textContent = "";
+      $("menuOv").className = "overlay";
+      $("nameOv").className = "overlay on";
+      try { $("playerNameInput").focus(); } catch (e) {}
+    });
+    $("btnLobbyLink").addEventListener("click", function () {
+      var btn = $("btnLobbyLink");
+      if (lobby.role === "host" && !lobby.registered) { btn.textContent = "আগে সার্ভারে যুক্ত হোক…"; setTimeout(function () { btn.textContent = "ইনভাইট লিংক কপি করো"; }, 1400); return; }
+      var link = inviteLinkFor(lobby.code);
+      function done() { btn.textContent = "লিংক কপি হয়েছে ✓"; setTimeout(function () { btn.textContent = "ইনভাইট লিংক কপি করো"; }, 1600); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = link; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "লিংকটা নিচে দেওয়া আছে"; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, fallback);
+      else fallback();
+    });
     $("btnHostLive").addEventListener("click", function () {
       audio();
       if (typeof Peer === "undefined") { $("liveMsg").textContent = "PeerJS লোড হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করো।"; return; }
@@ -2448,7 +2543,11 @@
           lobbyMsg("রুম তৈরি ✓ — এই কোডটা বন্ধুকে পাঠাও। বন্ধু জয়েন করলেই এখানে দেখা যাবে।");
           updateLobbyUI();
         });
-        peer.on("connection", function (conn) { G.online.conn = conn; conn.on("open", function () { wireLiveConn(conn, true); }); });
+        peer.on("connection", function (conn) {
+          // গেস্ট রিট্রাই করলে একাধিক সংযোগ আসতে পারে — আগের অর্ধেক-খোলা সংযোগটা বন্ধ করে নতুনটাই নাও
+          try { if (G.online.conn && G.online.conn !== conn && !G.online.conn.open) G.online.conn.close(); } catch (e) {}
+          G.online.conn = conn; conn.on("open", function () { wireLiveConn(conn, true); });
+        });
         // ফোনে অ্যাপ বদলালে / স্ক্রিন বন্ধ হলে সার্ভারের সংযোগ ছিন্ন হতে পারে — নিজে নিজে আবার যুক্ত হও
         peer.on("disconnected", function () { try { peer.reconnect(); } catch (e) {} });
         peer.on("error", function (e) {
@@ -2468,38 +2567,47 @@
       }
       createHostPeer();
     });
-    $("btnJoinLive").addEventListener("click", function () {
-      audio();
+    /* গেস্ট জয়েন — একটা আলাদা ফাংশনে, যাতে জয়েন বাটন, ইনভাইট লিংক আর নাম-গেট তিন জায়গা থেকেই
+       একইভাবে জয়েন হয়। এই সংস্করণের মূল ফিক্স: আগের সংস্করণে একই Peer অবজেক্টে বারবার connect
+       চেষ্টা হতো — একবার WebRTC-র ICE অবস্থা "failed"-এ আটকে গেলে পরের সব চেষ্টাও একই আটকানো
+       অবস্থা নিয়েই শুরু হতো, তাই কোড ঠিক থাকলেও জয়েন হতো না। এখন ৫ আর ১০ নম্বর চেষ্টায় পুরোনো
+       Peer ফেলে দিয়ে একদম নতুন Peer বানানো হয় (নতুন ICE এজেন্ট, নতুন সিগন্যালিং) — সাথে বাড়তি
+       TURN রিলে তো আছেই (PEER_OPTS)। */
+    function joinLiveRoom(digits) {
       if (typeof Peer === "undefined") { $("liveMsg").textContent = "PeerJS লোড হয়নি — ইন্টারনেট চেক করো।"; return; }
-      var raw = String($("joinLiveCode").value || "").trim().toUpperCase();
-      var mm = /(\d{4,6})/.exec(raw);
-      if (!mm) { $("liveMsg").textContent = "লাইভ কোড ঠিক না — যেমন BD-LIVE-482913 লেখো।"; return; }
       leaveRoom(true);
-      var peer = new Peer(PEER_OPTS);
-      G.online = { role: "guest", peer: peer, conn: null }; G.isGuest = true;
+      G.isGuest = true;
       $("liveMsg").textContent = "";
-      openLobby("guest", "BD-LIVE-" + mm[1]);
-      var targetId = "bd-badminton-live-" + mm[1];
-      var tries = 0, retryTimer = null, attemptTimer = null, attemptSeq = 0;
+      openLobby("guest", "BD-LIVE-" + digits);
+      var targetId = "bd-badminton-live-" + digits;
+      var tries = 0, retryTimer = null, attemptTimer = null, attemptSeq = 0, peer = null, peerOpenTimer = null;
       function scheduleRetry() {
         if (!lobby.active || lobby.role !== "guest" || lobby.connected) return;
         attemptSeq++; // আগের ব্যর্থ চেষ্টা বাতিল — তার দেরিতে আসা ইভেন্ট যেন নতুন চেষ্টা নষ্ট না করে
         if (attemptTimer) { clearTimeout(attemptTimer); attemptTimer = null; }
-        if (tries >= 14) {
+        if (tries >= 16) {
           if (lobby.joinTimer) { clearTimeout(lobby.joinTimer); lobby.joinTimer = null; }
-          $("liveMsg").textContent = "জয়েন হয়নি — অনেকবার চেষ্টা করেও হোস্টের সাথে যুক্ত হওয়া যায়নি। হোস্টকে বলো রুমটা খোলা রেখে নতুন কোড পাঠাতে, তারপর আবার জয়েন করো।";
-          lobbyMsg("হোস্টের সাথে যুক্ত হওয়া যায়নি — হোস্ট রুম খুলেছে কিনা নিশ্চিত হয়ে রুম ছেড়ে আবার জয়েন করো।");
+          $("liveMsg").textContent = "জয়েন হয়নি — অনেকবার চেষ্টা করেও হোস্টের সাথে যুক্ত হওয়া যায়নি। হোস্টকে বলো রুমটা খোলা রেখে ইনভাইট লিংকটা পাঠাতে — লিংক দিয়ে জয়েন করাই সবচেয়ে নির্ভরযোগ্য।";
+          lobbyMsg("হোস্টের সাথে যুক্ত হওয়া যায়নি — হোস্ট রুম খুলেছে কিনা নিশ্চিত হয়ে রুম ছেড়ে আবার জয়েন করো, বা হোস্টের পাঠানো ইনভাইট লিংক দিয়ে ঢোকো।");
           return;
         }
         lobbyMsg("হোস্টের সাথে যুক্ত হওয়া যাচ্ছে না — আবার চেষ্টা হচ্ছে… (চেষ্টা " + (tries + 1) + ")");
         if (retryTimer) clearTimeout(retryTimer);
-        retryTimer = setTimeout(tryConnect, 2200);
+        retryTimer = setTimeout(function () {
+          if (!lobby.active || lobby.role !== "guest" || lobby.connected) return;
+          if (tries === 5 || tries === 10) {
+            // আটকে যাওয়া WebRTC অবস্থা থেকে বেরোতে পুরোনো Peer ফেলে নতুন Peer বানাও — 'open' এলেই tryConnect চলবে
+            try { if (peer) peer.destroy(); } catch (e) {}
+            makePeer();
+          } else tryConnect();
+        }, 2200);
       }
       function tryConnect() {
-        if (!lobby.active || lobby.role !== "guest" || lobby.connected) return;
+        if (!lobby.active || lobby.role !== "guest" || lobby.connected || !peer || peer.destroyed) return;
         tries++;
         var myAttempt = ++attemptSeq;
-        var conn = peer.connect(targetId, { reliable: true });
+        var conn;
+        try { conn = peer.connect(targetId, { reliable: true }); } catch (e) { scheduleRetry(); return; }
         G.online.conn = conn;
         var opened = false;
         function fail() {
@@ -2507,33 +2615,49 @@
           try { conn.close(); } catch (e) {}
           scheduleRetry();
         }
-        // আগের সংস্করণের আসল গণ্ডগোল: PC (Wi-Fi) ↔ মোবাইল (মোবাইল ডেটা) আলাদা নেটওয়ার্কে WebRTC-র পথ (ICE)
-        // তৈরি না হলে conn-এর 'open'ও আসে না, কোনো error-ও আসে না — গেস্ট চিরকাল স্পিনারেই আটকে থাকত, রিট্রাইও হতো না।
-        // তাই প্রতি চেষ্টায় ৮ সেকেন্ডের টাইমআউট + ICE অবস্থা দেখা: পথ তৈরি না হলে চেষ্টা বাতিল করে আবার চেষ্টা (TURN রিলেসহ)।
+        // PC (Wi-Fi) ↔ মোবাইল (মোবাইল ডেটা) আলাদা নেটওয়ার্কে WebRTC-র পথ (ICE) তৈরি না হলে conn-এর 'open'ও
+        // আসে না, কোনো error-ও আসে না — তাই প্রতি চেষ্টায় ৮ সেকেন্ডের টাইমআউট + ICE অবস্থা দেখে ব্যর্থ চেষ্টা বাতিল।
         attemptTimer = setTimeout(fail, 8000);
         conn.on("open", function () {
           if (myAttempt !== attemptSeq) { try { conn.close(); } catch (e) {} return; }
           opened = true;
           if (attemptTimer) { clearTimeout(attemptTimer); attemptTimer = null; }
           if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
-          lobby.connected = true; wireLiveConn(conn, false); conn.send({ t: "hello" }); setOnlineStatus("হোস্টের সাথে যুক্ত — লবি খুলছে…");
+          lobby.connected = true; wireLiveConn(conn, false); conn.send({ t: "hello", name: playerName }); setOnlineStatus("হোস্টের সাথে যুক্ত — লবি খুলছে…");
         });
         conn.on("error", function () { fail(); });
         conn.on("iceStateChanged", function (st) { if (st === "disconnected" || st === "failed" || st === "closed") fail(); });
       }
-      peer.on("open", function () { tryConnect(); });
-      peer.on("disconnected", function () { try { peer.reconnect(); } catch (e) {} });
-      peer.on("error", function (e) {
-        var t = (e && e.type) || "error";
-        // peer-unavailable মানে হোস্টের রুমটা এই মুহূর্তে সার্ভারে নেই — হোস্ট একটু দেরিতে রুম খুলতে পারে,
-        // বা তার সংযোগ একটু কেটে গেছে। একবারে হাল না ছেড়ে নিজে নিজে কয়েকবার আবার চেষ্টা করো।
-        if ((t === "peer-unavailable" || t === "network") && lobby.active && lobby.role === "guest" && !lobby.connected) { scheduleRetry(); return; }
-        $("liveMsg").textContent = "জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো, হোস্ট রুম খোলা আছে কিনা দেখো।";
-        if (lobby.active) lobbyMsg("জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো।");
-      });
+      function makePeer() {
+        peer = new Peer(PEER_OPTS);
+        G.online = { role: "guest", peer: peer, conn: null };
+        var openedPeer = false;
+        peer.on("open", function () { openedPeer = true; tryConnect(); });
+        peer.on("disconnected", function () { try { peer.reconnect(); } catch (e) {} });
+        peer.on("error", function (e) {
+          var t = (e && e.type) || "error";
+          // peer-unavailable মানে হোস্টের রুমটা এই মুহূর্তে সার্ভারে নেই — হোস্ট একটু দেরিতে রুম খুলতে পারে,
+          // বা তার সংযোগ একটু কেটে গেছে। একবারে হাল না ছেড়ে নিজে নিজে কয়েকবার আবার চেষ্টা করো।
+          if ((t === "peer-unavailable" || t === "network") && lobby.active && lobby.role === "guest" && !lobby.connected) { scheduleRetry(); return; }
+          if (t === "browser-incompatible") { if (lobby.active) lobbyMsg("এই ব্রাউজারে লাইভ খেলা চলবে না — Chrome দিয়ে খোলো।"); return; }
+          $("liveMsg").textContent = "জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো, হোস্ট রুম খোলা আছে কিনা দেখো।";
+          if (lobby.active) lobbyMsg("জয়েন হয়নি (" + t + ") — কোড আর ইন্টারনেট চেক করো।");
+        });
+        // সার্ভারের সাথেই সংযোগ না হলে ('open' না এলে) সেটাও ব্যর্থ চেষ্টা ধরে আবার চেষ্টা
+        if (peerOpenTimer) clearTimeout(peerOpenTimer);
+        peerOpenTimer = setTimeout(function () { if (!openedPeer && lobby.active && lobby.role === "guest" && !lobby.connected) scheduleRetry(); }, 10000);
+      }
+      makePeer();
       lobby.joinTimer = setTimeout(function () {
         if (lobby.active && !lobby.connected) lobbyMsg("এখনো যুক্ত হয়নি — নিজে নিজে চেষ্টা চলছে। হোস্টের লবি স্ক্রিনটা খোলা আছে তো? হোস্টকে বলো রুমটা খোলা রাখতে।");
       }, 60000);
+    }
+    $("btnJoinLive").addEventListener("click", function () {
+      audio();
+      var raw = String($("joinLiveCode").value || "").trim().toUpperCase();
+      var mm = /(\d{4,6})/.exec(raw);
+      if (!mm) { $("liveMsg").textContent = "লাইভ কোড ঠিক না — যেমন BD-LIVE-482913 লেখো।"; return; }
+      joinLiveRoom(mm[1]);
     });
     // ট্যাব/অ্যাপ থেকে ফিরে এলে ছিন্ন সার্ভার-সংযোগ নিজে নিজে আবার জোড়া লাগাও (কোড শেয়ার করতে অ্যাপ বদলালেই আগের সংস্করণে রুম মরে যেত)
     document.addEventListener("visibilitychange", function () {
