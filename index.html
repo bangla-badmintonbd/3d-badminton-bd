@@ -2534,9 +2534,159 @@
         g.fillStyle = "#f42a41"; g.beginPath(); g.arc(29, 34, 6.5, 0, Math.PI * 2); g.fill();
       });
     }
+    /* ================= র‍্যাকেটের আসল ডিজাইন সিস্টেম =================
+       আগের সমস্যা: সব র‍্যাকেটের 3D মডেল ছিল একই আকৃতির — শুধু রং বদলাত, তাই সব
+       ডিজাইন একরকম লাগত। এখন buildRacket3D প্রতিটা ডিজাইন আলাদাভাবে বানায়:
+       মাথার আকৃতি (oval/iso/aero/compact), ফ্রেমের গায়ে আঁকা প্যাটার্ন (ক্যানভাস
+       টেক্সচার), শ্যাফটের দৈর্ঘ্য ও ব্যান্ড, স্ট্রিংয়ের রং আর মাঝখানে স্টেনসিল
+       লোগো, গ্রিপে প্যাঁচানো মোড়কের টেক্সচার। মাঠের র‍্যাকেট, স্টুডিও প্রিভিউ
+       আর ফার্স্ট-পারসন ভিউ — তিনটেই এই একই বিল্ডার ব্যবহার করে। */
+    function rkCss(hex) { return "#" + (hex || 0).toString(16).padStart(6, "0"); }
+    function rkShade(hex, f) {
+      var r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255;
+      if (f <= 1) { r *= f; g *= f; b *= f; } else { r += (255 - r) * (f - 1); g += (255 - g) * (f - 1); b += (255 - b) * (f - 1); }
+      return "rgb(" + Math.round(r) + "," + Math.round(g) + "," + Math.round(b) + ")";
+    }
+    function racketFrameTexture(colA, colB, pat) {
+      return textTexture(256, 64, function (g, w, h) {
+        g.fillStyle = rkCss(colA); g.fillRect(0, 0, w, h);
+        var B = rkCss(colB);
+        if (pat === "solid") {
+          var sg = g.createLinearGradient(0, 0, 0, h);
+          sg.addColorStop(0, "rgba(255,255,255,0.16)"); sg.addColorStop(0.5, "rgba(255,255,255,0)"); sg.addColorStop(1, "rgba(0,0,0,0.18)");
+          g.fillStyle = sg; g.fillRect(0, 0, w, h);
+        } else if (pat === "carbon") {
+          g.fillStyle = "rgba(0,0,0,0.5)";
+          for (var cy = 0; cy < h; cy += 16) for (var cx = ((cy / 16) % 2) * 16; cx < w; cx += 32) g.fillRect(cx, cy, 16, 16);
+          g.fillStyle = "rgba(255,255,255,0.07)";
+          for (var cy2 = 8; cy2 < h; cy2 += 16) for (var cx2 = ((cy2 / 16) % 2) * 16 + 8; cx2 < w; cx2 += 32) g.fillRect(cx2, cy2, 8, 8);
+          g.fillStyle = B; g.fillRect(0, 0, 10, h); g.fillRect(w - 10, 0, 10, h);
+        } else if (pat === "bands") {
+          g.fillStyle = B;
+          for (var bx = 20; bx < w; bx += 64) g.fillRect(bx, 0, 22, h);
+          g.fillStyle = "rgba(255,255,255,0.55)";
+          for (var bx2 = 42; bx2 < w; bx2 += 64) g.fillRect(bx2, 0, 3, h);
+        } else if (pat === "slash") {
+          g.fillStyle = B; g.save(); g.translate(w / 2, h / 2); g.rotate(-0.55);
+          for (var sx = -w; sx < w; sx += 74) g.fillRect(sx, -h * 1.6, 30, h * 3.2);
+          g.restore();
+          g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(0, 0, w, 5);
+        } else if (pat === "tiger") {
+          g.fillStyle = "rgba(8,8,10,0.62)"; g.save(); g.translate(w / 2, h / 2); g.rotate(-0.5);
+          for (var tx = -w; tx < w; tx += 36) g.fillRect(tx, -h * 1.6, 13, h * 3.2);
+          g.restore();
+        } else if (pat === "gradient") {
+          var gr = g.createLinearGradient(0, 0, w, 0);
+          gr.addColorStop(0, rkCss(colA)); gr.addColorStop(0.5, B); gr.addColorStop(1, rkCss(colA));
+          g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        } else if (pat === "rainbow") {
+          var rg = g.createLinearGradient(0, 0, w, 0);
+          ["#f42a41", "#ff7f11", "#ffc72c", "#0a8a4e", "#1e6fd0", "#6a2fb3", "#f42a41"].forEach(function (c, i, a) { rg.addColorStop(i / (a.length - 1), c); });
+          g.fillStyle = rg; g.fillRect(0, 0, w, h);
+        } else if (pat === "dots") {
+          g.fillStyle = B;
+          for (var dy = 10; dy < h; dy += 22) for (var dx = (dy % 44 < 22 ? 8 : 19); dx < w; dx += 22) { g.beginPath(); g.arc(dx, dy, 5, 0, Math.PI * 2); g.fill(); }
+        } else if (pat === "check") {
+          g.fillStyle = B; g.globalAlpha = 0.55;
+          for (var ky = 0; ky < h; ky += 21) for (var kx = ((ky / 21) % 2) * 21; kx < w; kx += 42) g.fillRect(kx, ky, 21, 21);
+          g.globalAlpha = 1;
+        } else if (pat === "camo") {
+          g.fillStyle = B;
+          [[22, 22, 20], [70, 14, 15], [118, 36, 22], [168, 18, 16], [214, 40, 20], [48, 48, 16], [140, 54, 15], [238, 12, 13]].forEach(function (b) {
+            g.beginPath(); g.ellipse(b[0], b[1], b[2], b[2] * 0.6, b[0], 0, Math.PI * 2); g.fill();
+          });
+          g.fillStyle = "rgba(0,0,0,0.35)";
+          [[94, 44, 12], [190, 52, 11], [10, 50, 10]].forEach(function (b2) {
+            g.beginPath(); g.ellipse(b2[0], b2[1], b2[2], b2[2] * 0.6, b2[1], 0, Math.PI * 2); g.fill();
+          });
+        } else if (pat === "flame") {
+          g.fillStyle = B;
+          for (var fx = 2; fx < w; fx += 26) {
+            g.beginPath();
+            g.moveTo(fx, h); g.quadraticCurveTo(fx + 3, h * 0.5, fx + 10, h * 0.26);
+            g.quadraticCurveTo(fx + 14, h * 0.5, fx + 17, h * 0.68);
+            g.quadraticCurveTo(fx + 19, h * 0.84, fx + 22, h);
+            g.closePath(); g.fill();
+          }
+          g.fillStyle = "rgba(255,255,255,0.5)";
+          for (var fx2 = 8; fx2 < w; fx2 += 26) {
+            g.beginPath();
+            g.moveTo(fx2, h); g.quadraticCurveTo(fx2 + 2, h * 0.66, fx2 + 6, h * 0.52);
+            g.quadraticCurveTo(fx2 + 9, h * 0.68, fx2 + 11, h);
+            g.closePath(); g.fill();
+          }
+        } else if (pat === "wave") {
+          g.strokeStyle = B; g.lineWidth = 8;
+          [14, 32, 50].forEach(function (wy) {
+            g.beginPath();
+            for (var wx = 0; wx <= w; wx += 8) { var yy = wy + Math.sin(wx / 22) * 5; if (wx === 0) g.moveTo(wx, yy); else g.lineTo(wx, yy); }
+            g.stroke();
+          });
+        }
+      });
+    }
+    function racketStringTexture(strCol, accent, logo) {
+      return textTexture(128, 128, function (g, w, h) {
+        g.clearRect(0, 0, w, h);
+        g.strokeStyle = rkShade(strCol, 1); g.globalAlpha = 0.9; g.lineWidth = 1.4;
+        for (var i = 7; i < w; i += 10) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+        g.globalAlpha = 0.95; g.strokeStyle = rkCss(accent); g.fillStyle = rkCss(accent);
+        var cx = w / 2, cy = h / 2;
+        if (logo === "circle") { g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, 13, 0, Math.PI * 2); g.stroke(); }
+        else if (logo === "diamond") { g.beginPath(); g.moveTo(cx, cy - 15); g.lineTo(cx + 11, cy); g.lineTo(cx, cy + 15); g.lineTo(cx - 11, cy); g.closePath(); g.fill(); }
+        else if (logo === "star") {
+          g.beginPath();
+          for (var s = 0; s < 10; s++) { var rr = s % 2 ? 6.5 : 15, aa = -Math.PI / 2 + s * Math.PI / 5; var px = cx + Math.cos(aa) * rr, py = cy + Math.sin(aa) * rr; if (s === 0) g.moveTo(px, py); else g.lineTo(px, py); }
+          g.closePath(); g.fill();
+        }
+        else if (logo === "bolt") { g.beginPath(); g.moveTo(cx + 4, cy - 16); g.lineTo(cx - 8, cy + 3); g.lineTo(cx - 1, cy + 3); g.lineTo(cx - 4, cy + 16); g.lineTo(cx + 8, cy - 3); g.lineTo(cx + 1, cy - 3); g.closePath(); g.fill(); }
+        else if (logo === "x") { g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(cx - 10, cy - 10); g.lineTo(cx + 10, cy + 10); g.moveTo(cx + 10, cy - 10); g.lineTo(cx - 10, cy + 10); g.stroke(); }
+      });
+    }
+    var R_HEADS = {
+      oval: { R: 0.155, tube: 0.013, sx: 1, sy: 1.22 },
+      iso: { R: 0.158, tube: 0.0145, sx: 1.09, sy: 1.13 },
+      aero: { R: 0.152, tube: 0.0115, sx: 0.93, sy: 1.3 },
+      compact: { R: 0.14, tube: 0.0125, sx: 0.97, sy: 1.14 }
+    };
+    function buildRacket3D(colA, colB, grip, design) {
+      design = design || {};
+      var hd = R_HEADS[design.head] || R_HEADS.oval;
+      var g = new THREE.Group();
+      var gripCol = grip != null ? grip : 0x23272c;
+      var gripTex = textTexture(64, 64, function (ctx, w, h) {
+        ctx.fillStyle = rkCss(gripCol); ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(0,0,0,0.38)"; ctx.lineWidth = 5;
+        for (var gy = -h; gy < h * 2; gy += 13) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy + 20); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(255,255,255,0.10)"; ctx.lineWidth = 2;
+        for (var gy2 = -h + 5; gy2 < h * 2; gy2 += 13) { ctx.beginPath(); ctx.moveTo(0, gy2); ctx.lineTo(w, gy2 + 20); ctx.stroke(); }
+      });
+      gripTex.wrapS = gripTex.wrapT = THREE.RepeatWrapping; gripTex.repeat.set(2, 2);
+      var handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.3, 10), new THREE.MeshStandardMaterial({ map: gripTex, roughness: 0.9 }));
+      handle.position.y = -0.12; handle.castShadow = true; g.add(handle);
+      g.add(cyl(0.0215, 0.0215, 0.024, mat(colA, 0.4, 0.3), 0, -0.278, 0, 10));
+      var shaftH = 0.3 + ((design.shaft || 1) - 1) * 0.5;
+      var shaftTex = textTexture(128, 32, function (ctx, w, h) {
+        ctx.fillStyle = rkCss(colB); ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = rkCss(colA); ctx.fillRect(0, 0, w, 6); ctx.fillRect(0, h - 6, w, 6);
+        ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.fillRect(0, 8, w, 2); ctx.fillRect(0, h - 10, w, 2);
+      });
+      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, shaftH, 8), new THREE.MeshStandardMaterial({ map: shaftTex, roughness: 0.35, metalness: 0.4 }));
+      shaft.position.y = 0.03 + shaftH / 2; shaft.castShadow = true; g.add(shaft);
+      g.add(cyl(0.0125, 0.0125, 0.055, mat(colA, 0.35, 0.4), 0, 0.035 + shaftH, 0, 8));
+      var frame = new THREE.Mesh(new THREE.TorusGeometry(hd.R, hd.tube, 10, 36),
+        new THREE.MeshStandardMaterial({ map: racketFrameTexture(colA, colB, design.pat || "solid"), roughness: 0.32, metalness: 0.45 }));
+      var frameY = 0.01 + shaftH + hd.R * hd.sy;
+      frame.scale.set(hd.sx, hd.sy, 1); frame.position.y = frameY; frame.castShadow = true; g.add(frame);
+      var strings = new THREE.Mesh(new THREE.CircleGeometry(hd.R - 0.007, 28),
+        new THREE.MeshStandardMaterial({ map: racketStringTexture(design.str != null ? design.str : 0xf5f5f5, colB, design.logo || "none"), transparent: true, side: THREE.DoubleSide, roughness: 0.6, alphaTest: 0.05, depthWrite: false }));
+      strings.scale.set(hd.sx, hd.sy, 1); strings.position.y = frameY; strings.renderOrder = 3; g.add(strings);
+      g.userData.headMesh = frame;
+      return g;
+    }
     function spawnPlayer(idx, facing, skin) {
       var c = CHARACTERS[idx];
-      var p = makePlayer({ skin: (skin && skin.skin != null) ? skin.skin : c.skin, jersey: (skin && skin.jersey != null) ? skin.jersey : c.jersey, shorts: (skin && skin.shorts != null) ? skin.shorts : c.shorts, band: (skin && skin.band != null) ? skin.band : c.band, num: (skin && skin.num) ? skin.num : c.num, facing: facing, pattern: (skin && skin.pattern) ? skin.pattern : c.pattern, hairStyle: (skin && skin.hairStyle) ? skin.hairStyle : c.hair, hairColor: (skin && skin.hairColor != null) ? skin.hairColor : c.hairColor, shoe: (skin && skin.shoe != null) ? skin.shoe : c.shoe, skirt: c.skirt, scale: c.scale, racketCol: skin ? skin.racketCol : null, racketCol2: skin ? skin.racketCol2 : null, racketGrip: skin ? skin.racketGrip : null, jname: (skin && skin.jname) ? skin.jname : c.name, beard: (skin && skin.beard != null) ? skin.beard : (c.beard || "none"), smile: skin ? !!skin.smile : false, height: skin ? skin.height : null, build: skin ? skin.build : null, eyeScale: skin && skin.eye ? ({ small: 0.78, big: 1.32 })[skin.eye] || 1 : 1, eyeColor: skin ? skin.eyeColor : null, browStyle: skin ? skin.brow : null, noseScale: skin && skin.nose ? ({ small: 0.78, big: 1.3 })[skin.nose] || 1 : 1, lipColor: skin ? skin.lip : null });
+      var p = makePlayer({ skin: (skin && skin.skin != null) ? skin.skin : c.skin, jersey: (skin && skin.jersey != null) ? skin.jersey : c.jersey, shorts: (skin && skin.shorts != null) ? skin.shorts : c.shorts, band: (skin && skin.band != null) ? skin.band : c.band, num: (skin && skin.num) ? skin.num : c.num, facing: facing, pattern: (skin && skin.pattern) ? skin.pattern : c.pattern, hairStyle: (skin && skin.hairStyle) ? skin.hairStyle : c.hair, hairColor: (skin && skin.hairColor != null) ? skin.hairColor : c.hairColor, shoe: (skin && skin.shoe != null) ? skin.shoe : c.shoe, skirt: c.skirt, scale: c.scale, racketCol: skin ? skin.racketCol : null, racketCol2: skin ? skin.racketCol2 : null, racketGrip: skin ? skin.racketGrip : null, racketDesign: skin ? skin.racketDesign : null, jname: (skin && skin.jname) ? skin.jname : c.name, beard: (skin && skin.beard != null) ? skin.beard : (c.beard || "none"), smile: skin ? !!skin.smile : false, height: skin ? skin.height : null, build: skin ? skin.build : null, eyeScale: skin && skin.eye ? ({ small: 0.78, big: 1.32 })[skin.eye] || 1 : 1, eyeColor: skin ? skin.eyeColor : null, browStyle: skin ? skin.brow : null, noseScale: skin && skin.nose ? ({ small: 0.78, big: 1.3 })[skin.nose] || 1 : 1, lipColor: skin ? skin.lip : null });
       p.charIdx = idx;
       /* Step 19 — পরে থাকা র‍্যাকেট/জার্সির স্ট্যাট বোনাস (গতি/কন্ট্রোল) চরিত্রের নিজের স্ট্যাটের সাথে যোগ হয়;
          প্যানেলের প্রিমিয়াম চরিত্র পরে থাকলে তার নিজের স্ট্যাটসই মূল হিসাব (statOverride) */
@@ -2748,22 +2898,18 @@
       });
       armL.rotation.z = 0.25; armR.rotation.z = -0.3; foreL.rotation.x = -0.5; foreR.rotation.x = -0.7;
 
-      // র‍্যাকেট (ডান হাতে) — Step 19: প্রতিটা র‍্যাকেটের আলাদা ডিজাইন: ফ্রেমের রং, শ্যাফটের
-      // আলাদা রং, গ্রিপের রং আর টি-জয়েন্টে অ্যাকসেন্ট রিং — শপের ডিজাইন মাঠেও চোখে পড়ে
-      var racket = new THREE.Group();
+      // র‍্যাকেট (ডান হাতে) — এখন buildRacket3D দিয়ে তৈরি: প্রতিটা র‍্যাকেটের আলাদা
+      // মাথার আকৃতি, ফ্রেমের প্যাটার্ন, স্ট্রিংয়ের রং + স্টেনসিল লোগো, শ্যাফটের দৈর্ঘ্য
+      // আর গ্রিপের মোড়ক — শপে যেমন দেখা যায়, মাঠেও হাতে ঠিক সেটাই থাকে।
+      // প্রতিপক্ষের (স্কিন ছাড়া) র‍্যাকেটেও জার্সি নম্বর অনুযায়ী আলাদা ডিজাইন আসে।
       var rkCol2 = cfg.racketCol2 != null ? cfg.racketCol2 : 0x9aa4ab;
-      var handle = cyl(0.016, 0.018, 0.3, cfg.racketGrip != null ? mat(cfg.racketGrip, 0.6) : dark, 0, -0.12, 0, 8); racket.add(handle);
-      var shaft = cyl(0.007, 0.007, 0.3, mat(rkCol2, 0.35, 0.4), 0, 0.18, 0, 8); racket.add(shaft);
-      var tj = cyl(0.012, 0.012, 0.055, mat(rkCol2, 0.35, 0.4), 0, 0.335, 0, 8); racket.add(tj);
-      var frame = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.013, 8, 28), mat(cfg.racketCol != null ? cfg.racketCol : cfg.jersey, 0.35, 0.4));
-      frame.scale.y = 1.22; frame.position.y = 0.5; frame.castShadow = true; racket.add(frame);
-      var stringTex = textTexture(128, 128, function (ctx, w, h) {
-        ctx.clearRect(0, 0, w, h); ctx.strokeStyle = "rgba(240,240,240,0.85)"; ctx.lineWidth = 1.5;
-        for (var i = 8; i < w; i += 11) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke(); }
-      });
-      var strings = new THREE.Mesh(new THREE.CircleGeometry(0.148, 24),
-        new THREE.MeshStandardMaterial({ map: stringTex, transparent: true, side: THREE.DoubleSide, roughness: 0.6, alphaTest: 0.05, depthWrite: false }));
-      strings.scale.y = 1.22; strings.position.y = 0.5; strings.renderOrder = 3; racket.add(strings);
+      var rDesign = cfg.racketDesign;
+      if (!rDesign) {
+        var dn = parseInt(cfg.num, 10) || 0;
+        rDesign = { head: ["oval", "iso", "aero", "compact"][dn % 4], pat: ["slash", "bands", "wave", "dots"][(dn + 1) % 4], str: 0xf5f5f5, logo: ["circle", "star", "bolt", "diamond"][dn % 4], shaft: 1 };
+      }
+      var racket = buildRacket3D(cfg.racketCol != null ? cfg.racketCol : cfg.jersey, rkCol2, cfg.racketGrip, rDesign);
+      var frame = racket.userData.headMesh;
       racket.position.set(0, -0.4, 0.02); racket.rotation.x = 0.5;
       foreR.add(racket);
 
@@ -2956,6 +3102,33 @@
       { name: "ডায়মন্ড এলিট", price: 2500, freeLv: 99, col: 0xeaf6ff, col2: 0x9adfff, grip: 0x2a3d4d, pow: 1.2, spd: 0.26, ctl: 0.08, prem: true, desc: "হীরার ঝলকের সবচেয়ে দামি ফ্রেম" },
       { name: "বিডি চ্যাম্পিয়ন", price: 1800, freeLv: 99, col: 0x006a4e, col2: 0xf42a41, grip: 0x0b2c1c, pow: 1.21, spd: 0.2, ctl: 0.07, prem: true, desc: "সবুজ-লাল জাতীয় গর্বের প্রিমিয়াম ফ্রেম" }
     ];
+    /* আসল জীবনের মতো আলাদা ডিজাইন — শুধু রং বদলালেই ডিজাইন আলাদা হয় না, তাই প্রতিটা
+       র‍্যাকেটের এখন আলাদা: head = মাথার আকৃতি (oval ডিম্বাকার / iso চারকোনা-চওড়া /
+       aero সরু-লম্বা অ্যারো / compact ছোট মাথা), pat = ফ্রেমের গায়ের প্যাটার্ন
+       (solid/slash/bands/gradient/rainbow/camo/flame/dots/check/tiger/wave/carbon),
+       str = স্ট্রিংয়ের রং, logo = স্ট্রিংয়ের মাঝে স্টেনসিল লোগো, shaft = শ্যাফটের
+       দৈর্ঘ্যের গুণক (লম্বা শ্যাফট = পাওয়ার র‍্যাকেট, ছোট = স্পিড র‍্যাকেট)।
+       এই ডিজাইনই 3D মডেলে, ফার্স্ট-পারসন ভিউয়ে, স্টুডিও প্রিভিউয়ে আর শপের
+       থাম্বনেইলে — সব জায়গায় হুবহু একইভাবে দেখা যায়। */
+    var R_DESIGN = [
+      ["oval", "solid", 0xf5f5f5, "none", 1], ["iso", "carbon", 0xeaf6ff, "circle", 1],
+      ["oval", "bands", 0xfff3c4, "diamond", 1.12], ["aero", "slash", 0xf5f9ff, "bolt", 0.94],
+      ["oval", "flame", 0xfff5f0, "bolt", 1.05], ["compact", "slash", 0xe4ffe9, "x", 0.96],
+      ["iso", "wave", 0xf1e6ff, "bolt", 1], ["oval", "solid", 0x2b2f36, "circle", 1.05],
+      ["aero", "slash", 0xffffff, "star", 0.94], ["oval", "flame", 0xfff8ee, "star", 1.05],
+      ["compact", "bands", 0xf2fffc, "diamond", 0.96], ["oval", "dots", 0xfff0f6, "circle", 1],
+      ["iso", "gradient", 0xf4f9ff, "star", 1], ["oval", "bands", 0xfff1e0, "diamond", 1.12],
+      ["iso", "dots", 0xd6ecff, "star", 1], ["oval", "gradient", 0xfff6e6, "circle", 1.02],
+      ["oval", "bands", 0xeafff2, "diamond", 1.05], ["iso", "slash", 0xffffff, "x", 1.02],
+      ["aero", "wave", 0xeaf7ff, "bolt", 0.94], ["oval", "camo", 0xfbf3dd, "circle", 1],
+      ["iso", "check", 0xd9fbff, "x", 1], ["oval", "flame", 0xffeeda, "star", 1.12],
+      ["iso", "dots", 0xeee6ff, "star", 1], ["oval", "bands", 0xfff6cf, "diamond", 1.12],
+      ["aero", "gradient", 0xeafcff, "star", 0.94], ["oval", "slash", 0x3a0d12, "x", 1.05],
+      ["iso", "rainbow", 0xffffff, "circle", 1], ["oval", "tiger", 0xfff6ea, "diamond", 1.05],
+      ["compact", "wave", 0xe2fffa, "circle", 0.96], ["iso", "bands", 0xfff8dc, "star", 1.12],
+      ["iso", "check", 0xf2fbff, "diamond", 1], ["oval", "slash", 0xffffff, "circle", 1.05]
+    ];
+    RACKETS.forEach(function (r, i) { var d = R_DESIGN[i]; if (d) { r.head = d[0]; r.pat = d[1]; r.str = d[2]; r.logo = d[3]; r.shaft = d[4]; } });
     var JERSEYS = [
       { name: "চরিত্রের নিজের জার্সি", price: 0, freeLv: 1, jersey: null, band: null, desc: "ডিফল্ট রং" },
       { name: "নীল স্ট্রাইপ জার্সি", price: 120, freeLv: 2, jersey: 0x14467c, band: 0xffc72c, shorts: 0x0d2438, pattern: "stripes", desc: "নীল + হলুদ ব্যান্ড" },
@@ -3170,11 +3343,13 @@
       appId: "1:1050965313224:web:ce83b988fb14882b1e87fd",
       measurementId: "G-4Q4PP4TDB8"
     };
-    /* কনফিগে databaseURL ছিল না — ডিফল্ট (us-central1) ঠিকানা আগে, তারপর অন্য রিজিয়নগুলো
-       একে একে যাচাই করা হয়; যেটা সাড়া দেয় (সফল বা PERMISSION_DENIED) সেটাই আসল ডাটাবেস। */
+    /* কনফিগে databaseURL ছিল না — ডাটাবেসটা আসলে asia-southeast1 রিজিয়নে আছে (সরাসরি
+       যাচাই করে জানা), তাই ওই ঠিকানাটাই সবার আগে: গেম সাথে সাথে আসল ডাটাবেসে যুক্ত হয়,
+       ইউজারের ডেটা (প্রোফাইল/কয়েন/কেনাকাটা) ঠিক জায়গায় লেখা হয় — প্যানেলও একই
+       ডাটাবেস থেকে পড়ে। বাকি দুটো ঠিকানা ফলব্যাক হিসেবে রইল। */
     var FB_DB_URLS = [
-      "https://d-badminton-bd-default-rtdb.firebaseio.com",
       "https://d-badminton-bd-default-rtdb.asia-southeast1.firebasedatabase.app",
+      "https://d-badminton-bd-default-rtdb.firebaseio.com",
       "https://d-badminton-bd-default-rtdb.europe-west1.firebasedatabase.app"
     ];
     var fbApp = null, fbAuth = null, fdb = null, fbUser = null, fbDbUrl = "";
@@ -3386,6 +3561,24 @@
       if (p === "neon" || p === "wave") return "hoops";
       if (p === "galaxy") return "sash";
       return "solid";
+    }
+    /* প্যানেলের র‍্যাকেট-আইটেম → পুরো র‍্যাকেট ডিজাইন (মাথার আকৃতি/প্যাটার্ন/স্ট্রিং/লোগো)।
+       প্যানেল আইটেমে head/logo/str আলাদা করে থাকলে সেটাই, না থাকলে প্যাটার্ন থেকে
+       প্যাটার্ন-রূপ আর আইটেমের আইডি থেকে নির্দিষ্ট (deterministic) আকৃতি/লোগো ঠিক হয় —
+       তাই প্যানেলের প্রতিটা র‍্যাকেট গেমে আলাদা ডিজাইনেই দেখা যায়, সব একরকম না। */
+    function panelRacketDesign(id, it) {
+      var p = panelPattern(it && it.pattern);
+      var patMap = { stripes: "bands", hoops: "bands", sash: "slash", solid: "solid", dots: "dots", check: "check", gradient: "gradient", camo: "camo", flame: "flame" };
+      var h = 0, s = String(id || "");
+      for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      var heads = ["oval", "iso", "aero", "compact"], logos = ["circle", "star", "bolt", "diamond", "x"];
+      return {
+        head: (it && heads.indexOf(it.head) >= 0) ? it.head : heads[h % 4],
+        pat: patMap[p] || "solid",
+        str: (it && it.str) ? panelHex(it.str, 0xf5f5f5) : 0xf5f5f5,
+        logo: (it && logos.indexOf(it.logo) >= 0) ? it.logo : logos[(h >> 3) % 5],
+        shaft: 1
+      };
     }
     /* প্যানেলের ফিল্ড-আইটেম → গেমের কোন প্রিমিয়াম মাঠ খুলবে (নাম/প্যাটার্ন দেখে মিলিয়ে) */
     function panelFieldVenue(it) {
@@ -3706,7 +3899,7 @@
     setTimeout(function () { fbInit(null); }, 1800);
     function p1Skin() {
       var j = JERSEYS[PROF.jersey] || JERSEYS[0], r = RACKETS[PROF.racket] || RACKETS[0];
-      var sk = { jersey: j.jersey, band: j.band, shorts: (j.shorts != null ? j.shorts : null), pattern: j.pattern || null, racketCol: r.col, racketCol2: r.col2, racketGrip: r.grip, powMul: r.pow, spdAdd: (r.spd || 0) + (j.spd || 0), ctlAdd: (r.ctl || 0) + (j.ctl || 0), jname: (typeof playerName !== "undefined" && playerName) ? playerName : null };
+      var sk = { jersey: j.jersey, band: j.band, shorts: (j.shorts != null ? j.shorts : null), pattern: j.pattern || null, racketCol: r.col, racketCol2: r.col2, racketGrip: r.grip, racketDesign: { head: r.head, pat: r.pat, str: r.str, logo: r.logo, shaft: r.shaft }, powMul: r.pow, spdAdd: (r.spd || 0) + (j.spd || 0), ctlAdd: (r.ctl || 0) + (j.ctl || 0), jname: (typeof playerName !== "undefined" && playerName) ? playerName : null };
       /* Step 19 — প্যানেল ক্যাটালগের পরে-থাকা আইটেম সবার উপরে: র‍্যাকেটের রং/স্ট্যাটস,
          জার্সির দেশের রং/প্যাটার্ন/বোনাস, আর প্রিমিয়াম চরিত্রের নিজের স্ট্যাটস (০–১০০
          স্কেল থেকে গেমের স্কেলে বদলে)। কেনা না থাকলে বা আইটেম বন্ধ থাকলে প্রযোজ্য না। */
@@ -3732,6 +3925,7 @@
       }
       if (PROF.panelRacket && PANEL_OWNED[PROF.panelRacket] && (pIt = panelItem(PROF.panelRacket)) && pIt.type === "racket") {
         sk.racketCol = panelHex(pIt.colorA, sk.racketCol); sk.racketCol2 = panelHex(pIt.colorB, sk.racketCol2); sk.racketGrip = panelHex(pIt.grip || pIt.colorC, 0x14181c);
+        sk.racketDesign = panelRacketDesign(PROF.panelRacket, pIt);
         sk.powMul = 0.8 + (pIt.power || 0) * 0.0045;
         sk.spdAdd += (pIt.speed || 0) * 0.0035; sk.ctlAdd += (pIt.control || 0) * 0.001;
       }
@@ -3946,7 +4140,7 @@
           : '<button class="si-btn" type="button" data-buy="' + kind + ':' + i + '"' + (lock ? " disabled" : "") + '>' + (freeOk ? "ফ্রি আনলক!" : priceHTML(it)) + '</button>';
         var swHtml = "";
         if (kind === "r") {
-          swHtml = '<span class="pvthumb">' + pvRacketSVG(pvHex(it.col), pvHex(it.col2 || 0x9aa4ab), pvHex(it.grip || 0x23272c)) + '</span>';
+          swHtml = '<span class="pvthumb">' + pvRacketSVG(pvHex(it.col), pvHex(it.col2 || 0x9aa4ab), pvHex(it.grip || 0x23272c), { head: it.head, pat: it.pat, str: pvHex(it.str != null ? it.str : 0xf5f5f5), logo: it.logo }) + '</span>';
         } else if (kind === "j") {
           var ownC0 = CHARACTERS[(typeof P1 !== "undefined" && P1 && P1.charIdx) || 0] || CHARACTERS[0];
           var jCol = it.jersey != null ? it.jersey : ownC0.jersey, jBand = it.band != null ? it.band : ownC0.band;
@@ -3978,7 +4172,7 @@
         }
         var cA = it.colorA || "#888888", cB = it.colorB || "#555555";
         var swHtml;
-        if (it.type === "racket") swHtml = '<span class="pvthumb">' + pvRacketSVG(cA, cB, "#14181c") + '</span>';
+        if (it.type === "racket") { var prd = panelRacketDesign(id, it); swHtml = '<span class="pvthumb">' + pvRacketSVG(cA, cB, it.grip || it.colorC || "#14181c", { head: prd.head, pat: prd.pat, str: pvHex(prd.str), logo: prd.logo }) + '</span>'; }
         else if (it.type === "jersey") swHtml = '<span class="pvthumb">' + pvJerseySVG(cA, cB, cB, panelPattern(it.pattern)) + '</span>';
         else if (it.type === "character") swHtml = '<span class="pvthumb">' + pvCharSVG("#b97a4e", cA, cB, cB, panelPattern(it.pattern)) + '</span>';
         else swHtml = '<span class="pvthumb">' + pvFieldSVG(cA, cB) + '</span>';
@@ -3998,7 +4192,7 @@
         pIds.sort(function (a, b) { return (order[PANEL_ITEMS[a].type] || 9) - (order[PANEL_ITEMS[b].type] || 9); });
         pIds.forEach(function (id) { h += panelItemHTML(id, PANEL_ITEMS[id]); });
       }
-      h += '<div class="shopsec">র‍্যাকেট — ' + bnN(RACKETS.length) + 'টা আলাদা ডিজাইন<small>প্রতিটার ফ্রেম/শ্যাফট/গ্রিপের রং আলাদা, পাওয়ার-গতি-কন্ট্রোলও আলাদা — "3D প্রিভিউ" চাপলে শুধু র‍্যাকেটটাই বড় করে দেখা যাবে, আঙুল দিয়ে ঘুরিয়ে সব দিক দেখে তারপর কেনো; এই পাওয়ার-গতি-কন্ট্রোল খেলায় সত্যিই কাজ করে (স্ম্যাশের গতি, দৌড়ের গতি আর শটের ভুলের হার এগুলো দিয়েই বদলায়)</small></div>';
+      h += '<div class="shopsec">র‍্যাকেট — ' + bnN(RACKETS.length) + 'টা আলাদা ডিজাইন<small>আসল র‍্যাকেটের মতোই প্রতিটার ডিজাইন আলাদা: মাথার আকৃতি (ডিম্বাকার, চারকোনা, সরু-লম্বা অ্যারো, ছোট মাথা), ফ্রেমের গায়ের প্যাটার্ন (ডোরাকাটা, আগুন, ক্যামো, রংধনু, বাঘের ছাপ, ঢেউ...), স্ট্রিংয়ের রং আর মাঝখানের লোগো, শ্যাফটের দৈর্ঘ্য — থাম্বনেইলেই সব দেখা যায়। পাওয়ার-গতি-কন্ট্রোলও আলাদা — "3D প্রিভিউ" চাপলে শুধু র‍্যাকেটটাই বড় করে দেখা যাবে, আঙুল দিয়ে ঘুরিয়ে সব দিক দেখে তারপর কেনো; এই পাওয়ার-গতি-কন্ট্রোল খেলায় সত্যিই কাজ করে (স্ম্যাশের গতি, দৌড়ের গতি আর শটের ভুলের হার এগুলো দিয়েই বদলায়)</small></div>';
       RACKETS.forEach(function (r, i) { h += itemHTML("r", r, i, PROF.ownR[i], PROF.racket === i); });
       h += '<div class="shopsec">জার্সি — দেশভিত্তিক প্রিমিয়াম জার্সিসহ ' + bnN(JERSEYS.length) + 'টা<small>বাংলাদেশ, জাপান, আর্জেন্টিনা, ব্রাজিলসহ নানা দেশের আসল রঙের জার্সি — "3D প্রিভিউ" চাপলে শুধু জার্সিটাই ডিসপ্লে-স্ট্যান্ডে বড় করে দেখা যাবে, আঙুল দিয়ে ঘুরিয়ে পেছনের দিকও দেখে নাও</small></div>';
       JERSEYS.forEach(function (j, i) { h += itemHTML("j", j, i, PROF.ownJ[i], PROF.jersey === i); });
@@ -4080,12 +4274,50 @@
       } else return "";
       return '<g clip-path="url(#' + id + ')">' + inner + '</g>';
     }
-    function pvRacketSVG(col, col2, grip) {
-      return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">' +
-        '<ellipse cx="24" cy="16" rx="11" ry="13.5" fill="rgba(255,255,255,.07)" stroke="' + col + '" stroke-width="3"/>' +
-        '<path d="M18 5v22M24 3.5v25M30 5v22M14.5 10h19M13.8 16h20.4M14.5 22h19" stroke="rgba(255,255,255,.5)" stroke-width="1" fill="none"/>' +
-        '<rect x="22.7" y="28.5" width="2.6" height="7" fill="' + col2 + '"/>' +
-        '<rect x="21.3" y="35" width="5.4" height="10.5" rx="2.2" fill="' + grip + '"/></svg>';
+    /* র‍্যাকেটের থাম্বনেইল — 3D ডিজাইনেরই ছোট রূপ: মাথার আকৃতি (oval/iso/aero/compact),
+       ফ্রেমের প্যাটার্ন (রিংয়ে ক্লিপ করে আঁকা), স্ট্রিংয়ের রং আর মাঝে স্টেনসিল লোগো,
+       শ্যাফটে অ্যাকসেন্ট ব্যান্ড আর গ্রিপে মোড়কের দাগ — প্রতিটা র‍্যাকেট আলাদা চেনা যায় */
+    function pvRacketSVG(col, col2, grip, design) {
+      design = design || {};
+      var H = { oval: [10.5, 13, 15], iso: [11.8, 11.8, 14.5], aero: [9, 13.8, 15.5], compact: [9.2, 10.5, 14] }[design.head] || [10.5, 13, 15];
+      var rx = H[0], ry = H[1], cy = H[2], cx = 24;
+      var id = "pvr" + (++pvUid);
+      function ellP(rx2, ry2) { return "M" + (cx - rx2) + "," + cy + " a" + rx2 + "," + ry2 + " 0 1,0 " + (2 * rx2) + ",0 a" + rx2 + "," + ry2 + " 0 1,0 " + (-2 * rx2) + ",0"; }
+      var pat = design.pat || "solid", ov = "";
+      if (pat === "slash") ov = '<g transform="rotate(-32 24 ' + cy + ')"><rect x="13" y="' + (cy - ry - 3) + '" width="6" height="' + (2 * ry + 6) + '" fill="' + col2 + '"/><rect x="29" y="' + (cy - ry - 3) + '" width="6" height="' + (2 * ry + 6) + '" fill="' + col2 + '"/></g>';
+      else if (pat === "tiger") ov = '<g transform="rotate(-32 24 ' + cy + ')"><rect x="11" y="' + (cy - ry - 3) + '" width="3.4" height="' + (2 * ry + 6) + '" fill="rgba(8,8,10,.6)"/><rect x="19" y="' + (cy - ry - 3) + '" width="3.4" height="' + (2 * ry + 6) + '" fill="rgba(8,8,10,.6)"/><rect x="27" y="' + (cy - ry - 3) + '" width="3.4" height="' + (2 * ry + 6) + '" fill="rgba(8,8,10,.6)"/><rect x="35" y="' + (cy - ry - 3) + '" width="3.4" height="' + (2 * ry + 6) + '" fill="rgba(8,8,10,.6)"/></g>';
+      else if (pat === "bands") ov = '<rect x="' + (cx - rx - 2) + '" y="' + (cy - ry - 2) + '" width="' + (2 * rx + 4) + '" height="5.5" fill="' + col2 + '"/><rect x="' + (cx - rx - 2) + '" y="' + (cy + ry - 3.5) + '" width="' + (2 * rx + 4) + '" height="5.5" fill="' + col2 + '"/><rect x="' + (cx - rx - 2) + '" y="' + (cy - 4) + '" width="5" height="8" fill="' + col2 + '"/><rect x="' + (cx + rx - 3) + '" y="' + (cy - 4) + '" width="5" height="8" fill="' + col2 + '"/>';
+      else if (pat === "dots") { ov = '<g fill="' + col2 + '">'; [[-0.7, -0.7], [0.7, -0.7], [-0.95, 0], [0.95, 0], [-0.7, 0.7], [0.7, 0.7], [0, -1], [0, 1]].forEach(function (p) { ov += '<circle cx="' + (cx + p[0] * rx) + '" cy="' + (cy + p[1] * ry) + '" r="1.9"/>'; }); ov += '</g>'; }
+      else if (pat === "check" || pat === "carbon") { var st = pat === "check" ? 4.4 : 3.2, fc = pat === "check" ? col2 : "rgba(0,0,0,.5)"; ov = '<g fill="' + fc + '" opacity="' + (pat === "check" ? 0.55 : 1) + '">'; for (var qy = cy - ry - 2; qy < cy + ry + 2; qy += st) for (var qx = cx - rx - 2 + (((Math.round((qy - cy) / st)) % 2) * st); qx < cx + rx + 2; qx += 2 * st) ov += '<rect x="' + qx + '" y="' + qy + '" width="' + st + '" height="' + st + '"/>'; ov += '</g>'; }
+      else if (pat === "camo") ov = '<g fill="' + col2 + '"><ellipse cx="' + (cx - rx * 0.55) + '" cy="' + (cy - ry * 0.5) + '" rx="3.4" ry="2.4"/><ellipse cx="' + (cx + rx * 0.6) + '" cy="' + (cy - ry * 0.25) + '" rx="3.8" ry="2.6"/><ellipse cx="' + (cx - rx * 0.35) + '" cy="' + (cy + ry * 0.62) + '" rx="3.4" ry="2.4"/><ellipse cx="' + (cx + rx * 0.45) + '" cy="' + (cy + ry * 0.55) + '" rx="3" ry="2.2"/></g>';
+      else if (pat === "flame") ov = '<g fill="' + col2 + '"><polygon points="' + (cx - 8) + ',' + (cy + ry + 2) + ' ' + (cx - 5.5) + ',' + (cy + ry - 6) + ' ' + (cx - 3.4) + ',' + (cy + ry + 2) + '"/><polygon points="' + (cx - 2.5) + ',' + (cy + ry + 2) + ' ' + (cx + 0.2) + ',' + (cy + ry - 7.5) + ' ' + (cx + 2.8) + ',' + (cy + ry + 2) + '"/><polygon points="' + (cx + 3.6) + ',' + (cy + ry + 2) + ' ' + (cx + 6) + ',' + (cy + ry - 6) + ' ' + (cx + 8.4) + ',' + (cy + ry + 2) + '"/></g>';
+      else if (pat === "wave") ov = '<path d="M' + (cx - rx - 2) + ' ' + (cy - ry * 0.45) + ' q5 -3.4 11 0 t11 0 t11 0 M' + (cx - rx - 2) + ' ' + (cy + ry * 0.45) + ' q5 -3.4 11 0 t11 0 t11 0" stroke="' + col2 + '" stroke-width="2.6" fill="none"/>';
+      var frameFill = col;
+      if (pat === "gradient") frameFill = "url(#" + id + "gd)";
+      if (pat === "rainbow") frameFill = "url(#" + id + "rb)";
+      var defs = '<defs><clipPath id="' + id + '"><path d="' + ellP(rx + 2.2, ry + 2.2) + " " + ellP(rx - 2.2, ry - 2.2) + '" clip-rule="evenodd"/></clipPath><clipPath id="' + id + 's"><path d="' + ellP(rx - 2.4, ry - 2.4) + '"/></clipPath>' +
+        '<linearGradient id="' + id + 'gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + col + '"/><stop offset="1" stop-color="' + col2 + '"/></linearGradient>' +
+        '<linearGradient id="' + id + 'rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f42a41"/><stop offset=".25" stop-color="#ff7f11"/><stop offset=".45" stop-color="#ffc72c"/><stop offset=".65" stop-color="#0a8a4e"/><stop offset=".85" stop-color="#1e6fd0"/><stop offset="1" stop-color="#6a2fb3"/></linearGradient></defs>';
+      var strC = design.str || "#f5f5f5";
+      var strings = '<g clip-path="url(#' + id + 's)" stroke="' + strC + '" stroke-width="0.8" opacity="0.75">';
+      for (var lx = cx - rx + 3.5; lx < cx + rx - 2; lx += 3.6) strings += '<path d="M' + lx + ' ' + (cy - ry) + 'v' + (2 * ry) + '"/>';
+      for (var ly = cy - ry + 3.5; ly < cy + ry - 2; ly += 3.6) strings += '<path d="M' + (cx - rx) + ' ' + ly + 'h' + (2 * rx) + '"/>';
+      strings += '</g>';
+      var logo = "";
+      if (design.logo === "circle") logo = '<circle cx="' + cx + '" cy="' + cy + '" r="3.1" fill="none" stroke="' + col2 + '" stroke-width="1.5"/>';
+      else if (design.logo === "diamond") logo = '<polygon points="' + cx + ',' + (cy - 3.8) + ' ' + (cx + 2.8) + ',' + cy + ' ' + cx + ',' + (cy + 3.8) + ' ' + (cx - 2.8) + ',' + cy + '" fill="' + col2 + '"/>';
+      else if (design.logo === "star") logo = '<polygon points="' + cx + ',' + (cy - 3.9) + ' ' + (cx + 1.15) + ',' + (cy - 1.2) + ' ' + (cx + 3.7) + ',' + (cy - 1.2) + ' ' + (cx + 1.8) + ',' + (cy + 0.9) + ' ' + (cx + 2.3) + ',' + (cy + 3.7) + ' ' + cx + ',' + (cy + 2) + ' ' + (cx - 2.3) + ',' + (cy + 3.7) + ' ' + (cx - 1.8) + ',' + (cy + 0.9) + ' ' + (cx - 3.7) + ',' + (cy - 1.2) + ' ' + (cx - 1.15) + ',' + (cy - 1.2) + '" fill="' + col2 + '"/>';
+      else if (design.logo === "bolt") logo = '<polygon points="' + (cx + 1) + ',' + (cy - 4) + ' ' + (cx - 2.1) + ',' + (cy + 0.8) + ' ' + (cx - 0.3) + ',' + (cy + 0.8) + ' ' + (cx - 1) + ',' + (cy + 4) + ' ' + (cx + 2.1) + ',' + (cy - 0.8) + ' ' + (cx + 0.3) + ',' + (cy - 0.8) + '" fill="' + col2 + '"/>';
+      else if (design.logo === "x") logo = '<path d="M' + (cx - 2.6) + ' ' + (cy - 2.6) + 'L' + (cx + 2.6) + ' ' + (cy + 2.6) + 'M' + (cx + 2.6) + ' ' + (cy - 2.6) + 'L' + (cx - 2.6) + ' ' + (cy + 2.6) + '" stroke="' + col2 + '" stroke-width="1.6" stroke-linecap="round"/>';
+      var bot = cy + ry;
+      return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">' + defs +
+        '<rect x="22.9" y="' + (bot - 2) + '" width="2.2" height="' + (36.5 - bot) + '" fill="' + col2 + '"/>' +
+        '<rect x="22.9" y="' + (bot + 1) + '" width="2.2" height="2.4" fill="' + col + '"/>' +
+        '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (rx - 2.4) + '" ry="' + (ry - 2.4) + '" fill="rgba(255,255,255,.06)"/>' + strings + logo +
+        '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="' + frameFill + '" stroke-width="3.1"/>' +
+        (ov ? '<g clip-path="url(#' + id + ')">' + ov + '</g>' : "") +
+        '<rect x="21.4" y="35.5" width="5.2" height="10.3" rx="2.1" fill="' + grip + '"/>' +
+        '<path d="M21.8 38.5l4.4 -1.6M21.8 41.8l4.4 -1.6M21.8 45.1l4.4 -1.6" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>';
     }
     function pvJerseySVG(col, band, shorts, pattern) {
       var id = "pvc" + (++pvUid);
@@ -4167,24 +4399,11 @@
         return true;
       } catch (e) { isoScene = null; isoCam = null; return false; }
     }
-    /* স্ট্যান্ডঅ্যালোন র‍্যাকেট — makePlayer-এর র‍্যাকেটের হুবহু মাপ/অনুপাত (হ্যান্ডল, শ্যাফট,
-       টি-জয়েন্ট, ডিম্বাকার ফ্রেম, স্ট্রিং), শুধু কারো হাতে না থেকে একা ভাসে */
-    function isoRacketMesh(colA, colB, grip) {
-      var g = new THREE.Group();
-      g.add(cyl(0.016, 0.018, 0.3, mat(grip != null ? grip : 0x1d2126, 0.6), 0, -0.12, 0, 8));
-      g.add(cyl(0.007, 0.007, 0.3, mat(colB, 0.35, 0.4), 0, 0.18, 0, 8));
-      g.add(cyl(0.012, 0.012, 0.055, mat(colB, 0.35, 0.4), 0, 0.335, 0, 8));
-      var frame = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.013, 8, 28), mat(colA, 0.35, 0.4));
-      frame.scale.y = 1.22; frame.position.y = 0.5; frame.castShadow = true; g.add(frame);
-      var stringTex = textTexture(128, 128, function (ctx, w, h) {
-        ctx.clearRect(0, 0, w, h); ctx.strokeStyle = "rgba(240,240,240,0.85)"; ctx.lineWidth = 1.5;
-        for (var i = 8; i < w; i += 11) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke(); }
-      });
-      var strings = new THREE.Mesh(new THREE.CircleGeometry(0.148, 24),
-        new THREE.MeshStandardMaterial({ map: stringTex, transparent: true, side: THREE.DoubleSide, roughness: 0.6, alphaTest: 0.05, depthWrite: false }));
-      strings.scale.y = 1.22; strings.position.y = 0.5; strings.renderOrder = 3; g.add(strings);
-      g.add(cyl(0.021, 0.021, 0.022, mat(colB, 0.4, 0.3), 0, -0.28, 0, 10)); // গ্রিপের শেষের ক্যাপ
-      return g;
+    /* স্ট্যান্ডঅ্যালোন র‍্যাকেট — মাঠের র‍্যাকেটের একই buildRacket3D বিল্ডার, তাই প্রিভিউতে
+       র‍্যাকেটটা হুবহু আসল ডিজাইনেই (মাথার আকৃতি, ফ্রেমের প্যাটার্ন, স্ট্রিংয়ের রং ও
+       লোগো, শ্যাফটের দৈর্ঘ্য) একা ভাসে */
+    function isoRacketMesh(colA, colB, grip, design) {
+      return buildRacket3D(colA, colB, grip != null ? grip : 0x1d2126, design);
     }
     /* স্ট্যান্ডঅ্যালোন জার্সি — ধড় (আসল প্যাটার্ন টেক্সচারসহ), কলার, ব্যান্ড স্ট্রাইপ, দুই
        হাতা আর বুকে নম্বর; নিচে ডিসপ্লে-স্ট্যান্ডের পোল + গোল বেস */
@@ -4230,7 +4449,7 @@
       var base = (typeof P1 !== "undefined" && P1 && CHARACTERS[P1.charIdx || 0]) || CHARACTERS[0];
       if (kind === "r") {
         var r = RACKETS[key]; if (!r) return null;
-        var rw = new THREE.Group(), ri = isoRacketMesh(r.col, r.col2 != null ? r.col2 : 0x9aa4ab, r.grip);
+        var rw = new THREE.Group(), ri = isoRacketMesh(r.col, r.col2 != null ? r.col2 : 0x9aa4ab, r.grip, { head: r.head, pat: r.pat, str: r.str, logo: r.logo, shaft: r.shaft });
         ri.scale.set(1.55, 1.55, 1.55); ri.position.y = -0.31; rw.add(ri);
         return { obj: rw, dist: 2.3, minD: 1.2, maxD: 4.2, targetY: 0, floorY: -0.82, floorR: 0.55, baseRotY: 0 };
       }
@@ -4246,7 +4465,7 @@
       }
       var it = panelItem(key); if (!it) return null;
       if (it.type === "racket") {
-        var pw = new THREE.Group(), pi = isoRacketMesh(panelHex(it.colorA, 0x9aa4ab), panelHex(it.colorB, 0x5a6266), panelHex(it.grip || it.colorC, 0x14181c));
+        var pw = new THREE.Group(), pi = isoRacketMesh(panelHex(it.colorA, 0x9aa4ab), panelHex(it.colorB, 0x5a6266), panelHex(it.grip || it.colorC, 0x14181c), panelRacketDesign(key, it));
         pi.scale.set(1.55, 1.55, 1.55); pi.position.y = -0.31; pw.add(pi);
         return { obj: pw, dist: 2.3, minD: 1.2, maxD: 4.2, targetY: 0, floorY: -0.82, floorR: 0.55, baseRotY: 0 };
       }
@@ -4835,6 +5054,24 @@
 
     /* ---------------- ফার্স্ট-পারসন হাত + র‍্যাকেট (ক্যামেরায় লাগানো ভিউমডেল) ---------------- */
     var fpArm = null, fpSleeveMat = null, fpSkinMat = null;
+    var fpRkGroup = null, fpRacketMesh = null;
+    /* ফার্স্ট-পারসন ভিউয়ের র‍্যাকেটটাও এখন পরে-থাকা আসল র‍্যাকেটের ডিজাইনেই বানানো —
+       র‍্যাকেট বদলালেই (applyFpLook থেকে) এই ভিউয়ের র‍্যাকেটও সাথে সাথে বদলে যায় */
+    function refreshFpRacket() {
+      if (!fpRkGroup) return;
+      if (fpRacketMesh) {
+        fpRkGroup.remove(fpRacketMesh);
+        fpRacketMesh.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); }); });
+        fpRacketMesh = null;
+      }
+      try {
+        var sk = p1Skin();
+        fpRacketMesh = buildRacket3D(sk.racketCol != null ? sk.racketCol : 0xd21f35, sk.racketCol2 != null ? sk.racketCol2 : 0x9aa4ab, sk.racketGrip, sk.racketDesign);
+        fpRacketMesh.scale.set(1.18, 1.18, 1.18);
+        fpRacketMesh.position.y = 0.22;
+        fpRkGroup.add(fpRacketMesh);
+      } catch (e) { fpRacketMesh = null; }
+    }
     (function buildFpArm() {
       scene.add(camera);
       fpArm = new THREE.Group();
@@ -4844,20 +5081,10 @@
       var sleeve = box(0.105, 0.16, 0.105, fpSleeveMat, 0, -0.24, 0.13); sleeve.rotation.x = 0.7; fpArm.add(sleeve);
       var hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), fpSkinMat); hand.position.set(0, 0.02, -0.02); fpArm.add(hand);
       var rk = new THREE.Group();
-      var dark2 = mat(0x1d2126, 0.6);
-      rk.add(cyl(0.02, 0.022, 0.26, dark2, 0, 0.1, 0, 8));
-      rk.add(cyl(0.008, 0.008, 0.3, mat(0x9aa4ab, 0.35, 0.4), 0, 0.36, 0, 8));
-      var frame2 = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.015, 8, 28), mat(0xd21f35, 0.35, 0.4));
-      frame2.scale.y = 1.22; frame2.position.y = 0.68; rk.add(frame2);
-      var strTex2 = textTexture(128, 128, function (ctx, w, h) {
-        ctx.clearRect(0, 0, w, h); ctx.strokeStyle = "rgba(240,240,240,0.9)"; ctx.lineWidth = 1.5;
-        for (var i = 8; i < w; i += 11) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke(); }
-      });
-      var strings2 = new THREE.Mesh(new THREE.CircleGeometry(0.162, 24),
-        new THREE.MeshStandardMaterial({ map: strTex2, transparent: true, side: THREE.DoubleSide, roughness: 0.6, alphaTest: 0.05, depthWrite: false }));
-      strings2.scale.y = 1.22; strings2.position.y = 0.68; rk.add(strings2);
       rk.position.set(0, 0.03, -0.03); rk.rotation.x = -0.25;
       fpArm.add(rk);
+      fpRkGroup = rk;
+      refreshFpRacket();
       fpArm.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
       fpArm.position.set(0.33, -0.34, -0.55);
       fpArm.rotation.set(0.15, -0.12, 0.05);
@@ -4868,6 +5095,7 @@
       if (!fpArm) return;
       var c = CHARACTERS[(G && G.isGuest ? P2 : P1).charIdx || 0];
       fpSkinMat.color.setHex(c.skin); fpSleeveMat.color.setHex(c.jersey);
+      if (!(G && G.isGuest)) refreshFpRacket();
     }
     function updateFpArm(dt, t) {
       if (!fpArm || !fpArm.visible) return;
