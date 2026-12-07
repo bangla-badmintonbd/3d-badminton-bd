@@ -615,94 +615,6 @@
           </div>
           <button class="ghostbtn" id="btnGoogleLogin" type="button" style="margin-top:10px">Google দিয়ে লগইন করো</button>
           <button class="ghostbtn" id="btnGoogleLogout" type="button" style="display:none;margin-top:10px">Google লগআউট</button>
-          <button class="ghostbtn" id="btnFbSetup" type="button" style="margin-top:10px">Firebase সেটআপ ও ডাটাবেস Rules</button>
-          <div id="fbSetupBox" style="display:none;margin-top:10px">
-            <div style="font-size:13px;color:#cfe3d6;line-height:1.65">
-              <b style="color:#ffd76a">একবারের সেটআপ (খান, শুধু তুমি করবে):</b><br>
-              ১. Firebase Console → <b>Realtime Database → Rules</b> ট্যাবে যাও। এখন ডাটাবেস <b>locked mode</b>-এ আছে — নিচের Rules পেস্ট করে <b>Publish</b> না করলে লগইন, ক্লাউড সেভ আর Firebase মাল্টিপ্লেয়ার কিছুই চলবে না।<br>
-              ২. Firebase Console → <b>Authentication → Settings → Authorized domains</b>-এ এই সাইটের ডোমেইনটা যোগ করো (যেমন <b>3d-badminton-bd.pages.dev</b>) — না হলে Google লগইন আটকে যাবে।<br>
-              ৩. <b>অ্যাডমিন:</b> <b>mamungamingbdteam@gmail.com</b> দিয়ে লগইন করলেই তুমি অ্যাডমিন — Rules-এ এই ইমেইলটাই অ্যাডমিন ধরা আছে, অন্য কেউ প্যানেল/অ্যাডমিন ডেটা দেখতে পারবে না। অন্যকে অ্যাডমিন করতে হলে তার UID নিচের নিয়মে <b>/admins</b>-এ যোগ করতে হবে (অ্যাডমিন প্যানেল থেকে এক ক্লিকে করা যাবে)।<br>
-              ৪. লগইন করলে তোমার নিজের UID এখানে দেখা যাবে: <span id="fbUid" style="color:#ffd76a;word-break:break-all">লগইন করলে দেখা যাবে</span>
-            </div>
-            <div class="lbl" style="margin-top:12px">ডাটাবেস Rules (কপি করে Console-এ পেস্ট করো)</div>
-            <pre id="fbRulesTxt" style="white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px;font-size:11px;line-height:1.5;color:#cfe3d6;max-height:300px;overflow:auto;text-align:left">{
-  "rules": {
-    "admins": {
-      ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
-      "$uid": {
-        ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true || (auth.uid == $uid && root.child('adminEmails').child(auth.token.email.replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')).exists()))"
-      }
-    },
-    "adminEmails": {
-      ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true || root.child('adminEmails').child(auth.token.email.replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')).exists())",
-      "$emailKey": {
-        ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)"
-      }
-    },
-    "users": {
-      ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
-      ".indexOn": [
-        "email",
-        "lastActive"
-      ],
-      "$uid": {
-        ".read": "auth != null && auth.uid == $uid",
-        "info": {
-          ".write": "auth != null && auth.uid == $uid"
-        },
-        "profile": {
-          ".write": "auth != null && auth.uid == $uid"
-        },
-        "subscription": {
-          ".read": "auth != null && auth.uid == $uid",
-          ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)"
-        },
-        "banned": {
-          ".read": "auth != null && auth.uid == $uid",
-          ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)"
-        }
-      }
-    },
-    "activity": {
-      ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
-      "$date": {
-        "$uid": {
-          ".read": "auth != null && auth.uid == $uid",
-          ".write": "auth != null && auth.uid == $uid"
-        }
-      }
-    },
-    "bans": {
-      "users": {
-        ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
-        ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
-        "$uid": {
-          ".read": "auth != null && auth.uid == $uid"
-        }
-      },
-      "devices": {
-        ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
-        "$deviceId": {
-          ".read": "auth != null"
-        }
-      }
-    },
-    "subscriptions": {
-      ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
-      ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
-      "$uid": {
-        ".read": "auth != null && auth.uid == $uid"
-      }
-    },
-    "rooms": {
-      ".read": "auth != null",
-      ".write": "auth != null"
-    }
-  }
-}</pre>
-            <button class="ghostbtn" id="btnCopyRules" type="button" style="margin-top:8px">Rules কপি করো</button>
-            <div style="font-size:12px;color:#8fa89a;margin-top:6px;line-height:1.5">নিয়মগুলো এমনভাবে লেখা: নিজের প্রোফাইল শুধু নিজে বদলাতে পারবে, সাবস্ক্রিপশন আর ব্যান শুধু অ্যাডমিন বদলাতে পারবে, সবার অ্যাক্টিভিটি শুধু অ্যাডমিন দেখতে পারবে, আর অনলাইন রুমে শুধু লগইন করা খেলোয়াড়রাই ঢুকতে পারবে।</div>
-          </div>
         </div>
 
         <div class="lbl" style="margin-top:18px;display:flex;align-items:center;gap:8px;color:#eaf5ee;font-size:15px"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#7dffb0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>ড্যাশবোর্ড — যেকোনো টাইলে ক্লিক করলেই শুধু সেই অপশনগুলো খুলবে</div>
@@ -3113,7 +3025,7 @@
     function fbPermHint(err) {
       if (err && err.code === "PERMISSION_DENIED" && !fbPermShown) {
         fbPermShown = true;
-        fbStatusSet("Firebase Rules এখনো locked mode-এ আছে — ডাটাবেসে লিখতে পারছে না। মেনুর 'Firebase সেটআপ ও ডাটাবেস Rules' খুলে Rules কপি করে Firebase Console-এ Publish করো, তারপর পেজটা রিফ্রেশ করো।");
+        fbStatusSet("ক্লাউড সেভ এখন চালু নেই — সার্ভারের অনুমতি বাকি আছে। খেলা চলবে, তবে ডেটা এই ডিভাইসেই থাকবে।");
       }
     }
     function fbDeviceId() {
@@ -3457,26 +3369,10 @@
       return conn;
     }
     /* ---------- Firebase UI ওয়্যারিং ---------- */
-    function fbCopyText(text, btn, label) {
-      function done() { btn.textContent = "কপি হয়েছে ✓"; setTimeout(function () { btn.textContent = label; }, 1600); }
-      function fallback() {
-        var ta = document.createElement("textarea");
-        ta.value = text; document.body.appendChild(ta); ta.select();
-        try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "কপি হয়নি — হাতে কপি করো"; }
-        document.body.removeChild(ta);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
-      else fallback();
-    }
     $("btnGoogleLogin").addEventListener("click", function () { audio(); fbLogin(); });
     $("btnGoogleName").addEventListener("click", function () { audio(); fbLogin(); });
     $("btnGoogleLogout").addEventListener("click", function () { audio(); fbLogout(); });
     $("btnBanLogout").addEventListener("click", function () { fbLogout(); });
-    $("btnFbSetup").addEventListener("click", function () {
-      var b = $("fbSetupBox");
-      b.style.display = (b.style.display === "none" || !b.style.display) ? "block" : "none";
-    });
-    $("btnCopyRules").addEventListener("click", function () { fbCopyText($("fbRulesTxt").textContent, $("btnCopyRules"), "Rules কপি করো"); });
     segWire("transportRow", "data-transport", function (v) { netTransport = v; acctSave(); });
     /* পেজ খোলার একটু পরে পেছনে Firebase যুক্ত হয়ে যায় — আগের Google সেশন থাকলে
        onAuthStateChanged নিজে থেকেই ক্লাউড সিঙ্ক করে দেবে, বাটন চাপতে হবে না। */
