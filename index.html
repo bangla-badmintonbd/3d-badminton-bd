@@ -51,14 +51,14 @@
         background: rgba(5,10,8,.88); border: 1px solid rgba(255,255,255,.18); border-radius: 12px;
         overflow: hidden; backdrop-filter: blur(8px);
         font-variant-numeric: tabular-nums;
-        width: 196px; box-shadow: 0 10px 30px rgba(0,0,0,.45);
+        width: 216px; box-shadow: 0 10px 30px rgba(0,0,0,.45);
       }
       #tvHead{display:flex;align-items:center;gap:7px;padding:6px 10px;background:#0b2e1f;border-bottom:2px solid #f42a41}
       #tvHead .live{width:8px;height:8px;border-radius:50%;background:#ff2d3f;box-shadow:0 0 8px #ff2d3f;animation:blink 1s infinite}
       @keyframes blink{50%{opacity:.35}}
-      #tvHead b{font-size:11px;letter-spacing:.12em}
-      #tvHead span{margin-left:auto;font-size:11px;color:#ffd7db}
-      #tvFoot{padding:6px 10px;font-size:11.5px;color:#cfe6d6;background:rgba(255,255,255,.06);line-height:1.5}
+      #tvHead b{font-size:13px;letter-spacing:.12em}
+      #tvHead span{margin-left:auto;font-size:12.5px;color:#ffd7db}
+      #tvFoot{padding:6px 10px;font-size:12.5px;color:#cfe6d6;background:rgba(255,255,255,.06);line-height:1.55}
       /* ইমোট — উপরের ডান কর্নারে টগল বাটন, চাপলে ছোট সারি খোলে (মাঠ ঢাকে না) */
       #emoteBar{position:absolute;right:10px;top:calc(max(8px, env(safe-area-inset-top)) + 54px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto;z-index:6}
       #emoteRow{display:none;flex-direction:row;gap:6px;background:rgba(5,12,8,.78);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:6px;backdrop-filter:blur(6px);box-shadow:0 8px 22px rgba(0,0,0,.4)}
@@ -109,14 +109,14 @@
       #onlineStatus.on{display:block}
       body.is-desktop #touch{display:none!important}
       .sb-side { display: flex; align-items: center; gap: 8px; padding: 6px 12px; min-width: 0; }
-      .sb-side .nm { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
-      .sb-side .sc { font-family: "Barlow Condensed", sans-serif; font-size: 30px; font-weight: 700; line-height: 1; min-width: 34px; text-align: center; }
+      .sb-side .nm { font-size: 16.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 128px; }
+      .sb-side .sc { font-family: "Barlow Condensed", sans-serif; font-size: 34px; font-weight: 700; line-height: 1; min-width: 38px; text-align: center; }
       .sb-side.me .sc { color: #7dffb0; }
       .sb-side.opp .sc { color: #ffb3ba; }
       .sb-serve { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); align-self: center; visibility: hidden; box-shadow: 0 0 8px var(--gold); flex: none; }
       .sb-serve.on { visibility: visible; }
       .sb-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 10px; border-left: 1px solid var(--plate-line); border-right: 1px solid var(--plate-line); }
-      .sb-mid .sets { font-family: "Barlow Condensed", sans-serif; font-size: 17px; font-weight: 600; letter-spacing: 2px; }
+      .sb-mid .sets { font-family: "Barlow Condensed", sans-serif; font-size: 19px; font-weight: 600; letter-spacing: 2px; }
       .sb-mid .setlbl { font-size: 10px; color: var(--muted); line-height: 1; }
       .sb-flag { width: 22px; height: 15px; border-radius: 2px; flex: none; background: var(--green); position: relative; overflow: hidden; }
       .sb-flag::after { content: ""; position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--red); left: 5px; top: 3px; }
@@ -170,19 +170,20 @@
         transform: translate(-50%, -50%);
         background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.4);
       }
-      #shots { position: absolute; right: 10px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: auto; }
-      .shotrow { display: flex; gap: 8px; }
+      #shots { position: absolute; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 9px; pointer-events: auto; }
+      .shotrow { display: flex; gap: 9px; align-items: center; }
       .shotbtn {
         border: 1.5px solid rgba(255,255,255,0.3); color: #fff; font-weight: 700;
-        border-radius: 50%; width: 56px; height: 56px; font-size: 13px; padding: 0;
+        border-radius: 50%; width: 58px; height: 58px; font-size: 13.5px; padding: 0;
         background: rgba(20, 40, 28, 0.66); backdrop-filter: blur(4px);
-        box-shadow: 0 4px 14px rgba(0,0,0,.3);
+        box-shadow: 0 4px 14px rgba(0,0,0,.3); text-shadow: 0 1px 3px rgba(0,0,0,.45);
+        touch-action: none; -webkit-tap-highlight-color: transparent;
       }
       .shotbtn:active { transform: scale(0.93); }
-      .shotbtn.smash { background: rgba(190, 22, 44, 0.82); width: 66px; height: 66px; font-size: 15px; }
+      .shotbtn.smash { background: rgba(190, 22, 44, 0.82); width: 68px; height: 68px; font-size: 16px; }
       .shotbtn.clear { background: rgba(14, 92, 140, 0.82); }
       .shotbtn.drop { background: rgba(146, 96, 6, 0.85); }
-      .shotbtn.serve { background: rgba(0, 122, 74, 0.92); border-radius: 14px; width: auto; height: 50px; padding: 0 24px; font-size: 16px; display: none; box-shadow: 0 6px 18px rgba(0,166,81,.4); }
+      .shotbtn.serve { background: rgba(0, 122, 74, 0.92); border-radius: 14px; width: auto; height: 52px; padding: 0 24px; font-size: 16.5px; display: none; box-shadow: 0 6px 18px rgba(0,166,81,.4); align-self: stretch; text-align: center; }
       .shotbtn.serve.on { display: block; }
       .shotbtn.drive { background: rgba(70, 90, 110, 0.88); }
       .shotbtn.cross { background: rgba(109, 40, 140, 0.88); }
@@ -193,6 +194,18 @@
       .csw.sel{border-color:#ffc72c;box-shadow:0 0 0 3px rgba(255,199,44,.45)}
       .crange{width:100%;accent-color:#0a8a4e;height:32px;margin:2px 0 10px;cursor:pointer}
       #touchZone { position: fixed; left: 0; top: 0; width: 58%; height: 100%; pointer-events: auto; display: none; }
+      /* খাটো ল্যান্ডস্কেপ ফোন — শট ক্লাস্টার ছোট ও গোছানো, ইমোট/ভয়েস টগল উপরে সরিয়ে ঠেকাঠেকি বন্ধ */
+      @media (max-height: 500px) {
+        #shots { gap: 7px; right: 10px; }
+        .shotrow { gap: 7px; }
+        .shotbtn { width: 52px; height: 52px; font-size: 12.5px; }
+        .shotbtn.smash { width: 60px; height: 60px; font-size: 14.5px; }
+        .shotbtn.serve { height: 44px; font-size: 15px; }
+        #emoteBar { top: calc(max(8px, env(safe-area-inset-top)) + 50px); }
+        #emoteBar .iconbtn, #voiceBar .iconbtn { width: 40px; height: 40px; }
+        #voiceBar { top: calc(max(8px, env(safe-area-inset-top)) + 98px); }
+        #stick { width: 112px; height: 112px; }
+      }
       .bigbtn:disabled { opacity: 0.55; box-shadow: none; cursor: default; }
 
       /* desktop key hints */
@@ -308,7 +321,7 @@
       #crosshair i{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#ff2d3f;transform:translate(-50%,-50%)}
       /* স্ট্যামিনা বার */
       #stamWrap{display:flex;align-items:center;gap:7px;padding:5px 10px;background:rgba(255,255,255,.05)}
-      #stamWrap span{font-size:10.5px;color:#a9bcb0;white-space:nowrap}
+      #stamWrap span{font-size:11.5px;color:#a9bcb0;white-space:nowrap}
       #stamBar{flex:1;height:6px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
       #stamFill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#00a651,#7dffb0);border-radius:3px;transition:width .18s}
       #stamFill.low{background:linear-gradient(90deg,#d21f35,#ff8f9d)}
@@ -410,32 +423,42 @@
       #cupEndPanel .bround .bopp{font-size:14.5px}
       @media (max-width: 620px) {
         #arealbl { display: none; }
-        #scorebar { top: max(6px, env(safe-area-inset-top)); left: 6px; width: 126px; border-radius: 9px; }
-        #tvHead { padding: 3px 7px; gap: 5px; }
-        #tvHead b { font-size: 9px; letter-spacing: .08em; }
-        #tvHead span { font-size: 9px; }
-        #tvHead .live { width: 6px; height: 6px; }
-        #stamWrap { padding: 3px 7px; gap: 5px; }
-        #stamWrap span { font-size: 9px; }
-        #stamBar { height: 4px; }
-        #tvFoot{display:none}
-        #scorebar .sb-side .nm{max-width:62px}
+        #scorebar { top: max(6px, env(safe-area-inset-top)); left: 6px; width: 172px; border-radius: 11px; }
+        #tvHead { padding: 5px 9px; gap: 6px; }
+        #tvHead b { font-size: 12.5px; letter-spacing: .08em; }
+        #tvHead span { font-size: 11.5px; }
+        #tvHead .live { width: 7px; height: 7px; }
+        #stamWrap { padding: 4px 9px; gap: 6px; }
+        #stamWrap span { font-size: 11px; }
+        #stamBar { height: 5px; }
+        #tvFoot{font-size:11.5px;padding:5px 9px;line-height:1.5}
+        #scorebar .sb-side .nm{max-width:96px}
         #scorebar .sb-flag { display: none; }
         #scorebar .sb-serve { display: none; }
         #scorebar .sb-serve.on { display: block; }
-        .sb-side { padding: 3px 7px; gap: 4px; }
-        .sb-side .nm { flex: none; max-width: 52px; font-size: 11px; }
-        .sb-side .sc { font-size: 19px; min-width: 20px; }
+        .sb-side { padding: 4px 9px; gap: 6px; }
+        .sb-side .nm { flex: none; max-width: 92px; font-size: 14.5px; }
+        .sb-side .sc { font-size: 28px; min-width: 27px; }
         .sb-flag { width: 18px; height: 12px; }
         .sb-flag::after { width: 7px; height: 7px; left: 4px; top: 2.5px; }
-        .sb-mid { padding: 2px 6px; }
-        .sb-mid .sets { font-size: 12.5px; letter-spacing: 1px; }
-        .sb-mid .setlbl { font-size: 8.5px; }
+        .sb-mid { padding: 3px 8px; }
+        .sb-mid .sets { font-size: 16px; letter-spacing: 1px; }
+        .sb-mid .setlbl { font-size: 10px; }
         #keyhints { display: none; }
         .card { padding: 16px 14px 12px; }
         .card h1 { font-size: 24px; }
         .seg { min-height: 46px; padding: 8px 6px; font-size: 14px; }
         .lbl { margin: 13px 0 6px; }
+      }
+      /* টাচ ডিভাইসে (ল্যান্ডস্কেপ ফোন/ট্যাব) LIVE TV বোর্ডের লেখা আরও বড় ও পরিষ্কার */
+      @media (pointer: coarse) and (min-width: 621px) {
+        #scorebar { width: 232px; }
+        #tvHead b { font-size: 13.5px; }
+        #tvHead span { font-size: 13px; }
+        .sb-side .nm { font-size: 17.5px; max-width: 138px; }
+        .sb-side .sc { font-size: 37px; min-width: 41px; }
+        .sb-mid .sets { font-size: 20px; }
+        #tvFoot { font-size: 13px; }
       }
       @media (prefers-reduced-motion: reduce) {
         #hint { animation: none; }
@@ -529,8 +552,6 @@
           <div class="shotrow">
             <button class="shotbtn cross" id="btnCross" type="button">ক্রস</button>
             <button class="shotbtn backhand" id="btnBackhand" type="button">ব্যাকহ্যান্ড</button>
-          </div>
-          <div class="shotrow">
             <button class="shotbtn smash" id="btnSmash" type="button">স্ম্যাশ</button>
           </div>
         </div>
@@ -4299,9 +4320,17 @@
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       var dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2);
       var m = Math.sqrt(dx * dx + dy * dy);
-      if (m > 1) { dx /= m; dy /= m; }
+      if (m > 1) { dx /= m; dy /= m; m = 1; }
+      /* দ্রুত রেসপন্স — ছোট ডেড-জোন (আঙুলের কাঁপুনিতে খেলোয়াড় নড়বে না), তারপর
+         রেসপন্স কার্ভ: অর্ধেক ঠেললেই ~৬২% গতি, পুরো ঠেললে পুরো গতি — জয়স্টিক
+         আগের চেয়ে চটপটে ও দ্রুত মনে হয়, দিক বদলও সঙ্গে সঙ্গে ধরে */
+      if (m < 0.09) { dx = 0; dy = 0; }
+      else {
+        var cm = Math.pow((m - 0.09) / 0.91, 0.68);
+        dx = dx / m * cm; dy = dy / m * cm;
+      }
       joy.x = dx; joy.y = dy; joy.active = true;
-      knob.style.transform = "translate(calc(-50% + " + dx * 34 + "px), calc(-50% + " + dy * 34 + "px))";
+      knob.style.transform = "translate(calc(-50% + " + dx * 38 + "px), calc(-50% + " + dy * 38 + "px))";
     }
     stick.addEventListener("pointerdown", function (e) { stickId = e.pointerId; stick.setPointerCapture(stickId); stickPos(e); audio(); });
     stick.addEventListener("pointermove", function (e) { if (e.pointerId === stickId) stickPos(e); });
@@ -4319,8 +4348,9 @@
       if (touchMode !== "float") return;
       zoneId = e.pointerId;
       try { touchZone.setPointerCapture(zoneId); } catch (err) {}
-      stick.style.left = (e.clientX - 62) + "px";
-      stick.style.top = (e.clientY - 62) + "px";
+      var half = stick.offsetWidth / 2;
+      stick.style.left = (e.clientX - half) + "px";
+      stick.style.top = (e.clientY - half) + "px";
       stick.style.bottom = "auto";
       stickPos(e); audio();
     });
@@ -5298,6 +5328,7 @@
       if (p.stam == null) p.stam = 1;
       var sf = p.stam >= 0.35 ? 1 : 0.72 + 0.28 * (p.stam / 0.35);
       speed *= sf;
+      var joyDrive = false;
       if (p === P1) {
         if (keys["KeyA"]) mx -= 1; if (keys["KeyD"]) mx += 1;
         if (keys["KeyW"]) mz -= 1; if (keys["KeyS"]) mz += 1;
@@ -5305,13 +5336,14 @@
           if (keys["ArrowLeft"]) mx -= 1; if (keys["ArrowRight"]) mx += 1;
           if (keys["ArrowUp"]) mz -= 1; if (keys["ArrowDown"]) mz += 1;
         }
-        if (joy.active) { mx += joy.x; mz += joy.y; }
+        if (joy.active) { mx += joy.x; mz += joy.y; joyDrive = true; }
       } else {
         if (keys["ArrowLeft"]) mx -= 1; if (keys["ArrowRight"]) mx += 1;
         if (keys["ArrowUp"]) mz -= 1; if (keys["ArrowDown"]) mz += 1;
       }
       var m = Math.sqrt(mx * mx + mz * mz);
       if (m > 1) { mx /= m; mz /= m; }
+      if (joyDrive) speed *= 1.12; // জয়স্টিকে খেলোয়াড় একটু দ্রুত ছোটে — মোবাইলে ভালো রেজাল্টের জন্য
       p.vx = mx * speed; p.vz = mz * speed;
       p.x += p.vx * dt; p.z += p.vz * dt;
       var s = sideSign(p);
