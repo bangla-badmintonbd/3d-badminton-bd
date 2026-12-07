@@ -820,7 +820,7 @@
         <div class="mpanel">
         <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11h10.4l2-8H7"/></svg>শপ — কয়েন দিয়ে র‍্যাকেট, জার্সি, চরিত্র আর মাঠ</div>
         <div id="shopPanel"></div>
-        <p class="note">ম্যাচ জিতলে কয়েন আর XP পাবে। অ্যাডমিন মাঝে মাঝে কয়েন উপহার পাঠান আর আইটেমে অফার (ছাড়) দেন — উপহারের কয়েন Google লগইন থাকলে নিজে নিজে তোমার অ্যাকাউন্টে যোগ হয়ে যায়, আর অফারের দাম শপে নিজে নিজে বদলে যায়। ভালো র‍্যাকেট আর প্রিমিয়াম চরিত্রে পাওয়ার, গতি আর কন্ট্রোল বাড়ে। প্রিমিয়াম মাঠগুলো "মাঠ" ট্যাব থেকে কিনতে হয়। সব অগ্রগতি তোমার অ্যাকাউন্টে সেভ থাকে।</p>
+        <p class="note">ম্যাচ জিতলে কয়েন আর XP পাবে। অ্যাডমিন মাঝে মাঝে কয়েন উপহার পাঠান আর আইটেমে অফার (ছাড়) দেন — উপহারের কয়েন Google লগইন থাকলে নিজে নিজে তোমার অ্যাকাউন্টে যোগ হয়ে যায়, আর অফারের দাম শপে নিজে নিজে বদলে যায়। ভালো র‍্যাকেট আর প্রিমিয়াম চরিত্রে পাওয়ার, গতি আর কন্ট্রোল বাড়ে। প্রিমিয়াম মাঠগুলো "মাঠ" ট্যাব থেকে কিনতে হয় — তবে প্যানেল থেকে প্রিমিয়াম সাবস্ক্রিপশন নেওয়া থাকলে শপের সব আইটেম (র‍্যাকেট, জার্সি, চরিত্র, মাঠ) তোমার জন্য একদম ফ্রি। সব অগ্রগতি তোমার অ্যাকাউন্টে সেভ থাকে।</p>
         <div class="lbl" style="margin-top:14px">ভয়েস — কমেন্ট্রি, আম্পায়ার আর ভয়েস লাইন</div>
         <div class="segrow" id="voiceSetRow">
           <button class="seg sel" type="button" data-vset="on">ভয়েস চালু<small>বাংলা কমেন্ট্রি + আম্পায়ারের স্কোর ঘোষণা</small></button>
@@ -3163,7 +3163,8 @@
     function defaultOwnJ() { return JERSEYS.map(function (j, i) { return i === 0 || j._bp === 0; }); }
     function defaultOwnC() { return CHARACTERS.map(function (c) { return !c._bp; }); }
     function padOwn(arr, def) { var out = def.slice(); if (arr) for (var i = 0; i < Math.min(arr.length, out.length); i++) out[i] = !!arr[i]; return out; }
-    function charOwned(i) { return !CHARACTERS[i] || !CHARACTERS[i].price || !!(PROF.ownC && PROF.ownC[i]); }
+    /* প্রিমিয়াম সদস্য হলে সব প্রিমিয়াম চরিত্রও ফ্রি — কেনা না থাকলেও নিজের বলে ধরা হয় */
+    function charOwned(i) { return !CHARACTERS[i] || !CHARACTERS[i].price || fbPremium || !!(PROF.ownC && PROF.ownC[i]); }
     var PROF = {
       coins: 120, xp: 0, level: 1, wins: 0, losses: 0, matches: 0,
       racket: 0, jersey: 0, ownR: defaultOwnR(), ownJ: defaultOwnJ(), ownC: defaultOwnC(), ownV: {},
@@ -3357,6 +3358,10 @@
     var fbIsAdmin = false, fbSyncedAt = 0, fbPushTimer = null, fbPermShown = false;
     var fbBanRefUser = null, fbBanRefDev = null, fbBanUserVal = null, fbBanDevVal = null, fbBannedNow = false;
     var fbSubRef = null;
+    /* প্রিমিয়াম সদস্য কিনা — প্যানেলের subscriptions/<uid>-তে সক্রিয় প্রিমিয়াম থাকলেই true।
+       প্রিমিয়াম থাকলে শপের সব আইটেম (বিল্ট-ইন র‍্যাকেট/জার্সি/চরিত্র + প্যানেল ক্যাটালগ +
+       প্রিমিয়াম মাঠ) কয়েন ছাড়াই ফ্রি — সব কেনা/আনলকের জায়গায় এই ফ্ল্যাগটাই দেখা হয়। */
+    var fbPremium = false, fbPremiumUntil = 0;
     var fbCoinsRef = null, fbPurchRef = null, fbCatRef = null, fbAnnRef = null;
     /* Step 19 — প্যানেল ক্যাটালগ (shop/items) আর কেনা আইটেমের (users/<uid>/purchases) লাইভ অবস্থা */
     var PANEL_ITEMS = {}, PANEL_OWNED = {}, fbAnnSeenAt = 0;
@@ -3475,6 +3480,10 @@
       if (fbPurchRef) { try { fbPurchRef.off(); } catch (e) {} fbPurchRef = null; }
       if (fbAnnRef) { try { fbAnnRef.off(); } catch (e) {} fbAnnRef = null; }
       PANEL_OWNED = {};
+      fbPremium = false; fbPremiumUntil = 0;
+      try { renderShop(); } catch (e) {}
+      try { decorateVenueRow(); } catch (e) {}
+      try { buildCharRow("charRow", 1); } catch (e) {}
       fbBanUserVal = null; fbBanDevVal = null; fbBanApply();
       var bl = $("btnGoogleLogin"); if (bl) bl.style.display = "";
       var bo = $("btnGoogleLogout"); if (bo) bo.style.display = "none";
@@ -3624,7 +3633,9 @@
     }
     function buyPanelItem(id) {
       var it = panelItem(id); if (!it) return;
-      var price = panelEffPrice(it);
+      /* প্রিমিয়াম সদস্যের জন্য প্যানেলের আইটেমও ফ্রি — দাম ০, কয়েন কাটে না,
+         তবে কেনাটা purchases-এ লিখে রাখা হয় যাতে সব ফোনে আইটেমটা থাকে */
+      var price = fbPremium ? 0 : panelEffPrice(it);
       if (PROF.coins < price) {
         try { banner("কয়েন কম আছে", it.name + " কিনতে " + bnN(price) + " কয়েন লাগবে — তোমার আছে " + bnN(PROF.coins) + " কয়েন।", 2600); } catch (e) {}
         return;
@@ -3683,16 +3694,32 @@
       fbSubRef = fdb.ref("subscriptions/" + uid);
       fbSubRef.on("value", function (snap) {
         var s = snap.val(), el = $("fbSubInfo");
-        if (!el) return;
-        if (s && s.plan === "premium" && s.status === "active" && s.expiresAt && s.expiresAt > Date.now()) {
-          var dt = "";
-          try { dt = new Date(s.expiresAt).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }); }
-          catch (e) { var dd = new Date(s.expiresAt); dt = bnN(dd.getDate()) + "/" + bnN(dd.getMonth() + 1) + "/" + bnN(dd.getFullYear()); }
-          el.textContent = "সাবস্ক্রিপশন: প্রিমিয়াম ★ — " + dt + " পর্যন্ত";
-        } else if (s && s.plan === "premium") {
-          el.textContent = "সাবস্ক্রিপশন: প্রিমিয়ামের মেয়াদ শেষ হয়ে গেছে";
-        } else {
-          el.textContent = "সাবস্ক্রিপশন: ফ্রি";
+        var active = !!(s && s.plan === "premium" && s.status === "active" && s.expiresAt && s.expiresAt > Date.now());
+        var wasPremium = fbPremium;
+        fbPremium = active;
+        fbPremiumUntil = active ? s.expiresAt : 0;
+        if (el) {
+          if (active) {
+            var dt = "";
+            try { dt = new Date(s.expiresAt).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }); }
+            catch (e) { var dd = new Date(s.expiresAt); dt = bnN(dd.getDate()) + "/" + bnN(dd.getMonth() + 1) + "/" + bnN(dd.getFullYear()); }
+            el.textContent = "সাবস্ক্রিপশন: প্রিমিয়াম ★ — " + dt + " পর্যন্ত • শপের সব আইটেম তোমার জন্য ফ্রি!";
+          } else if (s && s.plan === "premium") {
+            el.textContent = "সাবস্ক্রিপশন: প্রিমিয়ামের মেয়াদ শেষ হয়ে গেছে";
+          } else {
+            el.textContent = "সাবস্ক্রিপশন: ফ্রি";
+          }
+        }
+        if (active !== wasPremium) {
+          /* প্রিমিয়াম চালু/বন্ধ হলেই শপের দাম, মাঠের তালা আর চরিত্রের তালা সাথে সাথে বদলে যায় */
+          try { renderShop(); } catch (e) {}
+          try { decorateVenueRow(); } catch (e) {}
+          try { buildCharRow("charRow", 1); buildCharRow("char2Row", 2); } catch (e) {}
+          if (active) {
+            /* প্রিমিয়াম মাঠগুলো নিজে নিজেই ফ্রি আনলক হয়ে যায় — আলাদা করে কেনা লাগে না */
+            try { Object.keys(FIELD_SHOP).forEach(function (k) { PROF.ownV[k] = true; }); acctSave(); } catch (e) {}
+            try { banner("তুমি প্রিমিয়াম সদস্য ★", "এখন থেকে শপের সব আইটেম — র‍্যাকেট, জার্সি, চরিত্র আর মাঠ — তোমার জন্য একদম ফ্রি! কোনো কয়েন খরচ হবে না।", 3600); } catch (e) {}
+          }
         }
       }, function () {});
       /* Step 19 — কয়েন ব্যালান্স: অ্যাডমিন প্যানেল users/<uid>/coins-এ ব্যালান্স লেখে
@@ -4133,11 +4160,12 @@
         return "গতি " + bnN(String(c.stats.spd)) + " • পাওয়ার +" + bnN(Math.round((c.stats.pow - 1) * 100)) + "% • কন্ট্রোল " + bnN(Math.round(c.stats.ctl * 100)) + "%";
       }
       function itemHTML(kind, it, i, owned, equipped) {
-        var freeOk = it.freeLv && it.freeLv < 90 && PROF.level >= it.freeLv;
+        var lvFree = it.freeLv && it.freeLv < 90 && PROF.level >= it.freeLv;
+        var freeOk = lvFree || fbPremium;
         var lock = !owned && !freeOk && PROF.coins < it.price;
         var btn = equipped ? '<button class="si-btn eq" type="button" disabled>পরেছো</button>'
           : owned ? '<button class="si-btn" type="button" data-eq="' + kind + ':' + i + '">ব্যবহার করো</button>'
-          : '<button class="si-btn" type="button" data-buy="' + kind + ':' + i + '"' + (lock ? " disabled" : "") + '>' + (freeOk ? "ফ্রি আনলক!" : priceHTML(it)) + '</button>';
+          : '<button class="si-btn" type="button" data-buy="' + kind + ':' + i + '"' + (lock ? " disabled" : "") + '>' + (lvFree ? "ফ্রি আনলক!" : fbPremium ? "প্রিমিয়ামে ফ্রি!" : priceHTML(it)) + '</button>';
         var swHtml = "";
         if (kind === "r") {
           swHtml = '<span class="pvthumb">' + pvRacketSVG(pvHex(it.col), pvHex(it.col2 || 0x9aa4ab), pvHex(it.grip || 0x23272c), { head: it.head, pat: it.pat, str: pvHex(it.str != null ? it.str : 0xf5f5f5), logo: it.logo }) + '</span>';
@@ -4159,16 +4187,17 @@
         var price = panelEffPrice(it);
         var owned = !!PANEL_OWNED[id];
         var equipped = (it.type === "racket" && PROF.panelRacket === id) || (it.type === "jersey" && PROF.panelJersey === id) || (it.type === "character" && PROF.panelChar === id);
+        var premFree = fbPremium && !owned;
         var btn;
         if (it.type === "field") {
           btn = owned ? '<button class="si-btn eq" type="button" disabled>আনলক হয়েছে</button>'
-            : '<button class="si-btn" type="button" data-pbuy="' + id + '"' + (PROF.coins < price ? " disabled" : "") + '>' + priceHTML({ price: price, listPrice: Math.round(it.price || 0), off: it.discount || 0 }) + '</button>';
+            : '<button class="si-btn" type="button" data-pbuy="' + id + '"' + (!premFree && PROF.coins < price ? " disabled" : "") + '>' + (premFree ? "প্রিমিয়ামে ফ্রি!" : priceHTML({ price: price, listPrice: Math.round(it.price || 0), off: it.discount || 0 })) + '</button>';
         } else if (equipped) {
           btn = '<button class="si-btn eq" type="button" data-peq="' + it.type + ':' + id + '">পরেছো — খুলতে চাপো</button>';
         } else if (owned) {
           btn = '<button class="si-btn" type="button" data-peq="' + it.type + ':' + id + '">ব্যবহার করো</button>';
         } else {
-          btn = '<button class="si-btn" type="button" data-pbuy="' + id + '"' + (PROF.coins < price ? " disabled" : "") + '>' + priceHTML({ price: price, listPrice: Math.round(it.price || 0), off: it.discount || 0 }) + '</button>';
+          btn = '<button class="si-btn" type="button" data-pbuy="' + id + '"' + (!premFree && PROF.coins < price ? " disabled" : "") + '>' + (premFree ? "প্রিমিয়ামে ফ্রি!" : priceHTML({ price: price, listPrice: Math.round(it.price || 0), off: it.discount || 0 })) + '</button>';
         }
         var cA = it.colorA || "#888888", cB = it.colorB || "#555555";
         var swHtml;
@@ -4185,6 +4214,7 @@
         return '<div class="shopitem">' + swHtml + '<div class="si-main"><b>' + escHtml(it.name || "") + (it.premium ? ' <span class="premtag">প্রিমিয়াম</span>' : '') + (it.design ? ' <span class="premtag">ডিজাইন সংস্করণ</span>' : '') + '</b><small>' + typeName + (it.country ? ' • ' + escHtml(it.country) : '') + '</small><small style="color:#ffd76a">' + statTxt + '</small></div><div class="si-act">' + pvBtn + btn + '</div></div>';
       }
       var h = '<div style="font-size:13px;color:#a9bcb0">তোমার কয়েন: <b style="color:#ffd76a">' + bnN(PROF.coins) + '</b> — অ্যাডমিন অফার দিলে দাম এখানে নিজে নিজে বদলে যায়</div>';
+      if (fbPremium) h += '<div style="margin-top:6px;padding:8px 10px;border:1px solid #ffd76a;border-radius:8px;color:#ffd76a;font-size:13px;font-weight:700">★ তুমি প্রিমিয়াম সদস্য — শপের সব আইটেম (র‍্যাকেট, জার্সি, চরিত্র, মাঠ) তোমার জন্য একদম ফ্রি, কোনো কয়েন খরচ হবে না!</div>';
       var pIds = Object.keys(PANEL_ITEMS).filter(function (id) { var it = PANEL_ITEMS[id]; return it && it.active !== false; });
       if (pIds.length) {
         h += '<div class="shopsec">প্রিমিয়াম শপ — অ্যাডমিন ক্যাটালগ<small>প্যানেল থেকে দেওয়া আইটেম: দাম, ডিসকাউন্ট, পাওয়ার-গতি-কন্ট্রোল আর ডিজাইন — সব প্যানেল থেকেই নিয়ন্ত্রণ হয়। কিনতে Google লগইন লাগবে, যাতে কেনা জিনিস সব ফোনে থাকে।</small></div>';
@@ -4204,7 +4234,8 @@
           var pr = b.getAttribute("data-buy").split(":"), kind = pr[0], i = +pr[1];
           var it = kind === "r" ? RACKETS[i] : kind === "j" ? JERSEYS[i] : CHARACTERS[i];
           var paid = 0;
-          if (it.freeLv && it.freeLv < 90 && PROF.level >= it.freeLv) { /* ফ্রি */ }
+          if (it.freeLv && it.freeLv < 90 && PROF.level >= it.freeLv) { /* লেভেলে ফ্রি */ }
+          else if (fbPremium) { /* প্রিমিয়াম সদস্য — কয়েন লাগবে না */ }
           else if (PROF.coins >= it.price) { PROF.coins -= it.price; paid = it.price; } else return;
           if (paid > 0 && typeof fbSpendCoins === "function") fbSpendCoins(paid);
           if (kind === "r") { PROF.ownR[i] = true; PROF.racket = i; }
@@ -4627,10 +4658,11 @@
       if (isField && owned) { act.textContent = "আনলক হয়েছে"; act.disabled = true; }
       else if (eq) { act.textContent = "পরেছো ✓"; act.disabled = true; }
       else if (owned) act.textContent = "এটা পরো";
+      else if (fbPremium) act.textContent = "প্রিমিয়ামে ফ্রি — নাও";
       else if (PROF.coins >= price) act.textContent = "কিনো — " + bnN(price) + " কয়েন";
       else { act.textContent = "কয়েন কম — " + bnN(price) + " লাগবে"; act.disabled = true; }
       var sub = $("shopPvSub");
-      if (sub) sub.textContent = shopPv.stat + (owned ? " • তোমার কেনা আছে" : (" • দাম " + bnN(price) + " কয়েন • তোমার কয়েন " + bnN(PROF.coins)));
+      if (sub) sub.textContent = shopPv.stat + (owned ? " • তোমার কেনা আছে" : (fbPremium ? " • প্রিমিয়াম সদস্য — তোমার জন্য ফ্রি!" : (" • দাম " + bnN(price) + " কয়েন • তোমার কয়েন " + bnN(PROF.coins))));
     }
     function openShopPreview(kind, key) {
       if (typeof preview === "undefined") return;
@@ -4698,7 +4730,7 @@
       if (kind === "r" || kind === "j" || kind === "c") {
         var it = kind === "r" ? RACKETS[key] : kind === "j" ? JERSEYS[key] : CHARACTERS[key];
         if (!owned) {
-          var freeOk = it.freeLv && it.freeLv < 90 && PROF.level >= it.freeLv;
+          var freeOk = (it.freeLv && it.freeLv < 90 && PROF.level >= it.freeLv) || fbPremium;
           if (!freeOk) {
             if (PROF.coins < it.price) return;
             PROF.coins -= it.price;
@@ -6141,8 +6173,8 @@
         var v = b.getAttribute("data-stad");
         var old = b.querySelector(".locktag"); if (old) old.remove();
         var fs = FIELD_SHOP[v];
-        b.classList.toggle("locked", !!(fs && !(PROF.ownV && PROF.ownV[v])));
-        if (fs && !(PROF.ownV && PROF.ownV[v])) {
+        b.classList.toggle("locked", !!(fs && !fbPremium && !(PROF.ownV && PROF.ownV[v])));
+        if (fs && !fbPremium && !(PROF.ownV && PROF.ownV[v])) {
           var s = document.createElement("span");
           s.className = "locktag";
           s.innerHTML = (fs.off > 0 && fs.listPrice > fs.price ? '<s style="opacity:.6">' + bnN(fs.listPrice) + '</s> ' : '') + bnN(fs.price) + ' কয়েনে কিনো';
@@ -6153,7 +6185,14 @@
     segWire("stadRow", "data-stad", function (v) {
       var fs = FIELD_SHOP[v];
       if (fs && !(PROF.ownV && PROF.ownV[v])) {
-        if (PROF.coins >= fs.price) {
+        if (fbPremium) {
+          /* প্রিমিয়াম সদস্যের জন্য প্রিমিয়াম মাঠও ফ্রি — কয়েন ছাড়াই আনলক */
+          PROF.ownV[v] = true;
+          venue = v; applyVenue();
+          tone(880, 0.1, "sine", 0.14); setTimeout(function () { tone(1318, 0.16, "sine", 0.14); }, 110);
+          banner("প্রিমিয়ামে ফ্রি আনলক!", VENUES[v].name + " প্রিমিয়াম সদস্য হিসেবে ফ্রিতেই তোমার হয়ে গেছে — এই মাঠেই খেলতে পারবে।", 2400);
+          decorateVenueRow(); renderShop(); renderProfile(); updateCoinChip(); acctSave();
+        } else if (PROF.coins >= fs.price) {
           PROF.coins -= fs.price; PROF.ownV[v] = true;
           if (typeof fbSpendCoins === "function") fbSpendCoins(fs.price);
           venue = v; applyVenue();
