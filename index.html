@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <title>3D ব্যাডমিন্টন বিডি</title>
     <style>
       :root {
@@ -120,12 +123,15 @@
 
       #banner {
         position: absolute; top: 18%; left: 50%; transform: translate(-50%, -50%) scale(0.92);
-        font-size: clamp(24px, 5.5vw, 44px); font-weight: 700; text-align: center;
-        color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,0.65), 0 0 2px rgba(0,0,0,0.8);
-        opacity: 0; transition: opacity 0.18s ease, transform 0.18s ease; white-space: nowrap;
+        font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+        font-size: clamp(24px, 5.5vw, 44px); font-weight: 700; text-align: center; line-height: 1.3;
+        color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.55);
+        background: rgba(4, 12, 8, 0.58); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px;
+        padding: 10px 26px 12px; max-width: 94vw; white-space: normal;
+        opacity: 0; transition: opacity 0.18s ease, transform 0.18s ease; pointer-events: none;
       }
       #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      #banner small { display: block; font-size: clamp(13px, 2.6vw, 18px); font-weight: 500; color: #ffe9a8; }
+      #banner small { display: block; font-size: clamp(14px, 2.8vw, 19px); font-weight: 600; color: #ffe9a8; margin-top: 2px; }
 
       #hint {
         position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 62px); left: 50%; transform: translateX(-50%);
@@ -776,6 +782,16 @@
           <button class="seg" type="button" data-court="clay"><span class="cthumb" style="background:linear-gradient(180deg,#c05f33,#8f3c1c)"></span>লাল মাটি<small>ইটের সুরকি</small></button>
           <button class="seg" type="button" data-court="grass"><span class="cthumb" style="background:linear-gradient(180deg,#5cb84a,#35702a)"></span>ঘাস<small>ঘাসের মাঠ</small></button>
         </div>
+
+        <div class="lbl">নেট বেছে নাও — ৬টা স্টাইল</div>
+        <div class="segrow" id="netRow">
+          <button class="seg sel" type="button" data-net="classic"><span class="cthumb" style="background:repeating-linear-gradient(0deg,#232a22 0 3px,#46523f 3px 6px);border-top:6px solid #f5f7f2"></span>ক্লাসিক<small>সাদা টেপ · স্টিল পোস্ট</small></button>
+          <button class="seg" type="button" data-net="pro"><span class="cthumb" style="background:repeating-linear-gradient(0deg,#0c0d10 0 2px,#2c2f36 2px 4px);border-top:6px solid #14181c"></span>প্রো ব্ল্যাক<small>ঘন কালো জাল · সোনালি ক্যাপ</small></button>
+          <button class="seg" type="button" data-net="bd"><span class="cthumb" style="background:repeating-linear-gradient(0deg,#0a2e1e 0 3px,#17573a 3px 6px);border-top:6px solid #006a4e"></span>বাংলাদেশ<small>সবুজ টেপ · লাল ক্যাপ</small></button>
+          <button class="seg" type="button" data-net="gold"><span class="cthumb" style="background:repeating-linear-gradient(0deg,#181408 0 3px,#3d3416 3px 6px);border-top:6px solid #ffc72c"></span>গোল্ডেন প্রিমিয়াম<small>সোনালি টেপ আর ক্যাপ</small></button>
+          <button class="seg" type="button" data-net="bamboo"><span class="cthumb" style="background:repeating-linear-gradient(0deg,#604a26 0 4px,#8a6c38 4px 9px);border-top:6px solid #d9b878"></span>গ্রামের বাঁশ<small>বাঁশের পোস্ট · মোটা জাল</small></button>
+          <button class="seg" type="button" data-net="neon"><span class="cthumb" style="background:repeating-linear-gradient(0deg,#0e1a1e 0 3px,#1d3238 3px 6px);border-top:6px solid #19e3ff"></span>নিয়ন গ্লো<small>রাতে জ্বলজ্বলে নীল টেপ</small></button>
+        </div>
         </div>
 
         <div class="mpanel">
@@ -1160,6 +1176,7 @@
     /* বিল্ডারদের ভরা গ্লোবাল রেফারেন্স */
     var lampGlow = null, crowdMesh = null, crowdHead = null, crowdTotal = 0, crowdBase = [], specAnim = [];
     var netMeshG = null, netGeoG = null, netBasePos = null, netTapeG = null, netWob = 0, netHitX = 0;
+    var netPostMatG = null, netCapMatG = null, netStrapG = null, netTapeHalf = 0.03, netChoice = "classic"; // Step 16 — নেট স্টাইলের রেফারেন্স
     var floodGroup = null, lampHeadMat = null, poolMat = null, pool1 = null, pool2 = null, pLight1 = null, pLight2 = null;
     var beamMat = null; // Step 14 — আলোর বিমের শেয়ার করা ম্যাটেরিয়াল (রাতে অস্বচ্ছতা বাড়ে)
     var pondGroup = null, hillGroup = null, streetGroup = null; // Step 14 — নতুন ৩টা মাঠ
@@ -1184,7 +1201,11 @@
       if (lampGlow) lampGlow.visible = q.glow;
       if (crowdMesh) { var cc = Math.floor(crowdTotal * q.crowd); crowdMesh.count = cc; if (crowdHead) crowdHead.count = cc; }
       if (courtMat && courtMat.map) courtMat.map.anisotropy = q.aniso;
-      scene.traverse(function (o) { if (o.material) o.material.needsUpdate = true; });
+      // Step 16 — পুরো সিনের সব ম্যাটেরিয়ালে needsUpdate দিলে সব শেডার আবার কম্পাইল হয় —
+      // ম্যাচের মাঝখানে অটো-টিউনার পিক্সেল-রেশিও কমালেই বড় হ্যাং হতো। এখন শুধু শ্যাডো
+      // কনফিগ (সাইজ/সফট/অন-অফ) বদলালেই ট্রাভার্স হয়, বাকি সময়ে হয় না
+      var shSig = q.shadow + "|" + (q.soft ? 1 : 0) + "|" + (renderer.shadowMap.enabled ? 1 : 0);
+      if (shSig !== applyQuality._shSig) { applyQuality._shSig = shSig; scene.traverse(function (o) { if (o.material) o.material.needsUpdate = true; }); }
       $("btnQuality").textContent = "গ্রাফিক্স: " + QNAMES[quality];
       resize();
     }
@@ -1196,9 +1217,11 @@
 
     /* দর্শকদের ম্যাট্রিক্স লেখা — শরীর + মাথা, হালকা ঢেউয়ের মতো নড়াচড়া */
     var crowdExcite = 0; // Step 10 — ম্যাচ পয়েন্ট/সেট শেষে দর্শক উত্তেজনা (লাফ + ওয়েভ)
+    var _crowdD = null, _crowdH = null; // Step 16 — প্রতি কলে নতুন Object3D না বানিয়ে পুনর্ব্যবহার (GC চাপ কমে)
     function writeCrowd(t) {
       if (!crowdMesh || !crowdBase.length) return;
-      var d = new THREE.Object3D(), hd = new THREE.Object3D();
+      if (!_crowdD) { _crowdD = new THREE.Object3D(); _crowdH = new THREE.Object3D(); }
+      var d = _crowdD, hd = _crowdH;
       var n = Math.min(crowdMesh.count, crowdBase.length);
       for (var i = 0; i < n; i++) {
         var b = crowdBase[i];
@@ -1352,6 +1375,48 @@
       }
       if (surroundMat && venue === "indoor") surroundMat.color.setHex(c.surround);
     }
+    /* Step 16 — নেটের স্টাইল বাছাই: জালের ঘনত্ব/রং, টেপের রং ও পুরুত্ব, পোস্ট আর ক্যাপের রং —
+       ৬টা আলাদা লুক। বাছাইটা অ্যাকাউন্টে সেভ থাকে, রুম কোড আর লাইভ ম্যাচেও যায় */
+    var NET_LIST = ["classic", "pro", "bd", "gold", "bamboo", "neon"];
+    var NET_STYLES = {
+      classic: { name: "ক্লাসিক", line: "rgba(18,22,18,0.95)", gap: 6, rep: 5, lw: 1.3, tape: 0xf5f7f2, tapeH: 0.06, post: 0x39424a, cap: 0xd8dde2, strap: 0xf0f0f0, emis: 0x000000 },
+      pro:     { name: "প্রো ব্ল্যাক", line: "rgba(8,9,11,0.97)", gap: 4, rep: 7, lw: 1.0, tape: 0x14181c, tapeH: 0.05, post: 0x14181c, cap: 0xffc72c, strap: 0x14181c, emis: 0x000000 },
+      bd:      { name: "বাংলাদেশ", line: "rgba(10,46,30,0.95)", gap: 6, rep: 5, lw: 1.3, tape: 0x006a4e, tapeH: 0.065, post: 0x0b3d2c, cap: 0xf42a41, strap: 0xf42a41, emis: 0x000000 },
+      gold:    { name: "গোল্ডেন প্রিমিয়াম", line: "rgba(24,20,10,0.96)", gap: 5, rep: 6, lw: 1.2, tape: 0xffc72c, tapeH: 0.06, post: 0x23262b, cap: 0xffc72c, strap: 0x8a6d1f, emis: 0x000000 },
+      bamboo:  { name: "গ্রামের বাঁশ", line: "rgba(96,74,38,0.92)", gap: 10, rep: 3, lw: 1.8, tape: 0xd9b878, tapeH: 0.05, post: 0xa8834c, cap: 0x7d5f30, strap: 0xcbb27f, emis: 0x000000 },
+      neon:    { name: "নিয়ন গ্লো", line: "rgba(14,26,30,0.95)", gap: 6, rep: 5, lw: 1.3, tape: 0x19e3ff, tapeH: 0.055, post: 0x10151a, cap: 0x19e3ff, strap: 0x0e2a33, emis: 0x19e3ff }
+    };
+    function applyNetStyle(name) {
+      if (!NET_STYLES[name]) name = "classic";
+      netChoice = name;
+      var st = NET_STYLES[name];
+      if (netMeshG) {
+        var oldMap = netMeshG.material.map;
+        var ntx = textTexture(512, 64, function (g, w, h) {
+          g.clearRect(0, 0, w, h); g.strokeStyle = st.line; g.lineWidth = st.lw;
+          for (var x = 0; x <= w; x += st.gap) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+          for (var y = 0; y <= h; y += st.gap) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+        });
+        ntx.wrapS = ntx.wrapT = THREE.RepeatWrapping; ntx.repeat.set(st.rep, 1);
+        netMeshG.material.map = ntx; netMeshG.material.needsUpdate = true;
+        if (oldMap) oldMap.dispose();
+      }
+      if (netTapeG) {
+        netTapeG.material.color.setHex(st.tape);
+        netTapeG.material.emissive.setHex(st.emis);
+        netTapeG.material.emissiveIntensity = st.emis ? 0.85 : 0;
+        netTapeHalf = st.tapeH / 2;
+        netTapeG.scale.y = st.tapeH / 0.06;
+        netTapeG.position.y = COURT.NET_H - netTapeHalf;
+      }
+      if (netPostMatG) netPostMatG.color.setHex(st.post);
+      if (netCapMatG) {
+        netCapMatG.color.setHex(st.cap);
+        netCapMatG.emissive.setHex(st.emis);
+        netCapMatG.emissiveIntensity = st.emis ? 0.7 : 0;
+      }
+      if (netStrapG) netStrapG.material.color.setHex(st.strap);
+    }
     var VENUES = {
       indoor: { name: "ঢাকা ইনডোর স্টেডিয়াম", bg: 0x0a1512, fogC: 0x0a1512, fogNear: 26, fogFar: 60, hemi: 0.7, hemiC: 0xdfeee6, key: 24, surround: null },
       field:  { name: "গ্রামের খোলা মাঠ", bg: 0x8ec9ee, fogC: 0xa8d4f5, fogNear: 45, fogFar: 120, hemi: 0.95, hemiC: 0xeaf6ff, key: 34, surround: 0x2f8f3a },
@@ -1428,10 +1493,12 @@
       line(0.04, COURT.SVC * 2, 0, 0);                              // সেন্টার লাইন (সার্ভিস বক্সের মাঝে)
 
       // নেট — মোটা পোস্ট + ক্যাপ, ঘন জাল (মাঝে হালকা ঝুল), সাদা টেপ, সেন্টার স্ট্র্যাপ
-      var postMat = mat(0x39424a, 0.45, 0.3);
+      // Step 16 — পোস্ট/ক্যাপের ম্যাটেরিয়াল গ্লোবালে ধরা থাকে, যাতে নেট স্টাইল বদলালে রং বদলায়
+      var postMat = mat(0x39424a, 0.45, 0.3); netPostMatG = postMat;
+      netCapMatG = mat(0xd8dde2, 0.35, 0.5);
       [-1, 1].forEach(function (s) {
         world.add(cyl(0.04, 0.05, COURT.NET_H + 0.04, postMat, s * (hw + 0.35), (COURT.NET_H + 0.04) / 2, 0, 12));
-        var cap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), mat(0xd8dde2, 0.35, 0.5));
+        var cap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), netCapMatG);
         cap.position.set(s * (hw + 0.35), COURT.NET_H + 0.05, 0); cap.castShadow = true; world.add(cap);
       });
       // Step 12 — আম্পায়ারের উঁচু চেয়ার (নেট পোস্টের পাশে) + বসা আম্পায়ার + পা-রাখার ধাপ
@@ -1480,6 +1547,7 @@
       var tape = box(COURT.W + 0.72, 0.06, 0.025, mat(0xffffff, 0.5), 0, COURT.NET_H - 0.03, 0, false); world.add(tape);
       netTapeG = tape;
       var strap = box(0.05, COURT.NET_H - 0.05, 0.012, mat(0xf0f0f0, 0.6), 0, (COURT.NET_H - 0.05) / 2, 0, false); world.add(strap);
+      netStrapG = strap;
 
       // আম্পায়ারের চেয়ার
       var ump = new THREE.Group();
@@ -2259,24 +2327,25 @@
         hipJ.position.set(s * 0.13, -0.14, 0); hipJ.castShadow = true; hips.add(hipJ);
       });
       hips.add(box(0.47, 0.08, 0.27, mat(cfg.band, 0.7), 0, 0.1, 0)); // জার্সির ব্যান্ড স্ট্রাইপ
-      // জার্সির নম্বর
+      // জার্সির বুকে ছোট নম্বর (মুখের দিকেই বুক)
       var numTex = textTexture(128, 128, function (ctx, w, h) {
         ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#ffffff"; ctx.font = "700 84px 'Barlow Condensed', sans-serif";
         ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(cfg.num, w / 2, h / 2);
       });
-      var numPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3),
+      var numPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.17),
         new THREE.MeshStandardMaterial({ map: numTex, transparent: true, roughness: 0.7 }));
-      numPlane.position.set(0, 0.3, cfg.facing * 0.135); if (cfg.facing < 0) numPlane.rotation.y = Math.PI;
+      numPlane.position.set(0, 0.3, -cfg.facing * 0.135); if (cfg.facing > 0) numPlane.rotation.y = Math.PI;
       hips.add(numPlane);
-      // জার্সির পিঠে নিজের নাম + নম্বর — টিভিতে যেমন দেখা যায়
+      // জার্সির পিঠে নিজের নাম + বড় নম্বর — টিভিতে যেমন দেখা যায় (Step 16 — আগে নাম-নম্বরটা
+      // ভুল করে বুকের দিকে ছিল, ক্যামেরা পেছন থেকে শুধু ফাঁকা নম্বর দেখত)
       var backTex = textTexture(256, 128, function (ctx, w, h) {
         ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
         ctx.font = "700 40px 'Hind Siliguri', sans-serif"; ctx.fillText(cfg.jname || "", w / 2, 44);
         ctx.font = "700 62px 'Barlow Condensed', sans-serif"; ctx.fillText(cfg.num, w / 2, 108);
       });
-      var backPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.2),
+      var backPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.22),
         new THREE.MeshStandardMaterial({ map: backTex, transparent: true, roughness: 0.7 }));
-      backPlane.position.set(0, 0.34, -cfg.facing * 0.135); if (cfg.facing > 0) backPlane.rotation.y = Math.PI;
+      backPlane.position.set(0, 0.36, cfg.facing * 0.135); if (cfg.facing < 0) backPlane.rotation.y = Math.PI;
       hips.add(backPlane);
       // Step 15 — বুকের ওপর ছোট গোল দলীয় এমব্লেম (জার্সির ব্যান্ডের রঙে) — সামনে থেকে ডিটেইল বাড়ে
       var emb = new THREE.Mesh(new THREE.CircleGeometry(0.042, 18), mat(cfg.band, 0.55));
@@ -2291,8 +2360,12 @@
 
       var headG = new THREE.Group(); headG.position.set(0, 0.68, 0); hips.add(headG);
       var head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 18), skin);
-      head.position.y = 0.12; head.castShadow = true; headG.add(head);
-      var hairMat = mat(cfg.hairColor || 0x14100c, 0.85);
+      head.position.y = 0.12; head.scale.set(0.94, 1.06, 0.97); head.castShadow = true; headG.add(head);
+      // Step 16 — চোয়াল/থুতনি: পুরোপুরি গোল ডিম-মাথার বদলে নিচের দিকে হালকা চোয়ালের আকার,
+      // তাই মাথাটা পুতুলের গোল বলের মতো লাগে না
+      var jaw = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 10), skin);
+      jaw.position.set(0, 0.045, -cfg.facing * 0.042); jaw.scale.set(0.92, 0.78, 0.95); jaw.castShadow = true; headG.add(jaw);
+      var hairMat = mat(cfg.hairColor || 0x14100c, 0.9);
       if (cfg.hairStyle === "bald") { /* টাক — চুল নেই, শুধু হালকা চকচকে মাথা */
         var baldShine = new THREE.Mesh(new THREE.SphereGeometry(0.138, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.38), mat(cfg.skin, 0.35));
         baldShine.position.y = 0.125; headG.add(baldShine);
@@ -2301,8 +2374,12 @@
         capTop.position.y = 0.15; capTop.castShadow = true; headG.add(capTop);
         headG.add(box(0.2, 0.02, 0.12, mat(cfg.band, 0.7), 0, 0.17, -cfg.facing * 0.16));
       } else {
-        var hair = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
-        hair.position.y = 0.145; hair.castShadow = true; headG.add(hair);
+        // Step 16 — চুল এখন মাথার অনেকটা জুড়ে নামে (আগে ছোট্ট গোল টুপির মতো বসে থাকত,
+        // পেছন থেকে সাঁতারের ক্যাপ/টাকের মতো দেখাত) + পেছনে ঘাড় পর্যন্ত চুলের প্যানেল
+        var hair = new THREE.Mesh(new THREE.SphereGeometry(0.143, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.68), hairMat);
+        hair.position.y = 0.138; hair.scale.set(0.97, 1.02, 1); hair.castShadow = true; headG.add(hair);
+        var hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.126, 16, 12), hairMat);
+        hairBack.position.set(0, 0.045, cfg.facing * 0.062); hairBack.scale.set(1.0, 0.95, 0.62); hairBack.castShadow = true; headG.add(hairBack);
         if (cfg.hairStyle === "spiky") {
           for (var hi2 = -1; hi2 <= 1; hi2++) {
             var spike = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 6), hairMat);
@@ -2310,7 +2387,10 @@
           }
         }
         if (cfg.hairStyle === "ponytail") headG.add(box(0.09, 0.3, 0.09, hairMat, 0, 0.02, cfg.facing * 0.13));
-        var band = box(0.29, 0.05, 0.29, mat(cfg.band, 0.7), 0, 0.17, 0); headG.add(band);
+        // Step 16 — হেডব্যান্ড এখন ভাসমান চৌকো বাক্স না: মাথার গায়ে লেগে থাকা গোল রিং
+        var bandM = new THREE.Mesh(new THREE.CylinderGeometry(0.147, 0.151, 0.05, 20, 1, true),
+          new THREE.MeshStandardMaterial({ color: cfg.band, roughness: 0.7, side: THREE.DoubleSide }));
+        bandM.position.y = 0.188; bandM.castShadow = true; headG.add(bandM);
       }
       // চোখ + নাক (মুখের দিক = জার্সি নম্বরের উল্টো দিক) — ক্রিয়েটরে আকার/রং বাছাই করা যায়
       var eyeMat = mat(cfg.eyeColor != null ? cfg.eyeColor : 0x191008, 0.35);
@@ -2362,7 +2442,7 @@
         sd.scale.y = 1.5; sd.visible = false; sd.userData.ph = swi * 0.37;
         headG.add(sd); sweatDrops.push(sd);
       }
-      hips.add(cyl(0.05, 0.055, 0.1, skin, 0, 0.6, 0, 10)); // গলা
+      hips.add(cyl(0.058, 0.064, 0.1, skin, 0, 0.6, 0, 12)); // গলা — Step 16: আগের সরু গলায় মাথাটা আলগা পুতুলের মতো লাগত
 
       function limb(w, len, material) {
         var grp = new THREE.Group();
@@ -2372,7 +2452,7 @@
         m.position.y = -len / 2; m.castShadow = true; m.receiveShadow = true; grp.add(m);
         return grp;
       }
-      var legL = limb(0.13, 0.52, skin), legR = limb(0.13, 0.52, skin);
+      var legL = limb(0.148, 0.52, skin), legR = limb(0.148, 0.52, skin); // Step 16 — উরু আরেকটু পুরু, কাঠি-পা ভাব কমে
       legL.position.set(-0.13, -0.14, 0); legR.position.set(0.13, -0.14, 0); hips.add(legL); hips.add(legR);
       [legL, legR].forEach(function (lg) { // Step 15 — শর্টসের পা-ঢাকা অংশ: উরু শর্টসের ভেতর থেকে বেরোয়, চামড়া সরাসরি কোমর থেকে শুরু হয় না
         var slv = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.07, 0.22, 12), shorts);
@@ -2397,9 +2477,9 @@
         }
       });
 
-      var armL = limb(0.1, 0.4, jersey), armR = limb(0.1, 0.4, jersey);
+      var armL = limb(0.112, 0.4, jersey), armR = limb(0.112, 0.4, jersey);
       armL.position.set(-0.29, 0.52, 0); armR.position.set(0.29, 0.52, 0); hips.add(armL); hips.add(armR);
-      var foreL = limb(0.085, 0.38, skin), foreR = limb(0.085, 0.38, skin);
+      var foreL = limb(0.094, 0.38, skin), foreR = limb(0.094, 0.38, skin);
       foreL.position.y = -0.4; foreR.position.y = -0.4; armL.add(foreL); armR.add(foreR);
       foreR.add(box(0.105, 0.07, 0.105, mat(cfg.band, 0.7), 0, -0.05, 0)); // র‍্যাকেট হাতে রিস্টব্যান্ড
       foreL.add(box(0.1, 0.05, 0.1, mat(cfg.band, 0.7), 0, -0.02, 0)); // বাম হাতের স্লিভ ট্রিম
@@ -2639,6 +2719,7 @@
           ch: (typeof P1 !== "undefined" && P1) ? (P1.charIdx || 0) : 0,
           venue: (typeof venue !== "undefined") ? venue : "indoor",
           court: (typeof courtChoice !== "undefined") ? courtChoice : "green",
+          net: (typeof netChoice !== "undefined") ? netChoice : "classic",
           gfx: (typeof quality !== "undefined") ? quality : "high",
           voice: (typeof voiceOn !== "undefined" && voiceOn) ? 1 : 0,
           diff: (typeof G !== "undefined" && G) ? G.diff : "medium",
@@ -2690,6 +2771,7 @@
       buildCharRow("charRow", 1);
       if (st.venue && VENUES[st.venue]) { venue = st.venue; applyVenue(); markSeg("stadRow", "data-stad", venue); }
       if (st.court && COURT_COLORS[st.court]) { applyCourtColor(st.court); markSeg("courtRow", "data-court", st.court); }
+      if (st.net && NET_STYLES[st.net]) { applyNetStyle(st.net); markSeg("netRow", "data-net", st.net); }
       if (st.gfx && QLEVELS[st.gfx]) setGfx(st.gfx);
       if (st.voice != null) { voiceOn = !!st.voice; markSeg("voiceSetRow", "data-vset", voiceOn ? "on" : "off"); }
       if (st.diff && DIFFS[st.diff]) { G.diff = st.diff; markSeg("diffRow", "data-diff", st.diff); }
@@ -3894,7 +3976,10 @@
       loser.sadT = 1.15;
       var loseMate = loser === P1 ? P3 : loser === P2 ? P4 : null;
       if (dblOn() && loseMate) loseMate.sadT = 1.15;
-      var whyTxt = { smash: "স্ম্যাশে পয়েন্ট!", out: "আউট! শাটল কোর্টের বাইরে", net: "নেটে আটকে গেল!", floor: "শাটল মাটিতে পড়লো", miss: "ধরতে পারলো না!" }[why] || "";
+      // Step 16 — কারণের লেখায় হেরে যাওয়া খেলোয়াড়ের নাম থাকবে, যাতে এক নজরেই বোঝা যায়
+      // কার ভুলে পয়েন্টটা এলো (আগে শুধু "নেটে আটকে গেল!" লেখা থাকত — কার শাটল, বোঝা যেত না)
+      var lzName = nameOf(loser);
+      var whyTxt = { smash: "দুর্দান্ত স্ম্যাশে পয়েন্ট!", out: lzName + "-এর শাটল কোর্টের বাইরে গেল!", net: lzName + "-এর শাটল নেটে আটকে গেল!", floor: "শাটল " + lzName + "-এর পাশে মাটিতে পড়লো!", miss: lzName + " শাটলটা ধরতেই পারলো না!" }[why] || "";
       banner((winner === P1 ? (G.mode === "2p" ? nameOf(P1) : "তুমি") : nameOf(winner)) + " পয়েন্ট পেলো", whyTxt, 1250);
       sndScore(winner === P1);
       if (winner === P1 && navigator.vibrate) navigator.vibrate(45);
@@ -4266,6 +4351,7 @@
     segWire("gfxRow", "data-gfx", function (v) { setGfx(v); });
     segWire("stadRow", "data-stad", function (v) { venue = v; applyVenue(); });
     segWire("courtRow", "data-court", function (v) { applyCourtColor(v); });
+    segWire("netRow", "data-net", function (v) { applyNetStyle(v); });
     segWire("touchRow", "data-touch", function (v) { touchMode = v; applyTouchMode(); });
     segWire("pointsRow", "data-points", function (v) { G.targetPoints = parseInt(v, 10) || 21; updateScore(); });
     segWire("setsRow", "data-sets", function (v) { G.setsToWin = parseInt(v, 10) || 2; updateScore(); });
@@ -4287,6 +4373,20 @@
     var dashTiles = document.querySelectorAll(".dashtile");
     for (var dti = 0; dti < dashTiles.length; dti++) { (function (t) { t.addEventListener("click", function () { dashShow(t.getAttribute("data-dashgo")); }); })(dashTiles[dti]); }
     dashShow("play");
+    /* Step 16 — ওয়েবফন্ট (Hind Siliguri) লোড হওয়ার আগেই আঁকা ক্যানভাস টেক্সচারগুলো
+       ফলব্যাক ফন্টে আঁকা থাকে — ফন্ট এলেই স্কোরবোর্ড আর দুই খেলোয়াড়ের জার্সির
+       নাম-নম্বর আসল ফন্টে আবার আঁকা হয় (ম্যাচ চলাকালীন না, শুধু মেনুতে থাকলে) */
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        try {
+          updateScore();
+          if (typeof G !== "undefined" && G.state === "idle") {
+            rebuildPlayer(1, P1.charIdx || 0);
+            rebuildPlayer(2, P2.charIdx || 0);
+          }
+        } catch (e) {}
+      });
+    }
     /* অটো ডিভাইস ডিটেক্ট — মোবাইল হলে টাচ + হালকা গ্রাফিক্স, পিসি হলে হাই গ্রাফিক্স */
     (function detectDevice() {
       var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
@@ -4461,7 +4561,7 @@
       var pi = Math.max(0, POINTS_LIST.indexOf(G.targetPoints)), si = Math.max(0, SETS_LIST.indexOf(G.setsToWin)), ti = Math.max(0, TIME_LIST.indexOf(G.timeMode));
       var vi = Math.max(0, VENUE_LIST.indexOf(venue)), wi = Math.max(0, WEATHER_LIST.indexOf(G.weather));
       var chE = Math.min(P1.charIdx || 0, 5); // কোডের ফরম্যাটে চরিত্র ০–৫ পর্যন্তই ধরে — বড় ইনডেক্সে কোড ভাঙত, তাই ক্ল্যাম্প
-      var n = chE + (vi % 4) * 8 + (COURT_LIST.indexOf(courtChoice) % 4) * 32 + DIFF_LIST.indexOf(G.diff) * 128 + Math.floor(Math.random() * 8) * 512 + pi * 4096 + si * 16384 + ti * 65536 + shuttleIdx * 262144 + ((vi & 4) ? 4194304 : 0) + wi * 8388608 + ((vi & 8) ? 33554432 : 0) + (COURT_LIST.indexOf(courtChoice) >= 4 ? 67108864 : 0); // Step 15 — কোর্ট ৭টা হলো: নিচের ২ বিট আগের জায়গায়, ৩য় বিট নতুন উঁচু জায়গায় — পুরনো কোড আগের মতোই পড়া যাবে
+      var n = chE + (vi % 4) * 8 + (COURT_LIST.indexOf(courtChoice) % 4) * 32 + DIFF_LIST.indexOf(G.diff) * 128 + Math.floor(Math.random() * 8) * 512 + pi * 4096 + si * 16384 + ti * 65536 + shuttleIdx * 262144 + ((vi & 4) ? 4194304 : 0) + wi * 8388608 + ((vi & 8) ? 33554432 : 0) + (COURT_LIST.indexOf(courtChoice) >= 4 ? 67108864 : 0) + Math.max(0, NET_LIST.indexOf(netChoice)) * 134217728; // Step 15 — কোর্ট ৭টা হলো: নিচের ২ বিট আগের জায়গায়, ৩য় বিট নতুন উঁচু জায়গায় — পুরনো কোড আগের মতোই পড়া যাবে। Step 16 — নেটের ৩ বিট সবার উপরে (2^27), পুরনো কোডে নেট = ক্লাসিক ধরা হবে
       var s = n.toString(36).toUpperCase();
       while (s.length < 4) s = "0" + s;
       return "BD-" + s;
@@ -4475,15 +4575,16 @@
       if (ch > 5 || ct > 6 || df > 2) return null;
       var pi = Math.floor(n / 4096) % 4, si = Math.floor(n / 16384) % 4, ti = Math.floor(n / 65536) % 4;
       var sh = Math.floor(n / 262144) % 16; if (sh > 9) sh = 0;
-      var vnFull = vn + (Math.floor(n / 4194304) % 2) * 4 + (Math.floor(n / 33554432) % 2) * 8; if (vnFull > 11) vnFull = 0;
+      var vnFull = vn + (Math.floor(n / 4194304) % 2) * 4 + (Math.floor(n / 33554432) % 2) * 8; if (vnFull > 14) vnFull = 0; // Step 16 — ক্যাপ ১১-তে আটকে ছিল বলে পুকুর পাড়/পাহাড়/রাস্তার মাঠ (ইনডেক্স ১২–১৪) রুম কোডে গেলেই ইনডোর হয়ে যেত
       var wth = Math.floor(n / 8388608) % 4; if (wth > 3) wth = 0;
-      return { ch: ch, venue: VENUE_LIST[vnFull], court: COURT_LIST[ct], diff: DIFF_LIST[df], points: POINTS_LIST[pi] || 21, sets: SETS_LIST[si] || 2, time: TIME_LIST[ti] || "day", shuttle: sh, weather: WEATHER_LIST[wth] };
+      var nti = Math.floor(n / 134217728) % 8; if (nti > 5) nti = 0;
+      return { ch: ch, venue: VENUE_LIST[vnFull], court: COURT_LIST[ct], diff: DIFF_LIST[df], points: POINTS_LIST[pi] || 21, sets: SETS_LIST[si] || 2, time: TIME_LIST[ti] || "day", shuttle: sh, weather: WEATHER_LIST[wth], net: NET_LIST[nti] };
     }
     $("btnMakeRoom").addEventListener("click", function () {
       audio();
       var code = encodeRoom();
       $("roomCodeTxt").textContent = code;
-      $("roomSummary").textContent = "বন্ধু এই কোড দিলে তোমার চরিত্র " + nameOf(P1) + "-এর বিরুদ্ধে খেলবে • লেভেল: " + DIFFS[G.diff].name + " • মাঠ: " + VENUES[venue].name + " • কোর্ট: " + COURT_NAMES[courtChoice] + " • " + G.targetPoints + " পয়েন্ট, " + (G.setsToWin === 1 ? "১ সেট" : G.setsToWin === 2 ? "বেস্ট অফ ৩" : "বেস্ট অফ ৫") + " • শাটল: " + SHUTTLES[shuttleIdx].name;
+      $("roomSummary").textContent = "বন্ধু এই কোড দিলে তোমার চরিত্র " + nameOf(P1) + "-এর বিরুদ্ধে খেলবে • লেভেল: " + DIFFS[G.diff].name + " • মাঠ: " + VENUES[venue].name + " • কোর্ট: " + COURT_NAMES[courtChoice] + " • নেট: " + NET_STYLES[netChoice].name + " • " + G.targetPoints + " পয়েন্ট, " + (G.setsToWin === 1 ? "১ সেট" : G.setsToWin === 2 ? "বেস্ট অফ ৩" : "বেস্ট অফ ৫") + " • শাটল: " + SHUTTLES[shuttleIdx].name;
       $("roomPanel").style.display = "block";
     });
     $("btnCopyRoom").addEventListener("click", function () {
@@ -4509,6 +4610,7 @@
       G.diff = r.diff; markSeg("diffRow", "data-diff", r.diff);
       venue = r.venue; applyVenue(); markSeg("stadRow", "data-stad", r.venue);
       applyCourtColor(r.court); markSeg("courtRow", "data-court", r.court);
+      if (r.net && NET_STYLES[r.net]) { applyNetStyle(r.net); markSeg("netRow", "data-net", r.net); }
       if (r.points) { G.targetPoints = r.points; markSeg("pointsRow", "data-points", r.points); }
       if (r.sets) { G.setsToWin = r.sets; markSeg("setsRow", "data-sets", r.sets); }
       if (r.time) { G.timeMode = r.time; markSeg("timeRow", "data-time", r.time); applyTimeOfDay(); }
@@ -4521,12 +4623,13 @@
 
     /* ---------- Cloudflare রিলে লাইভ অনলাইন — হোস্ট অথরিটেটিভ সিঙ্ক ---------- */
     function setOnlineStatus(txt) { var el = $("onlineStatus"); if (!el) return; el.textContent = txt || ""; el.className = txt ? "on" : ""; }
-    function liveSettings() { return { ch1: P1.charIdx, ch2: P2.charIdx, venue: venue, court: courtChoice, points: G.targetPoints, sets: G.setsToWin, time: G.timeMode, diff: G.diff, sh: shuttleIdx, wth: G.weather, dbl: (G.dblOnline || G.mode === "dbl") ? 1 : 0 }; }
+    function liveSettings() { return { ch1: P1.charIdx, ch2: P2.charIdx, venue: venue, court: courtChoice, net: netChoice, points: G.targetPoints, sets: G.setsToWin, time: G.timeMode, diff: G.diff, sh: shuttleIdx, wth: G.weather, dbl: (G.dblOnline || G.mode === "dbl") ? 1 : 0 }; }
     function applyLiveSettings(s) {
       if (!s) return;
       rebuildPlayer(1, s.ch1); rebuildPlayer(2, s.ch2);
       venue = s.venue; applyVenue(); markSeg("stadRow", "data-stad", s.venue);
       applyCourtColor(s.court); markSeg("courtRow", "data-court", s.court);
+      if (s.net && NET_STYLES[s.net]) { applyNetStyle(s.net); markSeg("netRow", "data-net", s.net); }
       G.targetPoints = s.points; G.setsToWin = s.sets; G.timeMode = s.time; G.diff = s.diff || "medium";
       G.dblOnline = !!s.dbl; markSeg("onlineFmtRow", "data-ofmt", s.dbl ? "dbl" : "single");
       if (G.mode === "dbl" || G.mode === "cup" || G.mode === "career" || G.mode === "train") { G.mode = "cpu"; markSeg("modeRow", "data-mode", "cpu"); $("trainWrap").style.display = "none"; } // অতিথির লোকাল মোড অনলাইন ফরম্যাটের সাথে মিলিয়ে নেওয়া হলো
@@ -5214,10 +5317,29 @@
       while (dr < -Math.PI) dr += Math.PI * 2;
       p.rotY += dr * Math.min(1, dt * 9);
       p.group.rotation.y = p.rotY;
-      // রেডি স্ট্যান্স — হালকা বাউন্স + র‍্যাকেট সামনে (আসল ব্যাডমিন্টন পোজ)
-      if (!moving && p.swingT <= 0 && p.emoteT <= 0 && p.celebrateT <= 0) {
-        p.legL.rotation.x = 0.22; p.legR.rotation.x = -0.22;
-        p.armR.rotation.x = -0.55 + Math.sin(t * 3 + p.x) * 0.07;
+      // রেডি স্ট্যান্স — হাঁটু ভাঁজ করে হালকা ক্রাউচ, এক পা সামনে-এক পা পেছনে, র‍্যাকেট
+      // উঁচিয়ে সামনে, বাম হাত ব্যালান্সে সামনে-বাঁকানো (আসল ব্যাডমিন্টন পোজ)।
+      // Step 16 — আগে এই পোজটা নিচের আইডল ব্রাঞ্চ প্রতি ফ্রেমে মুছে দিত, তাই দুই হাত
+      // সোজা ঝুলে পুতুলের মতো দাঁড়িয়ে থাকত; এখন পোজটা সত্যিই থাকে
+      if (!moving && p.swingT <= 0 && p.emoteT <= 0 && p.celebrateT <= 0 && !(p.sadT > 0)) {
+        p.legL.rotation.x = 0.26; p.legR.rotation.x = -0.2;
+        p.shinL.rotation.x = 0.36; p.shinR.rotation.x = 0.3;
+        p.hips.position.y -= 0.05;
+        p.armR.rotation.x = -0.62 + Math.sin(t * 3 + p.x) * 0.06;
+        p.armR.rotation.z = -0.38;
+        p.foreR.rotation.x = -0.85 + Math.sin(t * 3 + p.x) * 0.05;
+        p.armL.rotation.x = -0.32 + Math.sin(t * 3 + p.x + 1.3) * 0.05;
+        p.foreL.rotation.x = -0.78;
+      }
+      // Step 16 — সার্ভের পোজ: সার্ভার বাম হাতে শাটল ধরে সামনে তুলে রাখে, র‍্যাকেট-হাত
+      // নিচে-পেছনে টানা — সার্ভের আগের মুহূর্তটা চোখে পড়ে, পুতুলের মতো দাঁড়িয়ে থাকে না
+      if (typeof G !== "undefined" && G.state === "serve" && p.swingT <= 0 && p.emoteT <= 0 && p.celebrateT <= 0 && !(p.sadT > 0)) {
+        var srvP = G.server === 0 ? P1 : P2;
+        if (p === srvP) {
+          p.armL.rotation.x = -1.28; p.foreL.rotation.x = -0.32;
+          p.armR.rotation.x = 0.52; p.armR.rotation.z = -0.14; p.foreR.rotation.x = -0.22;
+          p.hips.position.y -= 0.02;
+        }
       }
       // Step 12 — ক্লান্ত ভঙ্গি: মাথা ঝুঁকে থাকে, কাঁধ ঝুলে পড়ে
       if (tired && p.swingT <= 0 && p.emoteT <= 0 && p.celebrateT <= 0) {
@@ -5240,11 +5362,12 @@
         } else p.headG.rotation.y *= 0.85;
       } else if (p.swingT <= 0 && p.emoteT <= 0) p.headG.rotation.y *= 0.85;
       // Step 14 — আঙুলের কার্ল: সুইংয়ে মুঠো শক্ত করে র‍্যাকেট ধরে, এমনিতে ঢিলে
+      // Step 16 — প্রতি ফ্রেমে অ্যারে/ক্লোজার বরাদ্দ বাদ: সরাসরি দুই হাতের লুপ (GC চাপ কমে)
       var curlT = p.swingT > 0 ? -1.05 : -0.38, ck = Math.min(1, dt * 14);
-      [p.foreL, p.foreR].forEach(function (f) {
-        var fgs = f.userData.fingers; if (!fgs) return;
-        for (var fgi = 0; fgi < 4 && fgi < fgs.length; fgi++) fgs[fgi].rotation.x += (curlT - fgs[fgi].rotation.x) * ck;
-      });
+      for (var ffi = 0; ffi < 2; ffi++) {
+        var fgs2 = (ffi === 0 ? p.foreL : p.foreR).userData.fingers; if (!fgs2) continue;
+        for (var fgi = 0; fgi < 4 && fgi < fgs2.length; fgi++) fgs2[fgi].rotation.x += (curlT - fgs2[fgi].rotation.x) * ck;
+      }
       // ইমোট অ্যানিমেশন — ৫ ধরনের
       if (p.emoteT > 0) {
         p.emoteT -= dt;
@@ -5339,8 +5462,10 @@
         }
         if (p.swingT <= 0) { p.armR.rotation.x = -0.55; p.armR.rotation.z = -0.3; p.armR.rotation.y = 0; p.foreR.rotation.x = -0.7; p.racket.rotation.x = 0.5; p.racket.rotation.z = 0; p.hips.rotation.x = 0; p.hips.rotation.y = 0; p.headG.rotation.x = 0; p.prevK = 0; if (p.swingKind === "smash") p.landT = 0.3; }
       } else if (p.celebrateT <= 0) {
-        p.armR.rotation.x = Math.sin(t * 1.8 + 1) * 0.08 - 0.15;
-        p.foreR.rotation.x = -0.7 + Math.sin(t * 1.8) * 0.05;
+        // Step 16 — দৌড়ালে র‍্যাকেট-হাত দৌড়ের তালে হালকা পাম্প করে; থামলে রেডি
+        // স্ট্যান্সের পোজই থাকে — আগে এখানে প্রতি ফ্রেমে হাত সোজা নিচে নামিয়ে দেওয়া
+        // হতো, সেটাই ছিল পুতুলের মতো ঝুলে-থাকা হাতের আসল কারণ
+        if (moving) { p.armR.rotation.x = sw * amp * 0.38 - 0.28; p.foreR.rotation.x = -0.55; }
         p.hips.rotation.x *= 0.8; p.hips.rotation.y *= 0.8;
       }
       // দৌড়ের ভঙ্গি — সামনে দৌড়ালে শরীর সামনে ঝোঁকে, পাশে সরলে পাশে হেলে, কোমর দৌড়ের
@@ -5477,12 +5602,12 @@
           arr[i * 3 + 2] = Math.sin(bx * 4.5 - tNow) * 0.055 * netWob * fall * (0.35 + 0.65 * topF);
         }
         pos.needsUpdate = true;
-        if (netTapeG) netTapeG.position.y = COURT.NET_H - 0.03 + Math.sin(tNow * 0.9) * 0.012 * netWob;
+        if (netTapeG) netTapeG.position.y = COURT.NET_H - netTapeHalf + Math.sin(tNow * 0.9) * 0.012 * netWob;
       } else if (netWob !== 0) {
         netWob = 0;
         var pos2 = netGeoG.attributes.position;
         pos2.array.set(netBasePos); pos2.needsUpdate = true;
-        if (netTapeG) netTapeG.position.y = COURT.NET_H - 0.03;
+        if (netTapeG) netTapeG.position.y = COURT.NET_H - netTapeHalf;
       }
     }
 
@@ -5645,7 +5770,8 @@
         if (crowdMesh && (venue === "indoor" || venue === "mirpur") && quality !== "low" && frameNo % (quality === "medium" ? 3 : 2) === 0) writeCrowd(animT); // বাগ ফিক্স — মিরপুরেও একই স্টেডিয়াম-দর্শক, আগে সেখানে দর্শক নড়ত না
         updateFpArm(dtms / 1000, animT);
         if (frameNo % 2 === 0) updateTrail(); // Step 14 — ট্রেইল অর্ধেক হারে আপডেট, চোখে একই লাগে, CPU বাঁচে
-        var sfEl = $("stamFill");
+        if (!frame._sfEl) frame._sfEl = $("stamFill"); // Step 16 — প্রতি ফ্রেমে DOM খোঁজা বাদ, একবার ক্যাশ
+        var sfEl = frame._sfEl;
         if (sfEl) { var spct = Math.round((P1.stam == null ? 1 : P1.stam) * 100); if (spct !== lastStamPct) { lastStamPct = spct; sfEl.style.width = spct + "%"; sfEl.classList.toggle("low", spct < 30); } }
         renderer.render(scene, camera);
       } catch (err) {
