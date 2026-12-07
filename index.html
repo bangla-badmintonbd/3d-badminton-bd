@@ -103,6 +103,12 @@
       .shopitem .si-btn{border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(8,18,13,.85);color:#fff;padding:7px 12px;font-size:13px;font-weight:700;min-height:38px}
       .shopitem .si-btn.eq{background:#0a8a4e;border-color:#0a8a4e}
       .shopitem .si-btn:disabled{opacity:.45}
+      .shopsec{margin-top:18px;font-weight:800;color:#ffd76a;font-size:15px;text-align:left}
+      .shopsec small{display:block;color:#a9bcb0;font-weight:500;font-size:12px;margin-top:2px}
+      .offtag{background:#d21f35;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800;white-space:nowrap}
+      .premtag{background:#ffc72c;color:#191204;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800;vertical-align:2px;white-space:nowrap}
+      .locktag{display:inline-block;margin-top:6px;background:rgba(255,199,44,.14);border:1px solid rgba(255,199,44,.55);color:#ffd76a;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700}
+      .seg.locked{opacity:.82}
       .misrow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 11px;margin-top:8px;text-align:left}
       .misrow .mi-main{flex:1}
       .misrow .mi-main small{display:block;color:#a9bcb0;font-size:12px}
@@ -585,7 +591,7 @@
         <div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px">
           <button class="ghostbtn" id="btnGoogleName" type="button" style="margin-top:0">Google দিয়ে লগইন করো</button>
           <div id="fbNameStatus" style="font-size:12.5px;margin-top:6px;color:#a9bcb0;min-height:1em"></div>
-          <div style="font-size:12px;color:#8fa89a;margin-top:2px;line-height:1.5">Google লগইন করলে তোমার কয়েন, লেভেল আর ক্যারিয়ার ক্লাউডে (Firebase) সেভ থাকবে — অন্য ফোনেও একই অ্যাকাউন্ট পাবে, আর Firebase সার্ভারে অনলাইন খেলতে পারবে। লগইন করলে তোমার Google নামটাই খেলার নাম হয়ে যাবে।</div>
+          <div style="font-size:12px;color:#8fa89a;margin-top:2px;line-height:1.5">Google লগইন করলে তোমার কয়েন, লেভেল আর ক্যারিয়ার ক্লাউডে সেভ থাকবে — অন্য ফোনেও একই অ্যাকাউন্ট পাবে, আর অনলাইন খেলায় সার্ভার ১ নিজে নিজে চালু হবে। লগইন করলে তোমার Google নামটাই খেলার নাম হয়ে যাবে।</div>
         </div>
       </div>
     </div>
@@ -597,13 +603,14 @@
         <h1>3D ব্যাডমিন্টন <span class="bd">বিডি</span></h1>
         <p class="sub">সবুজ কোর্টে আসল নিয়মে ব্যাডমিন্টন — সার্ভ, ক্লিয়ার, ড্রপ আর জাম্প স্ম্যাশ। কম্পিউটারকে হারিয়ে চ্যাম্পিয়ন হও, অথবা একই কিবোর্ডে বন্ধুর সাথে খেলো।</p>
         <p class="sub" id="menuGreet" style="color:#7dffb0;font-weight:600"></p>
+        <div id="announceBar" style="display:none;margin-top:10px;background:rgba(255,199,44,.13);border:1px solid rgba(255,199,44,.5);color:#ffe9a8;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;text-align:left"></div>
         <button class="ghostbtn" id="btnChangeName" type="button" style="margin-top:10px">নাম বদলাও</button>
         <button class="ghostbtn" id="btnDeleteAcct" type="button" style="margin-top:10px;margin-left:8px;color:#ff9aa5;border-color:rgba(255,120,130,.45)">অ্যাকাউন্ট মুছো</button>
         <div id="acctInfo" style="margin-top:8px;font-size:12.5px;color:#a9bcb0"></div>
 
         <div id="fbBox" style="margin-top:12px;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;text-align:left">
-          <div style="font-weight:700;color:#eaf5ee;font-size:15px">Google অ্যাকাউন্ট — Firebase ক্লাউড সেভ</div>
-          <div id="fbStatus" style="font-size:13px;color:#a9bcb0;margin-top:4px;line-height:1.5">Firebase যুক্ত হচ্ছে…</div>
+          <div style="font-weight:700;color:#eaf5ee;font-size:15px">Google অ্যাকাউন্ট — ক্লাউড সেভ</div>
+          <div id="fbStatus" style="font-size:13px;color:#a9bcb0;margin-top:4px;line-height:1.5">ক্লাউড সার্ভারে যুক্ত হচ্ছে…</div>
           <div id="fbUserRow" style="display:none;margin-top:10px;align-items:center;gap:10px">
             <img id="fbPhoto" alt="" style="width:40px;height:40px;border-radius:50%;display:none" />
             <div style="min-width:0">
@@ -622,7 +629,7 @@
           <button class="dashtile sel" type="button" data-dashgo="play" style="--acc:#00e676"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="5.5"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="15.8" cy="11.2" r="0.6" fill="currentColor"/><circle cx="17.8" cy="13.6" r="0.6" fill="currentColor"/></svg></span><span class="dt">খেলা</span><span class="ds">মোড · লেভেল · কাপ · ক্যারিয়ার · ট্রেনিং</span></button>
           <button class="dashtile" type="button" data-dashgo="char" style="--acc:#ffc72c"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.8-4.6 7-4.6s5.8 1.4 7 4.6"/></svg></span><span class="dt">চরিত্র</span><span class="ds">খেলোয়াড় বাছাই + নিজের লুক বানাও</span></button>
           <button class="dashtile" type="button" data-dashgo="profile" style="--acc:#4fc3f7"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16"/><path d="M7 20v-5M12 20V5M17 20v-8"/></svg></span><span class="dt">প্রোফাইল</span><span class="ds">পরিসংখ্যান · ব্যাজ · লেভেল · মিশন · লিগ</span></button>
-          <button class="dashtile" type="button" data-dashgo="shop" style="--acc:#ff8a65"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11h10.4l2-8H7"/></svg></span><span class="dt">শপ ও ভয়েস</span><span class="ds">র‍্যাকেট · জার্সি · কমেন্ট্রি ভয়েস</span></button>
+          <button class="dashtile" type="button" data-dashgo="shop" style="--acc:#ff8a65"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11h10.4l2-8H7"/></svg></span><span class="dt">শপ ও ভয়েস</span><span class="ds">র‍্যাকেট · জার্সি · চরিত্র · অফার · ভয়েস</span></button>
           <button class="dashtile" type="button" data-dashgo="gfx" style="--acc:#26c6da"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg></span><span class="dt">গ্রাফিক্স</span><span class="ds">কোয়ালিটি — লো থেকে আল্ট্রা</span></button>
           <button class="dashtile" type="button" data-dashgo="venue" style="--acc:#9ccc65"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg></span><span class="dt">মাঠ</span><span class="ds">স্টেডিয়াম · কোর্টের রং</span></button>
           <button class="dashtile" type="button" data-dashgo="match" style="--acc:#ef5350"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="17" r="3"/><path d="M9.5 14.5L6 5l4 1.5M14.5 14.5L18 5l-4 1.5M12 14V4"/></svg></span><span class="dt">ম্যাচ</span><span class="ds">শাটল · পয়েন্ট · সেট ফরম্যাট</span></button>
@@ -782,9 +789,9 @@
         </div>
 
         <div class="mpanel">
-        <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11h10.4l2-8H7"/></svg>শপ — কয়েন দিয়ে র‍্যাকেট আর জার্সি</div>
+        <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11h10.4l2-8H7"/></svg>শপ — কয়েন দিয়ে র‍্যাকেট, জার্সি, চরিত্র আর মাঠ</div>
         <div id="shopPanel"></div>
-        <p class="note">ম্যাচ জিতলে কয়েন আর XP পাবে। লেভেল বাড়লেও কিছু জিনিস ফ্রি আনলক হয় — শপে "লেভেল X-এ ফ্রি" লেখা থাকলে লেভেল পৌঁছালেই পেয়ে যাবে। ভালো র‍্যাকেটে স্ম্যাশের পাওয়ার বাড়ে। সব অগ্রগতি তোমার ডিভাইস-অ্যাকাউন্টে সেভ থাকে — পেজ রিফ্রেশ বা ব্রাউজার বন্ধ করলেও আগের জায়গা থেকেই চলবে।</p>
+        <p class="note">ম্যাচ জিতলে কয়েন আর XP পাবে। অ্যাডমিন মাঝে মাঝে কয়েন উপহার পাঠান আর আইটেমে অফার (ছাড়) দেন — উপহারের কয়েন Google লগইন থাকলে নিজে নিজে তোমার অ্যাকাউন্টে যোগ হয়ে যায়, আর অফারের দাম শপে নিজে নিজে বদলে যায়। ভালো র‍্যাকেট আর প্রিমিয়াম চরিত্রে পাওয়ার, গতি আর কন্ট্রোল বাড়ে। প্রিমিয়াম মাঠগুলো "মাঠ" ট্যাব থেকে কিনতে হয়। সব অগ্রগতি তোমার অ্যাকাউন্টে সেভ থাকে।</p>
         <div class="lbl" style="margin-top:14px">ভয়েস — কমেন্ট্রি, আম্পায়ার আর ভয়েস লাইন</div>
         <div class="segrow" id="voiceSetRow">
           <button class="seg sel" type="button" data-vset="on">ভয়েস চালু<small>বাংলা কমেন্ট্রি + আম্পায়ারের স্কোর ঘোষণা</small></button>
@@ -915,11 +922,7 @@
         <div class="lbl">লাইভ অনলাইন — বন্ধুর সাথে দুই ফোনে</div>
         <div class="rules" id="onlineBox">
           <div>দুটো আলাদা অপশন আছে — একজন <b>রুম তৈরি</b> করবে, আরেকজন সেই <b>কোড দিয়ে জয়েন</b> করবে। বন্ধু জয়েন করলেই লবি খুলবে: দুজনে <b>রেডি</b> দিলে কাউন্টডাউন হয়ে একসাথে ম্যাচ শুরু হবে। হোস্টের সেটিং (চরিত্র, মাঠ, পয়েন্ট, দিন/রাত) দুজনের জন্যই একই থাকবে। দুজনের ইন্টারনেট লাগবে। কোডের পাশাপাশি <b>ইনভাইট লিংক</b>ও আছে — হোস্ট লবি থেকে লিংকটা কপি করে বন্ধুকে পাঠালে, বন্ধু লিংক খুলে নিজের নাম লিখলেই সরাসরি রুমে জয়েন হবে, কোড টাইপ করতে হবে না।</div>
-          <div class="lbl" style="margin-top:14px">সার্ভার বেছে নাও (হোস্ট আর বন্ধু — দুজনের একই সার্ভার থাকতে হবে)</div>
-          <div class="segrow" id="transportRow">
-            <button class="seg sel" type="button" data-transport="firebase">Firebase সার্ভার<small>নতুন — Google লগইন লাগবে, ডেটা Firebase-এ যায়</small></button>
-            <button class="seg" type="button" data-transport="relay">রিলে সার্ভার<small>আগের সার্ভার — লগইন ছাড়াই চলে</small></button>
-          </div>
+          <div class="note" style="margin-top:14px">সার্ভার অটো — তোমাকে কিছু বাছতে হবে না। Google লগইন থাকলে <b>সার্ভার ১</b> (দ্রুত), লগইন না থাকলে <b>সার্ভার ২</b> নিজে নিজে চালু হয়। হোস্ট আর বন্ধু — দুজনকে একই সার্ভারে থাকতে হবে, তাই দুজনে হয় Google লগইন করে খেলো, নয়তো দুজনেই লগইন ছাড়া খেলো।</div>
           <div class="lbl" style="margin-top:14px">অনলাইন ফরম্যাট (হোস্টের পছন্দ দুজনের জন্যই)</div>
           <div class="segrow" id="onlineFmtRow">
             <button class="seg sel" type="button" data-ofmt="single">সিঙ্গলস 1v1<small>আগের মতো একজন বনাম একজন</small></button>
@@ -2435,15 +2438,21 @@
     var CHARACTERS = [
       { name: "খান", num: "7", desc: "অলরাউন্ডার", skin: 0xb97a4e, jersey: 0x0a8a4e, shorts: 0xf2f2f2, band: 0xf42a41, pattern: "sash", hair: "short", hairColor: 0x14100c, shoe: 0xffffff, stats: { spd: 5.9, pow: 1.0, ctl: 0.55 } },
       { name: "রফিক", num: "9", desc: "ধৈর্যশীল ডিফেন্ডার", skin: 0x8a5a34, jersey: 0xf2f2f2, shorts: 0x14467c, band: 0x14467c, pattern: "stripes", hair: "short", hairColor: 0x14100c, shoe: 0xd8dde2, stats: { spd: 5.2, pow: 0.9, ctl: 0.65 } },
-      { name: "তানভীর", num: "11", desc: "আক্রমণাত্মক স্ম্যাশার", skin: 0xa06a3c, jersey: 0xd21f35, shorts: 0x14181c, band: 0x14181c, pattern: "hoops", hair: "spiky", hairColor: 0x1d1410, shoe: 0xffc72c, stats: { spd: 6.1, pow: 1.08, ctl: 0.45 } },
-      { name: "আরিফ", num: "1", desc: "জাতীয় চ্যাম্পিয়ন", skin: 0x7a4a28, jersey: 0x14181c, shorts: 0x14181c, band: 0xffc72c, pattern: "solid", hair: "cap", hairColor: 0x14100c, shoe: 0xf42a41, stats: { spd: 6.5, pow: 1.15, ctl: 0.55 } },
+      { name: "তানভীর", num: "11", desc: "আক্রমণাত্মক স্ম্যাশার", skin: 0xa06a3c, jersey: 0xd21f35, shorts: 0x14181c, band: 0x14181c, pattern: "hoops", hair: "spiky", hairColor: 0x1d1410, shoe: 0xffc72c, price: 150, stats: { spd: 6.1, pow: 1.08, ctl: 0.45 } },
+      { name: "আরিফ", num: "1", desc: "জাতীয় চ্যাম্পিয়ন", skin: 0x7a4a28, jersey: 0x14181c, shorts: 0x14181c, band: 0xffc72c, pattern: "solid", hair: "cap", hairColor: 0x14100c, shoe: 0xf42a41, price: 700, stats: { spd: 6.5, pow: 1.15, ctl: 0.55 } },
       { name: "নুসরাত", num: "5", desc: "দ্রুতগতির অলরাউন্ডার", skin: 0xc98d64, jersey: 0x0e7d86, shorts: 0x0b3d44, band: 0xffc72c, pattern: "sash", hair: "ponytail", hairColor: 0x241611, shoe: 0xffffff, stats: { spd: 6.4, pow: 0.95, ctl: 0.6 } },
-      { name: "রাহিম", num: "21", desc: "অভিজ্ঞ মাস্টার", skin: 0x9a6a42, jersey: 0x7a1f2b, shorts: 0x2a2f36, band: 0xf2f2f2, pattern: "stripes", hair: "short", hairColor: 0x9a9a9a, shoe: 0xd8dde2, beard: "moustache", stats: { spd: 5.4, pow: 1.1, ctl: 0.85 } },
-      { name: "সাকিবা", num: "3", desc: "মহিলা অলরাউন্ডার", skin: 0xc98d64, jersey: 0xd6336c, shorts: 0x3d1030, band: 0xffc72c, pattern: "sash", hair: "ponytail", hairColor: 0x1d1008, shoe: 0xffffff, skirt: true, stats: { spd: 6.3, pow: 0.92, ctl: 0.62 } },
-      { name: "কাদের চাচা", num: "50", desc: "প্রবীণ মাস্টার — ধীর কিন্তু নিখুঁত", skin: 0xa8763e, jersey: 0x5f7a35, shorts: 0x33302a, band: 0xf2f2f2, pattern: "solid", hair: "short", hairColor: 0xc9c9c9, shoe: 0xd8dde2, beard: "beard", stats: { spd: 4.9, pow: 1.02, ctl: 0.9 } },
-      { name: "রনি", num: "8", desc: "খুদে স্পিডস্টার", skin: 0xbd7f52, jersey: 0xff7f11, shorts: 0x14467c, band: 0xffffff, pattern: "hoops", hair: "spiky", hairColor: 0x14100c, shoe: 0x7be495, scale: 0.76, stats: { spd: 6.6, pow: 0.8, ctl: 0.5 } },
-      { name: "ভিক্টর", num: "10", desc: "বিদেশি তারকা — ডেনমার্কের পাওয়ার স্ম্যাশার", skin: 0xeec39b, jersey: 0xd21f35, shorts: 0xf2f2f2, band: 0x14467c, pattern: "stripes", hair: "short", hairColor: 0xc9a227, shoe: 0xffffff, beard: "beard", stats: { spd: 6.2, pow: 1.14, ctl: 0.52 } },
-      { name: "মারিন", num: "6", desc: "বিদেশি চ্যাম্পিয়ন — স্পেনের ধোঁকাবাজ ড্রপ মাস্টার", skin: 0xd9a06b, jersey: 0xf2c14e, shorts: 0x7a1220, band: 0xd21f35, pattern: "sash", hair: "ponytail", hairColor: 0x3a2010, shoe: 0xffffff, skirt: true, stats: { spd: 6.35, pow: 0.98, ctl: 0.72 } }
+      { name: "রাহিম", num: "21", desc: "অভিজ্ঞ মাস্টার", skin: 0x9a6a42, jersey: 0x7a1f2b, shorts: 0x2a2f36, band: 0xf2f2f2, pattern: "stripes", hair: "short", hairColor: 0x9a9a9a, shoe: 0xd8dde2, beard: "moustache", price: 250, stats: { spd: 5.4, pow: 1.1, ctl: 0.85 } },
+      { name: "সাকিবা", num: "3", desc: "মহিলা অলরাউন্ডার", skin: 0xc98d64, jersey: 0xd6336c, shorts: 0x3d1030, band: 0xffc72c, pattern: "sash", hair: "ponytail", hairColor: 0x1d1008, shoe: 0xffffff, skirt: true, price: 200, stats: { spd: 6.3, pow: 0.92, ctl: 0.62 } },
+      { name: "কাদের চাচা", num: "50", desc: "প্রবীণ মাস্টার — ধীর কিন্তু নিখুঁত", skin: 0xa8763e, jersey: 0x5f7a35, shorts: 0x33302a, band: 0xf2f2f2, pattern: "solid", hair: "short", hairColor: 0xc9c9c9, shoe: 0xd8dde2, beard: "beard", price: 350, stats: { spd: 4.9, pow: 1.02, ctl: 0.9 } },
+      { name: "রনি", num: "8", desc: "খুদে স্পিডস্টার", skin: 0xbd7f52, jersey: 0xff7f11, shorts: 0x14467c, band: 0xffffff, pattern: "hoops", hair: "spiky", hairColor: 0x14100c, shoe: 0x7be495, scale: 0.76, price: 180, stats: { spd: 6.6, pow: 0.8, ctl: 0.5 } },
+      { name: "ভিক্টর", num: "10", desc: "বিদেশি তারকা — ডেনমার্কের পাওয়ার স্ম্যাশার", skin: 0xeec39b, jersey: 0xd21f35, shorts: 0xf2f2f2, band: 0x14467c, pattern: "stripes", hair: "short", hairColor: 0xc9a227, shoe: 0xffffff, beard: "beard", price: 900, stats: { spd: 6.2, pow: 1.14, ctl: 0.52 } },
+      { name: "মারিন", num: "6", desc: "বিদেশি চ্যাম্পিয়ন — স্পেনের ধোঁকাবাজ ড্রপ মাস্টার", skin: 0xd9a06b, jersey: 0xf2c14e, shorts: 0x7a1220, band: 0xd21f35, pattern: "sash", hair: "ponytail", hairColor: 0x3a2010, shoe: 0xffffff, skirt: true, price: 900, stats: { spd: 6.35, pow: 0.98, ctl: 0.72 } },
+      /* Step 19 — প্রিমিয়াম চরিত্র: প্রত্যেকের আলাদা লুক (গায়ের রং, চুল, জার্সি ডিজাইন) আর আলাদা স্ট্যাটস — কয়েনে কিনতে হয় */
+      { name: "কেনজি", num: "4", desc: "জাপানের স্পিড মাস্টার — সবার চেয়ে দ্রুত", skin: 0xf0c8a0, jersey: 0xf5f7f2, shorts: 0xd21f35, band: 0xd21f35, pattern: "solid", hair: "spiky", hairColor: 0x14100c, shoe: 0xffffff, price: 650, stats: { spd: 6.8, pow: 0.98, ctl: 0.66 } },
+      { name: "অর্জুন", num: "17", desc: "ভারতের পাওয়ার স্ম্যাশার", skin: 0x9a6a42, jersey: 0x2456c8, shorts: 0xf2f2f2, band: 0xff7f11, pattern: "sash", hair: "short", hairColor: 0x14100c, shoe: 0xffc72c, price: 550, stats: { spd: 6.0, pow: 1.16, ctl: 0.5 } },
+      { name: "লুকাস", num: "12", desc: "ব্রাজিলের ঝলকানি তারকা", skin: 0x8a5a34, jersey: 0xffdf00, shorts: 0x009c3b, band: 0x009c3b, pattern: "hoops", hair: "spiky", hairColor: 0x1d1410, shoe: 0xffffff, price: 600, stats: { spd: 6.55, pow: 1.05, ctl: 0.58 } },
+      { name: "ফারিয়া", num: "2", desc: "বাংলাদেশের মহিলা চ্যাম্পিয়ন — গতি আর কন্ট্রোল দুটোই সেরা", skin: 0xc98d64, jersey: 0x006a4e, shorts: 0x0b3d2c, band: 0xf42a41, pattern: "sash", hair: "ponytail", hairColor: 0x14100c, shoe: 0xffffff, skirt: true, price: 750, stats: { spd: 6.5, pow: 1.02, ctl: 0.68 } },
+      { name: "হাসান", num: "19", desc: "পাকিস্তানের ডিফেন্স প্রাচীর — ভুল প্রায় করেই না", skin: 0xa8763e, jersey: 0x01411c, shorts: 0xf2f2f2, band: 0xffffff, pattern: "stripes", hair: "short", hairColor: 0x14100c, shoe: 0xd8dde2, beard: "beard", price: 500, stats: { spd: 5.6, pow: 1.06, ctl: 0.8 } }
     ];
     function patternTexture(cfg) {
       var base = "#" + cfg.jersey.toString(16).padStart(6, "0");
@@ -2461,9 +2470,15 @@
     }
     function spawnPlayer(idx, facing, skin) {
       var c = CHARACTERS[idx];
-      var p = makePlayer({ skin: (skin && skin.skin != null) ? skin.skin : c.skin, jersey: (skin && skin.jersey != null) ? skin.jersey : c.jersey, shorts: (skin && skin.shorts != null) ? skin.shorts : c.shorts, band: (skin && skin.band != null) ? skin.band : c.band, num: (skin && skin.num) ? skin.num : c.num, facing: facing, pattern: c.pattern, hairStyle: (skin && skin.hairStyle) ? skin.hairStyle : c.hair, hairColor: (skin && skin.hairColor != null) ? skin.hairColor : c.hairColor, shoe: (skin && skin.shoe != null) ? skin.shoe : c.shoe, skirt: c.skirt, scale: c.scale, racketCol: skin ? skin.racketCol : null, jname: (skin && skin.jname) ? skin.jname : c.name, beard: (skin && skin.beard != null) ? skin.beard : (c.beard || "none"), smile: skin ? !!skin.smile : false, height: skin ? skin.height : null, build: skin ? skin.build : null, eyeScale: skin && skin.eye ? ({ small: 0.78, big: 1.32 })[skin.eye] || 1 : 1, eyeColor: skin ? skin.eyeColor : null, browStyle: skin ? skin.brow : null, noseScale: skin && skin.nose ? ({ small: 0.78, big: 1.3 })[skin.nose] || 1 : 1, lipColor: skin ? skin.lip : null });
+      var p = makePlayer({ skin: (skin && skin.skin != null) ? skin.skin : c.skin, jersey: (skin && skin.jersey != null) ? skin.jersey : c.jersey, shorts: (skin && skin.shorts != null) ? skin.shorts : c.shorts, band: (skin && skin.band != null) ? skin.band : c.band, num: (skin && skin.num) ? skin.num : c.num, facing: facing, pattern: (skin && skin.pattern) ? skin.pattern : c.pattern, hairStyle: (skin && skin.hairStyle) ? skin.hairStyle : c.hair, hairColor: (skin && skin.hairColor != null) ? skin.hairColor : c.hairColor, shoe: (skin && skin.shoe != null) ? skin.shoe : c.shoe, skirt: c.skirt, scale: c.scale, racketCol: skin ? skin.racketCol : null, racketCol2: skin ? skin.racketCol2 : null, racketGrip: skin ? skin.racketGrip : null, jname: (skin && skin.jname) ? skin.jname : c.name, beard: (skin && skin.beard != null) ? skin.beard : (c.beard || "none"), smile: skin ? !!skin.smile : false, height: skin ? skin.height : null, build: skin ? skin.build : null, eyeScale: skin && skin.eye ? ({ small: 0.78, big: 1.32 })[skin.eye] || 1 : 1, eyeColor: skin ? skin.eyeColor : null, browStyle: skin ? skin.brow : null, noseScale: skin && skin.nose ? ({ small: 0.78, big: 1.3 })[skin.nose] || 1 : 1, lipColor: skin ? skin.lip : null });
       p.charIdx = idx;
-      p.stats = { spd: c.stats.spd, pow: c.stats.pow * (skin && skin.powMul ? skin.powMul : 1), ctl: c.stats.ctl };
+      /* Step 19 — পরে থাকা র‍্যাকেট/জার্সির স্ট্যাট বোনাস (গতি/কন্ট্রোল) চরিত্রের নিজের স্ট্যাটের সাথে যোগ হয়;
+         প্যানেলের প্রিমিয়াম চরিত্র পরে থাকলে তার নিজের স্ট্যাটসই মূল হিসাব (statOverride) */
+      if (skin && skin.statOverride) {
+        p.stats = { spd: skin.statOverride.spd + (skin.spdAdd || 0), pow: skin.statOverride.pow, ctl: Math.min(0.95, skin.statOverride.ctl + (skin.ctlAdd || 0)) };
+      } else {
+        p.stats = { spd: c.stats.spd + (skin && skin.spdAdd ? skin.spdAdd : 0), pow: c.stats.pow * (skin && skin.powMul ? skin.powMul : 1), ctl: Math.min(0.95, c.stats.ctl + (skin && skin.ctlAdd ? skin.ctlAdd : 0)) };
+      }
       return p;
     }
     function nameOf(p) { return CHARACTERS[p.charIdx || 0].name; }
@@ -2667,10 +2682,13 @@
       });
       armL.rotation.z = 0.25; armR.rotation.z = -0.3; foreL.rotation.x = -0.5; foreR.rotation.x = -0.7;
 
-      // র‍্যাকেট (ডান হাতে)
+      // র‍্যাকেট (ডান হাতে) — Step 19: প্রতিটা র‍্যাকেটের আলাদা ডিজাইন: ফ্রেমের রং, শ্যাফটের
+      // আলাদা রং, গ্রিপের রং আর টি-জয়েন্টে অ্যাকসেন্ট রিং — শপের ডিজাইন মাঠেও চোখে পড়ে
       var racket = new THREE.Group();
-      var handle = cyl(0.016, 0.018, 0.3, dark, 0, -0.12, 0, 8); racket.add(handle);
-      var shaft = cyl(0.007, 0.007, 0.3, mat(0x9aa4ab, 0.35, 0.4), 0, 0.18, 0, 8); racket.add(shaft);
+      var rkCol2 = cfg.racketCol2 != null ? cfg.racketCol2 : 0x9aa4ab;
+      var handle = cyl(0.016, 0.018, 0.3, cfg.racketGrip != null ? mat(cfg.racketGrip, 0.6) : dark, 0, -0.12, 0, 8); racket.add(handle);
+      var shaft = cyl(0.007, 0.007, 0.3, mat(rkCol2, 0.35, 0.4), 0, 0.18, 0, 8); racket.add(shaft);
+      var tj = cyl(0.012, 0.012, 0.055, mat(rkCol2, 0.35, 0.4), 0, 0.335, 0, 8); racket.add(tj);
       var frame = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.013, 8, 28), mat(cfg.racketCol != null ? cfg.racketCol : cfg.jersey, 0.35, 0.4));
       frame.scale.y = 1.22; frame.position.y = 0.5; frame.castShadow = true; racket.add(frame);
       var stringTex = textTexture(128, 128, function (ctx, w, h) {
@@ -2832,19 +2850,88 @@
 
     /* ================= Step 10 — প্রোফাইল / কয়েন / লেভেল / শপ / মিশন / ক্যারিয়ার =================
        Step 11 — অগ্রগতি এখন ডিভাইস-অ্যাকাউন্টে সেভ থাকে (নিচের অ্যাকাউন্ট মডিউল দেখো) */
+    /* Step 19 — বড় শপ ক্যাটালগ: ৩২টা র‍্যাকেট (২০টা সাধারণ + ১২টা প্রিমিয়াম ডিজাইন), ১৯টা জার্সি
+       (দেশভিত্তিক প্রিমিয়াম জার্সিসহ)। প্রতিটা র‍্যাকেটের আলাদা ডিজাইন (ফ্রেম + শ্যাফট + গ্রিপের রং)
+       আর আলাদা স্ট্যাটস — pow = স্ম্যাশ পাওয়ার গুণক, spd = দৌড়ের গতিতে যোগ, ctl = কন্ট্রোলে যোগ।
+       এগুলো গেমের নিজের ক্যাটালগ; এর বাইরে অ্যাডমিন প্যানেলের আলাদা ক্যাটালগ (shop/items)
+       শপের "প্রিমিয়াম শপ" সেকশনে লাইভ আসে — সেখানকার দাম/ছাড়/স্ট্যাটস প্যানেল থেকেই বদলায়।
+       _b* ফিল্ডে প্রতিটা আইটেমের বেস মান ধরে রাখা হয়। */
     var RACKETS = [
-      { name: "সাধারণ র‍্যাকেট", price: 0, freeLv: 1, col: 0x9aa4ab, pow: 1.0, desc: "শুরুর র‍্যাকেট" },
-      { name: "কার্বন প্রো র‍্যাকেট", price: 150, freeLv: 3, col: 0x14467c, pow: 1.06, desc: "স্ম্যাশ পাওয়ার +৬%" },
-      { name: "গোল্ডেন টাইটান র‍্যাকেট", price: 320, freeLv: 5, col: 0xffc72c, pow: 1.12, desc: "স্ম্যাশ পাওয়ার +১২%" }
+      { name: "সাধারণ র‍্যাকেট", price: 0, freeLv: 1, col: 0x9aa4ab, col2: 0x5a6266, grip: 0x23272c, pow: 1.0, spd: 0, ctl: 0, desc: "শুরুর র‍্যাকেট" },
+      { name: "কার্বন প্রো র‍্যাকেট", price: 150, freeLv: 3, col: 0x14467c, col2: 0x19e3ff, grip: 0x10151a, pow: 1.06, spd: 0.05, ctl: 0.01, desc: "কার্বন ফ্রেম — হালকা আর শক্ত" },
+      { name: "গোল্ডেন টাইটান র‍্যাকেট", price: 320, freeLv: 5, col: 0xffc72c, col2: 0x8a6d1f, grip: 0x14181c, pow: 1.12, spd: 0.05, ctl: 0.02, desc: "টাইটানিয়াম গোল্ড ফ্রেম" },
+      { name: "স্পিডস্টার ব্লু", price: 180, freeLv: 99, col: 0x1e6fd0, col2: 0xbfe3ff, grip: 0x0b2c52, pow: 1.04, spd: 0.18, ctl: 0.02, desc: "গতির জন্য হালকা ফ্রেম" },
+      { name: "রেড ফায়ার", price: 220, freeLv: 99, col: 0xd21f35, col2: 0xff7a59, grip: 0x2a0a0e, pow: 1.09, spd: 0.08, ctl: 0, desc: "আগুনে লাল আক্রমণাত্মক ফ্রেম" },
+      { name: "গ্রিন ভাইপার", price: 260, freeLv: 99, col: 0x0a8a4e, col2: 0x7dffb0, grip: 0x0b3d2c, pow: 1.05, spd: 0.12, ctl: 0.04, desc: "সবুজ সাপের মতো ছোবল" },
+      { name: "পার্পল স্টর্ম", price: 300, freeLv: 99, col: 0x6a2fb3, col2: 0xc39bff, grip: 0x1d1030, pow: 1.08, spd: 0.14, ctl: 0.03, desc: "বেগুনি ঝড়ের ডিজাইন" },
+      { name: "ব্ল্যাক প্যান্থার", price: 380, freeLv: 99, col: 0x14181c, col2: 0x8a939c, grip: 0x05070a, pow: 1.11, spd: 0.1, ctl: 0.03, desc: "ম্যাট কালো স্টেলথ ফ্রেম" },
+      { name: "হোয়াইট ফ্যালকন", price: 340, freeLv: 99, col: 0xf2f2f2, col2: 0x14467c, grip: 0xd8dde2, pow: 1.03, spd: 0.22, ctl: 0.05, desc: "সাদা বাজপাখি — সবচেয়ে চটপটে" },
+      { name: "অরেঞ্জ ব্লেজ", price: 290, freeLv: 99, col: 0xff7f11, col2: 0xffd76a, grip: 0x331a05, pow: 1.1, spd: 0.06, ctl: 0.01, desc: "কমলা শিখার পাওয়ার ফ্রেম" },
+      { name: "টিল অ্যারো", price: 240, freeLv: 99, col: 0x0e7d86, col2: 0x9ff5e8, grip: 0x0b3d44, pow: 1.02, spd: 0.2, ctl: 0.06, desc: "তীরের মতো নিখুঁত কন্ট্রোল" },
+      { name: "পিংক ব্লসম", price: 280, freeLv: 99, col: 0xe86aa8, col2: 0xffffff, grip: 0x4a1030, pow: 1.04, spd: 0.16, ctl: 0.05, desc: "গোলাপি ফুলের নরম ডিজাইন" },
+      { name: "সিলভার উইং", price: 420, freeLv: 99, col: 0xc9ced4, col2: 0x5f7a8c, grip: 0x23272c, pow: 1.09, spd: 0.18, ctl: 0.04, desc: "রুপালি ডানার ব্যালান্সড ফ্রেম" },
+      { name: "কপার কিং", price: 460, freeLv: 99, col: 0xb0662a, col2: 0x3a2410, grip: 0x1d1208, pow: 1.13, spd: 0.04, ctl: 0.02, desc: "তামার রাজা — ভারী পাওয়ার" },
+      { name: "মিডনাইট ব্লু", price: 500, freeLv: 99, col: 0x0b1e4b, col2: 0x19e3ff, grip: 0x050b1c, pow: 1.1, spd: 0.16, ctl: 0.05, desc: "গভীর রাতের নীল প্রো ফ্রেম" },
+      { name: "সানসেট প্রো", price: 520, freeLv: 99, col: 0xff5f3c, col2: 0xffc72c, grip: 0x33100a, pow: 1.12, spd: 0.12, ctl: 0.03, desc: "সূর্যাস্তের রঙের গ্রেডিয়েন্ট" },
+      { name: "এমারল্ড রয়্যাল", price: 560, freeLv: 99, col: 0x046a38, col2: 0xffc72c, grip: 0x0b2c1c, pow: 1.11, spd: 0.1, ctl: 0.06, desc: "পান্না-সবুজ রাজকীয় ফ্রেম" },
+      { name: "ক্রিমসন সামুরাই", price: 620, freeLv: 99, col: 0x8f1020, col2: 0xf2f2f2, grip: 0x1c0508, pow: 1.14, spd: 0.1, ctl: 0.04, desc: "সামুরাইয়ের লাল-সাদা ফ্রেম" },
+      { name: "স্কাই হক", price: 480, freeLv: 99, col: 0x63b3e8, col2: 0x0b3d66, grip: 0x0d2438, pow: 1.05, spd: 0.26, ctl: 0.04, desc: "আকাশি বাজ — গতিতে সেরা" },
+      { name: "ডেজার্ট স্যান্ড", price: 360, freeLv: 99, col: 0xd9b878, col2: 0x7d5f30, grip: 0x3a2a14, pow: 1.07, spd: 0.08, ctl: 0.05, desc: "মরুভূমির বালির রঙের ফ্রেম" },
+      { name: "নিয়ন সাইবার", price: 900, freeLv: 99, col: 0x19e3ff, col2: 0xff2fb3, grip: 0x0a0f14, pow: 1.15, spd: 0.22, ctl: 0.05, prem: true, desc: "নিয়ন গ্লো সাইবার ডিজাইন" },
+      { name: "ড্রাগন ফায়ার", price: 1100, freeLv: 99, col: 0xb3001b, col2: 0xffc72c, grip: 0x1c0508, pow: 1.18, spd: 0.1, ctl: 0.03, prem: true, desc: "ড্রাগনের আগুনের প্রিমিয়াম ফ্রেম" },
+      { name: "গ্যালাক্সি ভয়েড", price: 1200, freeLv: 99, col: 0x2a1a5e, col2: 0x9d6bff, grip: 0x0d0820, pow: 1.16, spd: 0.18, ctl: 0.06, prem: true, desc: "মহাবিশ্বের তারার ডিজাইন" },
+      { name: "রয়্যাল গোল্ড X", price: 1500, freeLv: 99, col: 0xffd700, col2: 0x8a6d1f, grip: 0x191204, pow: 1.19, spd: 0.12, ctl: 0.05, prem: true, desc: "খাঁটি সোনালি রাজকীয় সংস্করণ" },
+      { name: "আর্কটিক আইস", price: 1000, freeLv: 99, col: 0xbfeaff, col2: 0x2f83dd, grip: 0x123a56, pow: 1.08, spd: 0.3, ctl: 0.07, prem: true, desc: "বরফের মতো হালকা — গতিতে অতুলনীয়" },
+      { name: "শ্যাডো অ্যাসাসিন", price: 1300, freeLv: 99, col: 0x0d0d12, col2: 0xd21f35, grip: 0x050507, pow: 1.17, spd: 0.2, ctl: 0.04, prem: true, desc: "ছায়ার ঘাতক — কালো-লাল স্টেলথ" },
+      { name: "রেইনবো প্রিজম", price: 1400, freeLv: 99, col: 0xff5fa2, col2: 0x19e3ff, grip: 0x1d1030, pow: 1.14, spd: 0.24, ctl: 0.06, prem: true, desc: "রংধনুর ঝলকের প্রিজম ডিজাইন" },
+      { name: "টাইগার স্ট্রাইপ", price: 950, freeLv: 99, col: 0xff8c1a, col2: 0x14181c, grip: 0x1c1005, pow: 1.13, spd: 0.14, ctl: 0.03, prem: true, desc: "বাঘের ডোরাকাটা প্রিমিয়াম ফ্রেম" },
+      { name: "ওশান ডিপ", price: 1050, freeLv: 99, col: 0x063a5e, col2: 0x2fd4c4, grip: 0x04202f, pow: 1.12, spd: 0.16, ctl: 0.07, prem: true, desc: "গভীর সমুদ্রের নীল-সবুজ ডিজাইন" },
+      { name: "লেজেন্ড ১০০", price: 2000, freeLv: 99, col: 0xffe98a, col2: 0xb8860b, grip: 0x241a04, pow: 1.22, spd: 0.18, ctl: 0.06, prem: true, desc: "কিংবদন্তি সংস্করণ — পাওয়ারে সবার সেরা" },
+      { name: "ডায়মন্ড এলিট", price: 2500, freeLv: 99, col: 0xeaf6ff, col2: 0x9adfff, grip: 0x2a3d4d, pow: 1.2, spd: 0.26, ctl: 0.08, prem: true, desc: "হীরার ঝলকের সবচেয়ে দামি ফ্রেম" },
+      { name: "বিডি চ্যাম্পিয়ন", price: 1800, freeLv: 99, col: 0x006a4e, col2: 0xf42a41, grip: 0x0b2c1c, pow: 1.21, spd: 0.2, ctl: 0.07, prem: true, desc: "সবুজ-লাল জাতীয় গর্বের প্রিমিয়াম ফ্রেম" }
     ];
     var JERSEYS = [
       { name: "চরিত্রের নিজের জার্সি", price: 0, freeLv: 1, jersey: null, band: null, desc: "ডিফল্ট রং" },
-      { name: "নীল স্ট্রাইপ জার্সি", price: 120, freeLv: 2, jersey: 0x14467c, band: 0xffc72c, desc: "নীল + হলুদ ব্যান্ড" },
-      { name: "সোনালি চ্যাম্পিয়ন জার্সি", price: 260, freeLv: 4, jersey: 0x8a6d1f, band: 0x14181c, desc: "চ্যাম্পিয়নদের সোনালি রং" }
+      { name: "নীল স্ট্রাইপ জার্সি", price: 120, freeLv: 2, jersey: 0x14467c, band: 0xffc72c, shorts: 0x0d2438, pattern: "stripes", desc: "নীল + হলুদ ব্যান্ড" },
+      { name: "সোনালি চ্যাম্পিয়ন জার্সি", price: 260, freeLv: 4, jersey: 0x8a6d1f, band: 0x14181c, shorts: 0x14181c, pattern: "solid", desc: "চ্যাম্পিয়নদের সোনালি রং" },
+      /* Step 19 — দেশভিত্তিক প্রিমিয়াম জার্সি: প্রতিটা দেশের আসল রং আর প্যাটার্ন, ছোট স্ট্যাট বোনাসসহ */
+      { name: "বাংলাদেশ প্রিমিয়াম জার্সি", price: 400, freeLv: 99, jersey: 0x006a4e, band: 0xf42a41, shorts: 0x0b3d2c, pattern: "sash", ctl: 0.03, prem: true, desc: "সবুজ-লাল জাতীয় জার্সি" },
+      { name: "জাপান প্রিমিয়াম জার্সি", price: 450, freeLv: 99, jersey: 0xf5f7f2, band: 0xd21f35, shorts: 0x23272c, pattern: "solid", spd: 0.15, ctl: 0.02, prem: true, desc: "সাদা-লাল সূর্যোদয়ের জার্সি" },
+      { name: "আর্জেন্টিনা প্রিমিয়াম জার্সি", price: 450, freeLv: 99, jersey: 0x75aadb, band: 0xffffff, shorts: 0xffffff, pattern: "stripes", spd: 0.1, ctl: 0.03, prem: true, desc: "আকাশি-সাদা ডোরাকাটা জার্সি" },
+      { name: "ব্রাজিল প্রিমিয়াম জার্সি", price: 450, freeLv: 99, jersey: 0xffdf00, band: 0x009c3b, shorts: 0x14467c, pattern: "hoops", spd: 0.12, ctl: 0.02, prem: true, desc: "হলুদ-সবুজ সাম্বা জার্সি" },
+      { name: "ভারত প্রিমিয়াম জার্সি", price: 380, freeLv: 99, jersey: 0x2456c8, band: 0xff7f11, shorts: 0xf2f2f2, pattern: "sash", ctl: 0.03, prem: true, desc: "নীল-কমলা তেরঙা ছোঁয়া" },
+      { name: "ইন্দোনেশিয়া প্রিমিয়াম জার্সি", price: 380, freeLv: 99, jersey: 0xd21f35, band: 0xffffff, shorts: 0xffffff, pattern: "solid", spd: 0.12, prem: true, desc: "লাল-সাদা গারুদা জার্সি" },
+      { name: "মালয়েশিয়া প্রিমিয়াম জার্সি", price: 380, freeLv: 99, jersey: 0xffc72c, band: 0x14181c, shorts: 0x14181c, pattern: "hoops", ctl: 0.03, prem: true, desc: "হলুদ-কালো বাঘের জার্সি" },
+      { name: "চীন প্রিমিয়াম জার্সি", price: 420, freeLv: 99, jersey: 0xde2910, band: 0xffde00, shorts: 0x7a1220, pattern: "solid", spd: 0.08, ctl: 0.03, prem: true, desc: "লাল-সোনালি ড্রাগন জার্সি" },
+      { name: "ডেনমার্ক প্রিমিয়াম জার্সি", price: 420, freeLv: 99, jersey: 0xc8102e, band: 0xffffff, shorts: 0xffffff, pattern: "stripes", ctl: 0.04, prem: true, desc: "লাল-সাদা ভাইকিং জার্সি" },
+      { name: "স্পেন প্রিমিয়াম জার্সি", price: 400, freeLv: 99, jersey: 0xaa151b, band: 0xf1bf00, shorts: 0x23272c, pattern: "sash", spd: 0.1, prem: true, desc: "লাল-সোনালি লা রোহা জার্সি" },
+      { name: "দক্ষিণ কোরিয়া প্রিমিয়াম জার্সি", price: 400, freeLv: 99, jersey: 0xf2f2f2, band: 0x14467c, shorts: 0x14467c, pattern: "stripes", spd: 0.14, ctl: 0.02, prem: true, desc: "সাদা-নীল টাইগার জার্সি" },
+      { name: "ইংল্যান্ড প্রিমিয়াম জার্সি", price: 400, freeLv: 99, jersey: 0xf5f7f2, band: 0xc8102e, shorts: 0x14467c, pattern: "solid", ctl: 0.04, prem: true, desc: "সাদা-লাল থ্রি লায়ন্স জার্সি" },
+      { name: "ফ্রান্স প্রিমিয়াম জার্সি", price: 430, freeLv: 99, jersey: 0x14467c, band: 0xd21f35, shorts: 0xffffff, pattern: "hoops", spd: 0.1, ctl: 0.02, prem: true, desc: "নীল-লাল লে ব্লু জার্সি" },
+      { name: "জার্মানি প্রিমিয়াম জার্সি", price: 430, freeLv: 99, jersey: 0xf2f2f2, band: 0x14181c, shorts: 0x14181c, pattern: "solid", ctl: 0.05, prem: true, desc: "সাদা-কালো ডি মানশাফট জার্সি" },
+      { name: "থাইল্যান্ড প্রিমিয়াম জার্সি", price: 360, freeLv: 99, jersey: 0x2d2a4a, band: 0xd21f35, shorts: 0x14181c, pattern: "sash", spd: 0.12, prem: true, desc: "গাঢ় নীল-লাল জার্সি" },
+      { name: "পাকিস্তান প্রিমিয়াম জার্সি", price: 360, freeLv: 99, jersey: 0x01411c, band: 0xffffff, shorts: 0xffffff, pattern: "solid", ctl: 0.03, prem: true, desc: "গাঢ় সবুজ-সাদা জার্সি" }
     ];
+    /* Step 19 — প্রিমিয়াম মাঠ (ভেন্যু): এগুলো কিনলেই মাঠ-তালিকায় খোলে, বাকি মাঠ ফ্রি।
+       প্যানেলের ফিল্ড-আইটেম কিনলেও সংশ্লিষ্ট মাঠ খোলে (panelFieldVenue দেখো)। */
+    var FIELD_SHOP = { beach: { price: 300 }, rooftop: { price: 250 }, tea: { price: 350 }, khulna: { price: 300 }, ctg: { price: 400 }, hill: { price: 450 }, mirpur: { price: 600 }, haat: { price: 200 } };
+    /* ক্যাটালগের বেস মান ধরে রাখা — প্যানেলের ওভাররাইড সরলে/বদলালে এখান থেকেই আবার বসে */
+    RACKETS.forEach(function (r) { r._bp = r.price; r._bpow = r.pow; r._bspd = r.spd; r._bctl = r.ctl; r.off = 0; r.listPrice = r.price; });
+    JERSEYS.forEach(function (j) { j._bp = j.price; j._bspd = j.spd || 0; j._bctl = j.ctl || 0; j.off = 0; j.listPrice = j.price; });
+    CHARACTERS.forEach(function (c) { c._bp = c.price || 0; c._bspd = c.stats.spd; c._bpow = c.stats.pow; c._bctl = c.stats.ctl; c.off = 0; c.listPrice = c.price || 0; });
+    Object.keys(FIELD_SHOP).forEach(function (k) { FIELD_SHOP[k]._bp = FIELD_SHOP[k].price; FIELD_SHOP[k].off = 0; FIELD_SHOP[k].listPrice = FIELD_SHOP[k].price; });
+    function defaultOwnR() { return RACKETS.map(function (r, i) { return i === 0 || r._bp === 0; }); }
+    function defaultOwnJ() { return JERSEYS.map(function (j, i) { return i === 0 || j._bp === 0; }); }
+    function defaultOwnC() { return CHARACTERS.map(function (c) { return !c._bp; }); }
+    function padOwn(arr, def) { var out = def.slice(); if (arr) for (var i = 0; i < Math.min(arr.length, out.length); i++) out[i] = !!arr[i]; return out; }
+    function charOwned(i) { return !CHARACTERS[i] || !CHARACTERS[i].price || !!(PROF.ownC && PROF.ownC[i]); }
     var PROF = {
       coins: 120, xp: 0, level: 1, wins: 0, losses: 0, matches: 0,
-      racket: 0, jersey: 0, ownR: [true, false, false], ownJ: [true, false, false],
+      racket: 0, jersey: 0, ownR: defaultOwnR(), ownJ: defaultOwnJ(), ownC: defaultOwnC(), ownV: {},
+      /* Step 19 — প্যানেল-সিস্টেম: cloudCoinsSeen = users/<uid>/coins নোডে শেষ দেখা ব্যালান্স
+         (প্যানেল কয়েন দিলে/কাটলে পার্থক্যটা লোকাল ব্যালান্সে যোগ হয়); panelRacket/panelJersey/
+         panelChar = প্যানেল ক্যাটালগ (shop/items) থেকে কেনা পরে-থাকা আইটেমের আইডি */
+      cloudCoinsSeen: null, panelRacket: null, panelJersey: null, panelChar: null,
       careerStage: 0, careerDone: false, missionDay: "", missions: null,
       /* Step 12 — ক্রিয়েটর লুক + সিজন লিগ + ট্রেনিং সেরা স্কোর */
       custom: null, customOn: false, league: { pts: 0, season: 1, played: 0 }, trainBest: 0, trainWallBest: 0,
@@ -2879,7 +2966,8 @@
         acct.name = playerName;
         acct.prof = {
           coins: PROF.coins, xp: PROF.xp, level: PROF.level, wins: PROF.wins, losses: PROF.losses, matches: PROF.matches,
-          racket: PROF.racket, jersey: PROF.jersey, ownR: PROF.ownR.slice(), ownJ: PROF.ownJ.slice(),
+          racket: PROF.racket, jersey: PROF.jersey, ownR: PROF.ownR.slice(), ownJ: PROF.ownJ.slice(), ownC: PROF.ownC.slice(), ownV: PROF.ownV,
+          cloudCoinsSeen: PROF.cloudCoinsSeen, panelRacket: PROF.panelRacket, panelJersey: PROF.panelJersey, panelChar: PROF.panelChar,
           careerStage: PROF.careerStage, careerDone: PROF.careerDone, missionDay: PROF.missionDay, missions: PROF.missions,
           custom: PROF.custom, customOn: PROF.customOn, league: PROF.league, trainBest: PROF.trainBest, trainWallBest: PROF.trainWallBest,
           bestSmash: PROF.bestSmash, bestRally: PROF.bestRally, totalSmashes: PROF.totalSmashes
@@ -2921,7 +3009,7 @@
     })();
     function acctResetProf() {
       PROF.coins = 120; PROF.xp = 0; PROF.level = 1; PROF.wins = 0; PROF.losses = 0; PROF.matches = 0;
-      PROF.racket = 0; PROF.jersey = 0; PROF.ownR = [true, false, false]; PROF.ownJ = [true, false, false];
+      PROF.racket = 0; PROF.jersey = 0; PROF.ownR = defaultOwnR(); PROF.ownJ = defaultOwnJ(); PROF.ownC = defaultOwnC(); PROF.ownV = {}; PROF.cloudCoinsSeen = null; PROF.panelRacket = null; PROF.panelJersey = null; PROF.panelChar = null;
       PROF.careerStage = 0; PROF.careerDone = false; PROF.missionDay = ""; PROF.missions = null;
       PROF.custom = null; PROF.customOn = false; PROF.league = { pts: 0, season: 1, played: 0 }; PROF.trainBest = 0; PROF.trainWallBest = 0;
       PROF.bestSmash = 0; PROF.bestRally = 0; PROF.totalSmashes = 0;
@@ -2939,8 +3027,14 @@
       if (a.prof) {
         var keys = ["coins", "xp", "level", "wins", "losses", "matches", "racket", "jersey", "careerStage", "missionDay", "bestSmash", "bestRally", "totalSmashes"];
         for (var i = 0; i < keys.length; i++) { if (a.prof[keys[i]] != null) PROF[keys[i]] = a.prof[keys[i]]; }
-        if (a.prof.ownR && a.prof.ownR.length === 3) PROF.ownR = a.prof.ownR;
-        if (a.prof.ownJ && a.prof.ownJ.length === 3) PROF.ownJ = a.prof.ownJ;
+        if (a.prof.ownR) PROF.ownR = padOwn(a.prof.ownR, defaultOwnR());
+        if (a.prof.ownJ) PROF.ownJ = padOwn(a.prof.ownJ, defaultOwnJ());
+        if (a.prof.ownC) PROF.ownC = padOwn(a.prof.ownC, defaultOwnC());
+        if (a.prof.ownV) PROF.ownV = a.prof.ownV;
+        if (a.prof.cloudCoinsSeen != null) PROF.cloudCoinsSeen = a.prof.cloudCoinsSeen;
+        if (a.prof.panelRacket !== undefined) PROF.panelRacket = a.prof.panelRacket;
+        if (a.prof.panelJersey !== undefined) PROF.panelJersey = a.prof.panelJersey;
+        if (a.prof.panelChar !== undefined) PROF.panelChar = a.prof.panelChar;
         PROF.careerDone = !!a.prof.careerDone;
         if (a.prof.missions) PROF.missions = a.prof.missions;
         if (a.prof.custom) PROF.custom = a.prof.custom;
@@ -2954,7 +3048,8 @@
       var st = a.set || {};
       rebuildPlayer(1, (st.ch != null && CHARACTERS[st.ch]) ? st.ch : (P1.charIdx || 0));
       buildCharRow("charRow", 1);
-      if (st.venue && VENUES[st.venue]) { venue = st.venue; applyVenue(); markSeg("stadRow", "data-stad", venue); }
+      if (typeof decorateVenueRow === "function") decorateVenueRow();
+      if (st.venue && VENUES[st.venue] && (!FIELD_SHOP[st.venue] || (PROF.ownV && PROF.ownV[st.venue]))) { venue = st.venue; applyVenue(); markSeg("stadRow", "data-stad", venue); }
       if (st.court && COURT_COLORS[st.court]) { applyCourtColor(st.court); markSeg("courtRow", "data-court", st.court); }
       if (st.net && NET_STYLES[st.net]) { applyNetStyle(st.net); markSeg("netRow", "data-net", st.net); }
       if (st.gfx && QLEVELS[st.gfx]) setGfx(st.gfx);
@@ -2964,7 +3059,7 @@
       if (st.weather) { G.weather = st.weather; markSeg("weatherRow", "data-weather", st.weather); applyTimeOfDay(); }
       if (st.time && TIME_LIST.indexOf(st.time) >= 0) { G.timeMode = st.time; markSeg("timeRow", "data-time", st.time); applyTimeOfDay(); }
       if (st.tvMini != null) { tvMini = !!st.tvMini; applyTvMini(); }
-      if (st.transport) { netTransport = st.transport; markSeg("transportRow", "data-transport", netTransport); }
+      /* Step 19 — সার্ভার এখন অটো: লগইন থাকলে সার্ভার ১, না থাকলে সার্ভার ২ (autoTransport) */
       $("playerNameInput").value = playerName;
       $("nameOv").className = "overlay";
       $("menuOv").className = "overlay on";
@@ -2995,6 +3090,10 @@
          (open/data/close/error/drop/reconnecting + send/close/connect/retryNow), তাই লবি আর
          গেম-সিঙ্কের বাকি কোড এক লাইনও বদলাতে হয়নি। */
     var netTransport = "firebase";
+    /* Step 19 — সার্ভার অটো: খেলোয়াড়কে আর সার্ভার বাছতে হয় না, "Firebase"/"রিলে" লেখাও
+       কোথাও দেখানো হয় না। Google লগইন থাকলে সার্ভার ১ (ক্লাউড), না থাকলে সার্ভার ২ —
+       হোস্ট/জয়েনের সময় নিজে নিজে ঠিক হয়ে যায়। */
+    function autoTransport() { netTransport = fbUser ? "firebase" : "relay"; return netTransport; }
     var FB_ADMIN_EMAIL = "mamungamingbdteam@gmail.com";
     var FB_CFG = {
       apiKey: "AIzaSyC0EGXeWXlbtAC69Ykl0UeWKVOi_BlhLWc",
@@ -3017,6 +3116,9 @@
     var fbIsAdmin = false, fbSyncedAt = 0, fbPushTimer = null, fbPermShown = false;
     var fbBanRefUser = null, fbBanRefDev = null, fbBanUserVal = null, fbBanDevVal = null, fbBannedNow = false;
     var fbSubRef = null;
+    var fbCoinsRef = null, fbPurchRef = null, fbCatRef = null, fbAnnRef = null;
+    /* Step 19 — প্যানেল ক্যাটালগ (shop/items) আর কেনা আইটেমের (users/<uid>/purchases) লাইভ অবস্থা */
+    var PANEL_ITEMS = {}, PANEL_OWNED = {}, fbAnnSeenAt = 0;
 
     function fbStatusSet(msg) {
       var a = $("fbStatus"); if (a) a.textContent = msg;
@@ -3058,23 +3160,23 @@
       if (fbReady) { fbFlushInit(true); return; }
       if (fbInitBusy) return;
       if (typeof firebase === "undefined" || !firebase.initializeApp) {
-        fbStatusSet("Firebase লাইব্রেরি লোড হয়নি — ইন্টারনেট চেক করে পেজটা রিফ্রেশ করো। Firebase ছাড়াও গেম ডিভাইস-অ্যাকাউন্টে চলবে।");
+        fbStatusSet("ক্লাউড লাইব্রেরি লোড হয়নি — ইন্টারনেট চেক করে পেজটা রিফ্রেশ করো। ক্লাউড ছাড়াও গেম ডিভাইস-অ্যাকাউন্টে চলবে।");
         fbFlushInit(false);
         return;
       }
       fbInitBusy = true;
-      fbStatusSet("Firebase সার্ভারে যুক্ত হচ্ছে…");
+      fbStatusSet("ক্লাউড সার্ভারে যুক্ত হচ্ছে…");
       try { fbApp = firebase.app(); } catch (e) { fbApp = null; }
       if (!fbApp) {
         try { fbApp = firebase.initializeApp(FB_CFG); }
-        catch (e) { fbInitBusy = false; fbStatusSet("Firebase চালু হয়নি — কনফিগ চেক করো।"); fbFlushInit(false); return; }
+        catch (e) { fbInitBusy = false; fbStatusSet("ক্লাউড চালু হয়নি — অ্যাডমিনকে জানাও।"); fbFlushInit(false); return; }
       }
       try { fbAuth = firebase.auth(); } catch (e) { fbAuth = null; }
       var idx = 0;
       function tryNext() {
         if (idx >= FB_DB_URLS.length) {
           fbInitBusy = false;
-          fbStatusSet("Realtime Database পাওয়া যায়নি — Console-এ ডাটাবেস তৈরি হয়েছে তো? অন্য রিজিয়নে বানিয়ে থাকলে databaseURL-টা জানালে ঠিক করে দেওয়া যাবে।");
+          fbStatusSet("ক্লাউড ডাটাবেস পাওয়া যায়নি — অ্যাডমিনকে জানাও। আপাতত ডিভাইস-অ্যাকাউন্টেই খেলা চলবে।");
           fbFlushInit(false);
           return;
         }
@@ -3085,6 +3187,7 @@
           if (ok) {
             fdb = db; fbDbUrl = url; fbReady = true; fbInitBusy = false;
             fbWireAuth();
+            fbCatalogListen();
             fbFlushInit(true);
           } else tryNext();
         });
@@ -3106,7 +3209,7 @@
         try { fbAuth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); } catch (e) {}
         return;
       }
-      if (code === "auth/unauthorized-domain") { fbStatusSet("এই সাইটের ডোমেইন Firebase-এ অনুমোদিত না — Console → Authentication → Settings → Authorized domains-এ এই ডোমেইনটা যোগ করো।"); return; }
+      if (code === "auth/unauthorized-domain") { fbStatusSet("এই সাইটের ডোমেইন লগইনের জন্য অনুমোদিত না — অ্যাডমিনকে জানাও।"); return; }
       if (code === "auth/popup-closed-by-user") { fbStatusSet("লগইন উইন্ডো বন্ধ করে দিয়েছো — আবার চেষ্টা করো।"); return; }
       if (code === "auth/operation-not-supported-in-this-environment") { fbStatusSet("এই ব্রাউজারে পপআপ লগইন চলবে না — Chrome-এ সাইটটা খুলে চেষ্টা করো।"); return; }
       fbStatusSet("লগইন হয়নি (" + (code || "এরর") + ") — আবার চেষ্টা করো।");
@@ -3114,7 +3217,7 @@
     function fbLogin() {
       fbStatusSet("Google লগইন খুলছে…");
       fbInit(function (ok) {
-        if (!ok || !fbAuth) { fbStatusSet("Firebase যুক্ত হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করো।"); return; }
+        if (!ok || !fbAuth) { fbStatusSet("ক্লাউড যুক্ত হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করো।"); return; }
         if (fbUser) { fbStatusSet("ইতিমধ্যে Google লগইন আছো ✓"); return; }
         var prov = new firebase.auth.GoogleAuthProvider();
         fbAuth.signInWithPopup(prov).then(function () {}, function (err) { fbAuthErr(err); });
@@ -3123,16 +3226,21 @@
     function fbLogout() { if (fbAuth) { try { fbAuth.signOut(); } catch (e) {} } }
     function fbOnSignedOut() {
       fbUser = null; fbIsAdmin = false; fbSyncedAt = 0;
+      netTransport = "relay";
       if (fbBanRefUser) { try { fbBanRefUser.off(); } catch (e) {} fbBanRefUser = null; }
       if (fbBanRefDev) { try { fbBanRefDev.off(); } catch (e) {} fbBanRefDev = null; }
       if (fbSubRef) { try { fbSubRef.off(); } catch (e) {} fbSubRef = null; }
+      if (fbCoinsRef) { try { fbCoinsRef.off(); } catch (e) {} fbCoinsRef = null; }
+      if (fbPurchRef) { try { fbPurchRef.off(); } catch (e) {} fbPurchRef = null; }
+      if (fbAnnRef) { try { fbAnnRef.off(); } catch (e) {} fbAnnRef = null; }
+      PANEL_OWNED = {};
       fbBanUserVal = null; fbBanDevVal = null; fbBanApply();
       var bl = $("btnGoogleLogin"); if (bl) bl.style.display = "";
       var bo = $("btnGoogleLogout"); if (bo) bo.style.display = "none";
       var ur = $("fbUserRow"); if (ur) ur.style.display = "none";
       var ab = $("fbAdminBadge"); if (ab) ab.style.display = "none";
       var fu = $("fbUid"); if (fu) fu.textContent = "লগইন করলে দেখা যাবে";
-      fbStatusSet("লগইন করা নেই — ডিভাইস-অ্যাকাউন্টেই খেলছো। Google লগইন করলে ক্লাউড সেভ আর Firebase অনলাইন চালু হবে।");
+      fbStatusSet("লগইন করা নেই — ডিভাইস-অ্যাকাউন্টেই খেলছো। Google লগইন করলে ক্লাউড সেভ আর সার্ভার ১ অনলাইন চালু হবে।");
     }
     function fbBanApply() {
       var b = fbBanUserVal || fbBanDevVal;
@@ -3185,8 +3293,104 @@
         }).catch(function (err) { fbPermHint(err); });
       }, 2500);
     }
+    /* ================= Step 19 — প্যানেল ক্যাটালগ (shop/items) =================
+       অ্যাডমিন প্যানেলের "শপ / ক্যাটালগ" পেজ Firebase-এর shop/items নোডে আইটেম রাখে:
+         { name, type: "racket"|"jersey"|"character"|"field", price, discount (%),
+           premium, design, active, country, power, speed, control (০–১০০),
+           pattern, colorA, colorB ("#rrggbb") }
+       গেম লাইভ লিসেনারে পড়ে শপে "প্রিমিয়াম শপ" সেকশনে দেখায় — প্যানেলে দাম/ডিসকাউন্ট/
+       স্ট্যাটস/রং বদলালে বা আইটেম চালু-বন্ধ করলেই গেমে সাথে সাথে বদলে যায়, গেম আপডেট
+       লাগে না। কেনা আইটেম পরে থাকা অবস্থাটা PROF-এ (panelRacket/panelJersey/panelChar)
+       থাকে, মালিকানা থাকে users/<uid>/purchases-এ — তাই অন্য ফোনেও কেনা জিনিস থাকে। */
+    function panelHex(s, fb) {
+      if (typeof s === "string" && /^#[0-9a-fA-F]{6}$/.test(s)) return parseInt(s.slice(1), 16);
+      if (typeof s === "number") return s;
+      return fb;
+    }
+    function panelEffPrice(it) {
+      var p = (typeof it.price === "number" && it.price >= 0) ? Math.round(it.price) : 0;
+      var d = (typeof it.discount === "number") ? Math.max(0, Math.min(90, it.discount)) : 0;
+      return Math.max(0, Math.round(p * (100 - d) / 100));
+    }
+    function panelPattern(p) {
+      if (p === "stripes") return "stripes";
+      if (p === "neon" || p === "wave") return "hoops";
+      if (p === "flame" || p === "galaxy") return "sash";
+      return "solid";
+    }
+    /* প্যানেলের ফিল্ড-আইটেম → গেমের কোন প্রিমিয়াম মাঠ খুলবে (নাম/প্যাটার্ন দেখে মিলিয়ে) */
+    function panelFieldVenue(it) {
+      var n = String(it.name || "") + " " + String(it.pattern || "");
+      if (/সৈকত|beach/i.test(n)) return "beach";
+      if (/মাটি|soil/i.test(n)) return "haat";
+      if (/বাঁশ|বাগান|চা/.test(n)) return "tea";
+      if (/নিয়ন|নাইট|night|neon/i.test(n)) return "mirpur";
+      if (/কাঠ|উডেন|wood/i.test(n)) return "rooftop";
+      if (/স্টেডিয়াম|stadium/i.test(n)) return "mirpur";
+      return "hill";
+    }
+    function fbCatalogListen() {
+      if (fbCatRef || !fdb) return;
+      fbCatRef = fdb.ref("shop/items");
+      fbCatRef.on("value", function (snap) {
+        PANEL_ITEMS = snap.val() || {};
+        /* কেনা ফিল্ড-আইটেমের মাঠগুলো আবার মিলিয়ে নাও (ক্যাটালগ পরে এলেও মাঠ খুলে যায়) */
+        Object.keys(PANEL_OWNED).forEach(function (id) {
+          var it = PANEL_ITEMS[id];
+          if (it && it.type === "field") { var vk = panelFieldVenue(it); if (vk && !PROF.ownV[vk]) PROF.ownV[vk] = true; }
+        });
+        try { decorateVenueRow(); } catch (e) {}
+        renderShop();
+        try { rebuildPlayer(1, P1.charIdx || 0); } catch (e) {}
+      }, function () { fbCatRef = null; });
+    }
+    /* কেনাকাটায় কয়েন খরচ হলে প্যানেলের ব্যালান্স নোডটাও কমিয়ে লেখা — আগে থেকে seen
+       বদলে রাখা হয়, তাই নিজের লেখা ফিরে এসে আবার কাটে না। */
+    function fbSpendCoins(n) {
+      if (!n || n <= 0 || !fbUser || !fdb || PROF.cloudCoinsSeen == null) return;
+      var nv = Math.max(0, PROF.cloudCoinsSeen - n);
+      PROF.cloudCoinsSeen = nv;
+      try { fdb.ref("users/" + fbUser.uid + "/coins").set(nv).catch(function () {}); } catch (e) {}
+    }
+    function panelItem(id) { var it = PANEL_ITEMS[id]; return (it && it.active !== false) ? it : null; }
+    function equipPanelItem(type, id) {
+      if (type === "racket") PROF.panelRacket = (PROF.panelRacket === id) ? null : id;
+      else if (type === "jersey") PROF.panelJersey = (PROF.panelJersey === id) ? null : id;
+      else if (type === "character") PROF.panelChar = (PROF.panelChar === id) ? null : id;
+      rebuildPlayer(1, P1.charIdx || 0);
+      renderShop(); acctSave();
+    }
+    function buyPanelItem(id) {
+      var it = panelItem(id); if (!it) return;
+      var price = panelEffPrice(it);
+      if (PROF.coins < price) {
+        try { banner("কয়েন কম আছে", it.name + " কিনতে " + bnN(price) + " কয়েন লাগবে — তোমার আছে " + bnN(PROF.coins) + " কয়েন।", 2600); } catch (e) {}
+        return;
+      }
+      PROF.coins -= price;
+      PANEL_OWNED[id] = { at: Date.now(), price: price };
+      if (fbUser && fdb) {
+        try { fdb.ref("users/" + fbUser.uid + "/purchases/" + id).set({ at: Date.now(), price: price }).catch(function () {}); } catch (e) {}
+        fbSpendCoins(price);
+      }
+      if (it.type === "field") {
+        var vk = panelFieldVenue(it);
+        if (vk) PROF.ownV[vk] = true;
+        try { banner("মাঠ আনলক হয়েছে!", it.name + " কেনায় " + (VENUES[vk] ? VENUES[vk].name : "নতুন মাঠ") + " এখন তোমার — মাঠ ট্যাব থেকে বেছে নাও।", 2600); } catch (e) {}
+        try { decorateVenueRow(); } catch (e) {}
+      } else {
+        PROF.panelRacket = it.type === "racket" ? id : PROF.panelRacket;
+        PROF.panelJersey = it.type === "jersey" ? id : PROF.panelJersey;
+        PROF.panelChar = it.type === "character" ? id : PROF.panelChar;
+        rebuildPlayer(1, P1.charIdx || 0);
+        try { banner("কিনেছো!", it.name + " এখন তোমার — পরেও ফেলেছো। শপ থেকে যেকোনো সময় বদলাতে পারবে।", 2400); } catch (e) {}
+      }
+      try { tone(880, 0.1, "sine", 0.14); setTimeout(function () { tone(1318, 0.16, "sine", 0.14); }, 110); } catch (e) {}
+      renderShop(); renderProfile(); updateCoinChip(); acctSave();
+    }
     function fbOnUser(user) {
       fbUser = user;
+      netTransport = "firebase";
       var uid = user.uid;
       var bl = $("btnGoogleLogin"); if (bl) bl.style.display = "none";
       var bo = $("btnGoogleLogout"); if (bo) bo.style.display = "";
@@ -3195,7 +3399,7 @@
       $("fbUserMail").textContent = user.email || "";
       if (user.photoURL) { var im = $("fbPhoto"); if (im) { im.src = user.photoURL; im.style.display = ""; } }
       var fu = $("fbUid"); if (fu) fu.textContent = uid;
-      fbStatusSet("Google লগইন হয়েছে ✓ — ক্লাউড সেভ চালু, ডেটা Firebase-এ সেভ হচ্ছে।");
+      fbStatusSet("Google লগইন হয়েছে ✓ — ক্লাউড সেভ চালু, তোমার ডেটা ক্লাউডে সেভ হচ্ছে। অনলাইনে এখন সার্ভার ১ চালু।");
       var infoRef = fdb.ref("users/" + uid + "/info");
       infoRef.once("value").then(function (snap) {
         var prev = snap.val() || {};
@@ -3229,6 +3433,60 @@
           el.textContent = "সাবস্ক্রিপশন: ফ্রি";
         }
       }, function () {});
+      /* Step 19 — কয়েন ব্যালান্স: অ্যাডমিন প্যানেল users/<uid>/coins-এ ব্যালান্স লেখে
+         (যোগ/কাটা/সেট)। গেম লাইভ লিসেনারে পার্থক্যটা (delta) নিজের ব্যালান্সে মেলায় —
+         প্যানেল বাড়ালে উপহার হিসেবে যোগ হয়, কাটলে কমে যায়। cloudCoinsSeen সেভ থাকে,
+         তাই একই পরিবর্তন দুইবার যোগ হয় না। কেনাকাটায় গেম নিজে এই নোডটা কমিয়ে লেখে
+         (fbSpendCoins) — Rules-এ মালিকের শুধু কমানোরই অনুমতি আছে, বাড়ানোর না। */
+      if (fbCoinsRef) { try { fbCoinsRef.off(); } catch (e) {} fbCoinsRef = null; }
+      fbCoinsRef = fdb.ref("users/" + uid + "/coins");
+      fbCoinsRef.on("value", function (snap) {
+        var v = snap.val();
+        if (typeof v !== "number") return;
+        var seen = (PROF.cloudCoinsSeen == null) ? 0 : PROF.cloudCoinsSeen;
+        var delta = v - seen;
+        PROF.cloudCoinsSeen = v;
+        if (delta !== 0) {
+          PROF.coins = Math.max(0, PROF.coins + delta);
+          if (delta > 0) {
+            try { banner("কয়েন উপহার পেয়েছো!", "অ্যাডমিন তোমাকে " + bnN(delta) + " কয়েন পাঠিয়েছেন — শপ থেকে পছন্দের র‍্যাকেট, জার্সি, চরিত্র বা মাঠ কিনে নাও!", 3000); } catch (e) {}
+            try { tone(880, 0.1, "sine", 0.14); setTimeout(function () { tone(1318, 0.16, "sine", 0.14); }, 110); } catch (e) {}
+          }
+          renderProfile(); renderShop(); updateCoinChip();
+        }
+        acctSave();
+      }, function () {});
+      /* Step 19 — কেনা আইটেম: users/<uid>/purchases-এ থাকা আইটেমগুলোই প্যানেল-শপে "কেনা" —
+         অন্য ফোনে লগইন করলেও কেনা জিনিস ফিরে আসে। ফিল্ড-আইটেম কেনা থাকলে সংশ্লিষ্ট
+         প্রিমিয়াম মাঠটাও নিজে নিজে খুলে যায়। */
+      if (fbPurchRef) { try { fbPurchRef.off(); } catch (e) {} fbPurchRef = null; }
+      fbPurchRef = fdb.ref("users/" + uid + "/purchases");
+      fbPurchRef.on("value", function (snap) {
+        PANEL_OWNED = snap.val() || {};
+        Object.keys(PANEL_OWNED).forEach(function (id) {
+          var it = PANEL_ITEMS[id];
+          if (it && it.type === "field") { var vk = panelFieldVenue(it); if (vk && !PROF.ownV[vk]) PROF.ownV[vk] = true; }
+        });
+        try { decorateVenueRow(); } catch (e) {}
+        renderShop();
+      }, function () {});
+      /* Step 19 — ঘোষণা: অ্যাডমিন প্যানেল থেকে announcements/current-এ ঘোষণা পাঠালে
+         মেনুর উপরে ব্যানারে দেখায়; নতুন ঘোষণা এলে একবার টোস্টও ওঠে। */
+      if (fbAnnRef) { try { fbAnnRef.off(); } catch (e) {} fbAnnRef = null; }
+      fbAnnRef = fdb.ref("announcements/current");
+      fbAnnRef.on("value", function (snap) {
+        var a = snap.val(), bar = $("announceBar");
+        if (bar) {
+          if (a && a.text) { bar.textContent = "ঘোষণা: " + a.text; bar.style.display = ""; }
+          else bar.style.display = "none";
+        }
+        if (a && a.text && a.at && a.at > fbAnnSeenAt) {
+          var first = fbAnnSeenAt === 0;
+          fbAnnSeenAt = a.at;
+          if (!first) { try { banner("নতুন ঘোষণা", a.text, 3200); } catch (e) {} }
+        }
+      }, function () {});
+      fbCatalogListen();
       if ((user.email || "") === FB_ADMIN_EMAIL) { fbIsAdmin = true; var ab1 = $("fbAdminBadge"); if (ab1) ab1.style.display = ""; }
       else {
         fdb.ref("admins/" + uid).once("value").then(function (snap) {
@@ -3373,13 +3631,33 @@
     $("btnGoogleName").addEventListener("click", function () { audio(); fbLogin(); });
     $("btnGoogleLogout").addEventListener("click", function () { audio(); fbLogout(); });
     $("btnBanLogout").addEventListener("click", function () { fbLogout(); });
-    segWire("transportRow", "data-transport", function (v) { netTransport = v; acctSave(); });
+    /* Step 19 — সার্ভার পিকার সরিয়ে দেওয়া হয়েছে: সার্ভার এখন অটো (autoTransport) */
     /* পেজ খোলার একটু পরে পেছনে Firebase যুক্ত হয়ে যায় — আগের Google সেশন থাকলে
        onAuthStateChanged নিজে থেকেই ক্লাউড সিঙ্ক করে দেবে, বাটন চাপতে হবে না। */
     setTimeout(function () { fbInit(null); }, 1800);
     function p1Skin() {
       var j = JERSEYS[PROF.jersey] || JERSEYS[0], r = RACKETS[PROF.racket] || RACKETS[0];
-      var sk = { jersey: j.jersey, band: j.band, racketCol: r.col, powMul: r.pow, jname: (typeof playerName !== "undefined" && playerName) ? playerName : null };
+      var sk = { jersey: j.jersey, band: j.band, shorts: (j.shorts != null ? j.shorts : null), pattern: j.pattern || null, racketCol: r.col, racketCol2: r.col2, racketGrip: r.grip, powMul: r.pow, spdAdd: (r.spd || 0) + (j.spd || 0), ctlAdd: (r.ctl || 0) + (j.ctl || 0), jname: (typeof playerName !== "undefined" && playerName) ? playerName : null };
+      /* Step 19 — প্যানেল ক্যাটালগের পরে-থাকা আইটেম সবার উপরে: র‍্যাকেটের রং/স্ট্যাটস,
+         জার্সির দেশের রং/প্যাটার্ন/বোনাস, আর প্রিমিয়াম চরিত্রের নিজের স্ট্যাটস (০–১০০
+         স্কেল থেকে গেমের স্কেলে বদলে)। কেনা না থাকলে বা আইটেম বন্ধ থাকলে প্রযোজ্য না। */
+      var pIt;
+      if (PROF.panelChar && PANEL_OWNED[PROF.panelChar] && (pIt = panelItem(PROF.panelChar)) && pIt.type === "character") {
+        sk.jersey = panelHex(pIt.colorA, sk.jersey); sk.band = panelHex(pIt.colorB, sk.band);
+        sk.pattern = panelPattern(pIt.pattern);
+        sk.statOverride = { spd: 4.4 + (pIt.speed || 0) * 0.026, pow: 0.8 + (pIt.power || 0) * 0.0045, ctl: Math.min(0.95, (pIt.control || 0) / 100) };
+      }
+      if (PROF.panelJersey && PANEL_OWNED[PROF.panelJersey] && (pIt = panelItem(PROF.panelJersey)) && pIt.type === "jersey") {
+        sk.jersey = panelHex(pIt.colorA, sk.jersey); sk.band = panelHex(pIt.colorB, sk.band);
+        sk.pattern = panelPattern(pIt.pattern);
+        sk.spdAdd += (pIt.speed || 0) * 0.012; sk.ctlAdd += (pIt.control || 0) * 0.004;
+        sk.jPowMul = 1 + (pIt.power || 0) * 0.002; /* জার্সির পাওয়ার বোনাস — শেষে powMul-এর সাথে গুণ হয় */
+      }
+      if (PROF.panelRacket && PANEL_OWNED[PROF.panelRacket] && (pIt = panelItem(PROF.panelRacket)) && pIt.type === "racket") {
+        sk.racketCol = panelHex(pIt.colorA, sk.racketCol); sk.racketCol2 = panelHex(pIt.colorB, sk.racketCol2); sk.racketGrip = 0x14181c;
+        sk.powMul = 0.8 + (pIt.power || 0) * 0.0045;
+        sk.spdAdd += (pIt.speed || 0) * 0.0035; sk.ctlAdd += (pIt.control || 0) * 0.001;
+      }
       /* Step 12 — ক্রিয়েটর চালু থাকলে নিজের সাজানো লুকই (গায়ের রং, চুল, দাড়ি, শরীর, জার্সি, জুতা, নম্বর) সবার উপরে */
       if (PROF.customOn && PROF.custom) {
         var cu = PROF.custom;
@@ -3389,6 +3667,7 @@
         sk.jersey = cu.jersey; sk.band = cu.band; sk.shorts = cu.shorts; sk.shoe = cu.shoe;
         if (cu.num) sk.num = cu.num;
       }
+      if (sk.jPowMul) sk.powMul = (sk.powMul || 1) * sk.jPowMul;
       return sk;
     }
     var MISSION_DEFS = [
@@ -3563,26 +3842,92 @@
     }
     function renderShop() {
       var el = $("shopPanel"); if (!el) return;
+      function priceHTML(it) {
+        if (it.off > 0 && it.listPrice > it.price) return '<s style="opacity:.55">' + bnN(it.listPrice) + '</s> ' + bnN(it.price) + ' কয়েন <span class="offtag">−' + bnN(it.off) + '% অফার</span>';
+        return bnN(it.price) + ' কয়েন';
+      }
+      function rStatTxt(r) {
+        var t = "পাওয়ার +" + bnN(Math.round((r.pow - 1) * 100)) + "%";
+        if (r.spd) t += " • গতি +" + bnN(String(r.spd));
+        if (r.ctl) t += " • কন্ট্রোল +" + bnN(Math.round(r.ctl * 100)) + "%";
+        return t;
+      }
+      function jStatTxt(j) {
+        var parts = [];
+        if (j.spd) parts.push("গতি +" + bnN(String(j.spd)));
+        if (j.ctl) parts.push("কন্ট্রোল +" + bnN(Math.round(j.ctl * 100)) + "%");
+        return parts.length ? parts.join(" • ") : "শুধু লুক — কোনো বোনাস নেই";
+      }
+      function cStatTxt(c) {
+        return "গতি " + bnN(String(c.stats.spd)) + " • পাওয়ার +" + bnN(Math.round((c.stats.pow - 1) * 100)) + "% • কন্ট্রোল " + bnN(Math.round(c.stats.ctl * 100)) + "%";
+      }
       function itemHTML(kind, it, i, owned, equipped) {
-        var lock = !owned && PROF.level < it.freeLv && PROF.coins < it.price;
+        var freeOk = it.freeLv && it.freeLv < 90 && PROF.level >= it.freeLv;
+        var lock = !owned && !freeOk && PROF.coins < it.price;
         var btn = equipped ? '<button class="si-btn eq" type="button" disabled>পরেছো</button>'
           : owned ? '<button class="si-btn" type="button" data-eq="' + kind + ':' + i + '">ব্যবহার করো</button>'
-          : '<button class="si-btn" type="button" data-buy="' + kind + ':' + i + '"' + (lock ? " disabled" : "") + '>' + (PROF.level >= it.freeLv ? "ফ্রি আনলক!" : bnN(it.price) + " কয়েন") + '</button>';
-        var sw = it.col != null ? it.col : it.jersey;
-        var swHtml = sw != null ? '<span class="dotsw" style="background:#' + sw.toString(16).padStart(6, "0") + ';width:20px;height:20px"></span>' : "";
-        return '<div class="shopitem">' + swHtml + '<div class="si-main"><b>' + it.name + '</b><small>' + it.desc + ' • লেভেল ' + bnN(it.freeLv) + '-এ ফ্রি আনলক</small></div>' + btn + '</div>';
+          : '<button class="si-btn" type="button" data-buy="' + kind + ':' + i + '"' + (lock ? " disabled" : "") + '>' + (freeOk ? "ফ্রি আনলক!" : priceHTML(it)) + '</button>';
+        var swHtml = "";
+        if (kind === "r") {
+          swHtml = '<span class="dotsw" style="background:#' + it.col.toString(16).padStart(6, "0") + ';width:20px;height:20px"></span><span class="dotsw" style="background:#' + (it.col2 || 0x9aa4ab).toString(16).padStart(6, "0") + ';width:14px;height:14px;margin-left:-8px"></span>';
+        } else {
+          if (it.jersey != null) swHtml = '<span class="dotsw" style="background:#' + it.jersey.toString(16).padStart(6, "0") + ';width:20px;height:20px"></span>';
+        }
+        var statTxt = kind === "r" ? rStatTxt(it) : kind === "j" ? jStatTxt(it) : cStatTxt(it);
+        var freeTxt = (it.freeLv && it.freeLv < 90) ? ' • লেভেল ' + bnN(it.freeLv) + '-এ ফ্রি আনলক' : "";
+        var desc = kind === "c" ? (it.desc + ' — জার্সি নম্বর ' + it.num) : it.desc;
+        return '<div class="shopitem">' + swHtml + '<div class="si-main"><b>' + it.name + (it.prem ? ' <span class="premtag">প্রিমিয়াম</span>' : '') + '</b><small>' + desc + freeTxt + '</small><small style="color:#ffd76a">' + statTxt + '</small></div>' + btn + '</div>';
       }
-      var h = '<div style="font-size:13px;color:#a9bcb0">তোমার কয়েন: <b style="color:#ffd76a">' + bnN(PROF.coins) + '</b></div>';
+      function panelItemHTML(id, it) {
+        var price = panelEffPrice(it);
+        var owned = !!PANEL_OWNED[id];
+        var equipped = (it.type === "racket" && PROF.panelRacket === id) || (it.type === "jersey" && PROF.panelJersey === id) || (it.type === "character" && PROF.panelChar === id);
+        var btn;
+        if (it.type === "field") {
+          btn = owned ? '<button class="si-btn eq" type="button" disabled>আনলক হয়েছে</button>'
+            : '<button class="si-btn" type="button" data-pbuy="' + id + '"' + (PROF.coins < price ? " disabled" : "") + '>' + priceHTML({ price: price, listPrice: Math.round(it.price || 0), off: it.discount || 0 }) + '</button>';
+        } else if (equipped) {
+          btn = '<button class="si-btn eq" type="button" data-peq="' + it.type + ':' + id + '">পরেছো — খুলতে চাপো</button>';
+        } else if (owned) {
+          btn = '<button class="si-btn" type="button" data-peq="' + it.type + ':' + id + '">ব্যবহার করো</button>';
+        } else {
+          btn = '<button class="si-btn" type="button" data-pbuy="' + id + '"' + (PROF.coins < price ? " disabled" : "") + '>' + priceHTML({ price: price, listPrice: Math.round(it.price || 0), off: it.discount || 0 }) + '</button>';
+        }
+        var swHtml = '<span class="dotsw" style="background:' + (it.colorA || "#888") + ';width:20px;height:20px"></span>' +
+          '<span class="dotsw" style="background:' + (it.colorB || "#555") + ';width:14px;height:14px;margin-left:-8px"></span>';
+        var statTxt;
+        if (it.type === "field") statTxt = "কিনলেই সংশ্লিষ্ট প্রিমিয়াম মাঠটা তোমার হয়ে যাবে";
+        else if (it.type === "jersey") statTxt = "বোনাস — পাওয়ার +" + bnN(it.power || 0) + " • গতি +" + bnN(it.speed || 0) + " • কন্ট্রোল +" + bnN(it.control || 0);
+        else statTxt = "পাওয়ার " + bnN(it.power || 0) + " • গতি " + bnN(it.speed || 0) + " • কন্ট্রোল " + bnN(it.control || 0);
+        var typeName = { racket: "র‍্যাকেট", jersey: "জার্সি", character: "চরিত্র", field: "মাঠ" }[it.type] || it.type;
+        return '<div class="shopitem">' + swHtml + '<div class="si-main"><b>' + escHtml(it.name || "") + (it.premium ? ' <span class="premtag">প্রিমিয়াম</span>' : '') + (it.design ? ' <span class="premtag">ডিজাইন সংস্করণ</span>' : '') + '</b><small>' + typeName + (it.country ? ' • ' + escHtml(it.country) : '') + '</small><small style="color:#ffd76a">' + statTxt + '</small></div>' + btn + '</div>';
+      }
+      var h = '<div style="font-size:13px;color:#a9bcb0">তোমার কয়েন: <b style="color:#ffd76a">' + bnN(PROF.coins) + '</b> — অ্যাডমিন অফার দিলে দাম এখানে নিজে নিজে বদলে যায়</div>';
+      var pIds = Object.keys(PANEL_ITEMS).filter(function (id) { var it = PANEL_ITEMS[id]; return it && it.active !== false; });
+      if (pIds.length) {
+        h += '<div class="shopsec">প্রিমিয়াম শপ — অ্যাডমিন ক্যাটালগ<small>প্যানেল থেকে দেওয়া আইটেম: দাম, ডিসকাউন্ট, পাওয়ার-গতি-কন্ট্রোল আর ডিজাইন — সব প্যানেল থেকেই নিয়ন্ত্রণ হয়। কিনতে Google লগইন লাগবে, যাতে কেনা জিনিস সব ফোনে থাকে।</small></div>';
+        var order = { racket: 0, jersey: 1, character: 2, field: 3 };
+        pIds.sort(function (a, b) { return (order[PANEL_ITEMS[a].type] || 9) - (order[PANEL_ITEMS[b].type] || 9); });
+        pIds.forEach(function (id) { h += panelItemHTML(id, PANEL_ITEMS[id]); });
+      }
+      h += '<div class="shopsec">র‍্যাকেট — ' + bnN(RACKETS.length) + 'টা আলাদা ডিজাইন<small>প্রতিটার ফ্রেম/শ্যাফট/গ্রিপের রং আলাদা, পাওয়ার-গতি-কন্ট্রোলও আলাদা</small></div>';
       RACKETS.forEach(function (r, i) { h += itemHTML("r", r, i, PROF.ownR[i], PROF.racket === i); });
+      h += '<div class="shopsec">জার্সি — দেশভিত্তিক প্রিমিয়াম জার্সিসহ ' + bnN(JERSEYS.length) + 'টা<small>বাংলাদেশ, জাপান, আর্জেন্টিনা, ব্রাজিলসহ নানা দেশের আসল রঙের জার্সি — পরলেই চরিত্রের লুক বদলে যায়</small></div>';
       JERSEYS.forEach(function (j, i) { h += itemHTML("j", j, i, PROF.ownJ[i], PROF.jersey === i); });
+      h += '<div class="shopsec">প্রিমিয়াম চরিত্র<small>প্রতিটা চরিত্রের আলাদা লুক আর আলাদা পাওয়ার — কিনলেই তোমার হয়ে যাবে</small></div>';
+      CHARACTERS.forEach(function (c, i) { if (c.price > 0) h += itemHTML("c", c, i, charOwned(i), (typeof P1 !== "undefined" && P1 && (P1.charIdx || 0) === i)); });
       el.innerHTML = h;
       el.querySelectorAll("[data-buy]").forEach(function (b) {
         b.addEventListener("click", function () {
           var pr = b.getAttribute("data-buy").split(":"), kind = pr[0], i = +pr[1];
-          var it = kind === "r" ? RACKETS[i] : JERSEYS[i];
-          if (PROF.level >= it.freeLv) { /* ফ্রি */ }
-          else if (PROF.coins >= it.price) PROF.coins -= it.price; else return;
-          if (kind === "r") { PROF.ownR[i] = true; PROF.racket = i; } else { PROF.ownJ[i] = true; PROF.jersey = i; }
+          var it = kind === "r" ? RACKETS[i] : kind === "j" ? JERSEYS[i] : CHARACTERS[i];
+          var paid = 0;
+          if (it.freeLv && it.freeLv < 90 && PROF.level >= it.freeLv) { /* ফ্রি */ }
+          else if (PROF.coins >= it.price) { PROF.coins -= it.price; paid = it.price; } else return;
+          if (paid > 0 && typeof fbSpendCoins === "function") fbSpendCoins(paid);
+          if (kind === "r") { PROF.ownR[i] = true; PROF.racket = i; }
+          else if (kind === "j") { PROF.ownJ[i] = true; PROF.jersey = i; }
+          else { PROF.ownC[i] = true; rebuildPlayer(1, i); buildCharRow("charRow", 1); buildCharRow("char2Row", 2); }
           rebuildPlayer(1, P1.charIdx || 0);
           tone(880, 0.1, "sine", 0.14);
           renderShop(); renderProfile(); updateCoinChip(); acctSave();
@@ -3591,9 +3936,23 @@
       el.querySelectorAll("[data-eq]").forEach(function (b) {
         b.addEventListener("click", function () {
           var pr = b.getAttribute("data-eq").split(":"), kind = pr[0], i = +pr[1];
-          if (kind === "r") PROF.racket = i; else PROF.jersey = i;
+          if (kind === "r") PROF.racket = i;
+          else if (kind === "j") PROF.jersey = i;
+          else { rebuildPlayer(1, i); buildCharRow("charRow", 1); }
           rebuildPlayer(1, P1.charIdx || 0);
           renderShop(); acctSave();
+        });
+      });
+      el.querySelectorAll("[data-pbuy]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (!fbUser) { banner("আগে Google লগইন করো", "প্রিমিয়াম শপের জিনিস কিনতে লগইন লাগবে — কেনা জিনিস তোমার অ্যাকাউন্টে থাকবে, সব ফোনে পাবে। মেনুর উপরে 'Google দিয়ে লগইন করো' বাটনটা চাপো।", 3000); return; }
+          buyPanelItem(b.getAttribute("data-pbuy"));
+        });
+      });
+      el.querySelectorAll("[data-peq]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var pr = b.getAttribute("data-peq").split(":");
+          equipPanelItem(pr[0], pr.slice(1).join(":"));
         });
       });
     }
@@ -4946,7 +5305,42 @@
     });
     segWire("diffRow", "data-diff", function (v) { G.diff = v; if (G.mode === "cpu") rebuildPlayer(2, DIFF_CHAR[v]); else updateScore(); });
     segWire("gfxRow", "data-gfx", function (v) { setGfx(v); });
-    segWire("stadRow", "data-stad", function (v) { venue = v; applyVenue(); });
+    /* Step 19 — প্রিমিয়াম মাঠ কেনা: FIELD_SHOP-এ দাম থাকা মাঠ কেনা না থাকলে কার্ডে দামের
+       ট্যাগ থাকে; চাপ দিলে কয়েন থাকলে কিনে সাথে সাথে সেই মাঠ চালু হয়, না থাকলে আগের
+       মাঠেই ফিরে গিয়ে জানিয়ে দেয় কত কয়েন লাগবে। */
+    function decorateVenueRow() {
+      var row = $("stadRow"); if (!row) return;
+      row.querySelectorAll(".seg").forEach(function (b) {
+        var v = b.getAttribute("data-stad");
+        var old = b.querySelector(".locktag"); if (old) old.remove();
+        var fs = FIELD_SHOP[v];
+        b.classList.toggle("locked", !!(fs && !(PROF.ownV && PROF.ownV[v])));
+        if (fs && !(PROF.ownV && PROF.ownV[v])) {
+          var s = document.createElement("span");
+          s.className = "locktag";
+          s.innerHTML = (fs.off > 0 && fs.listPrice > fs.price ? '<s style="opacity:.6">' + bnN(fs.listPrice) + '</s> ' : '') + bnN(fs.price) + ' কয়েনে কিনো';
+          b.appendChild(s);
+        }
+      });
+    }
+    segWire("stadRow", "data-stad", function (v) {
+      var fs = FIELD_SHOP[v];
+      if (fs && !(PROF.ownV && PROF.ownV[v])) {
+        if (PROF.coins >= fs.price) {
+          PROF.coins -= fs.price; PROF.ownV[v] = true;
+          if (typeof fbSpendCoins === "function") fbSpendCoins(fs.price);
+          venue = v; applyVenue();
+          tone(880, 0.1, "sine", 0.14); setTimeout(function () { tone(1318, 0.16, "sine", 0.14); }, 110);
+          banner("মাঠ কিনেছো!", VENUES[v].name + " এখন তোমার — এই মাঠেই খেলতে পারবে।", 2200);
+          decorateVenueRow(); renderShop(); renderProfile(); updateCoinChip(); acctSave();
+        } else {
+          markSeg("stadRow", "data-stad", venue);
+          banner("কয়েন কম আছে", VENUES[v].name + " কিনতে " + bnN(fs.price) + " কয়েন লাগবে — তোমার আছে " + bnN(PROF.coins) + " কয়েন। ম্যাচ জিতে কয়েন জমাও!", 2600);
+        }
+        return;
+      }
+      venue = v; applyVenue();
+    });
     segWire("courtRow", "data-court", function (v) { applyCourtColor(v); });
     segWire("netRow", "data-net", function (v) { applyNetStyle(v); });
     segWire("touchRow", "data-touch", function (v) { touchMode = v; applyTouchMode(); });
@@ -5009,19 +5403,42 @@
       return clamp(Math.round(c.stats.ctl * 100), 5, 100);
     }
     function buildCharRow(rowId, which) {
-      var row = $(rowId); row.innerHTML = "";
+      var row = $(rowId); if (!row) return;
+      row.innerHTML = "";
       CHARACTERS.forEach(function (c, i) {
+        /* Step 19 — নিজের চরিত্রের (P1) তালিকায় প্রিমিয়াম চরিত্র কেনা না থাকলে তালা + দাম
+           দেখায়; চাপ দিলে কয়েন থাকলে কিনে সাথেসাথে বেছে নেওয়া হয়। প্রতিপক্ষের (P2) তালিকা
+           আগের মতোই সবসময় খোলা — CPU/বন্ধুর চরিত্র বাছাইয়ে কেনা লাগে না। */
+        var locked = which === 1 && !charOwned(i);
         var b = document.createElement("button");
         b.type = "button";
-        b.className = "seg char" + ((which === 1 ? P1.charIdx : P2.charIdx) === i ? " sel" : "");
+        b.className = "seg char" + ((which === 1 ? P1.charIdx : P2.charIdx) === i ? " sel" : "") + (locked ? " locked" : "");
         b.setAttribute("data-char", i);
         var sw = "#" + c.jersey.toString(16).padStart(6, "0");
+        var priceTag = "";
+        if (locked) {
+          priceTag = '<span class="locktag">' + (c.off > 0 && c.listPrice > c.price ? '<s style="opacity:.6">' + bnN(c.listPrice) + '</s> ' : '') + bnN(c.price) + ' কয়েনে কিনো</span>';
+        }
         b.innerHTML = '<span class="sw" style="background:' + sw + '"></span>' + c.name +
           '<small>জার্সি ' + c.num + ' — ' + c.desc + '</small>' +
           '<span class="stat">গতি<span class="bar"><i style="width:' + statPct("spd", c) + '%"></i></span></span>' +
           '<span class="stat">পাওয়ার<span class="bar"><i style="width:' + statPct("pow", c) + '%"></i></span></span>' +
-          '<span class="stat">কন্ট্রোল<span class="bar"><i style="width:' + statPct("ctl", c) + '%"></i></span></span>';
+          '<span class="stat">কন্ট্রোল<span class="bar"><i style="width:' + statPct("ctl", c) + '%"></i></span></span>' + priceTag;
         b.addEventListener("click", function () {
+          if (locked) {
+            if (PROF.coins >= c.price) {
+              PROF.coins -= c.price; PROF.ownC[i] = true;
+              if (typeof fbSpendCoins === "function") fbSpendCoins(c.price);
+              tone(880, 0.1, "sine", 0.14); setTimeout(function () { tone(1318, 0.16, "sine", 0.14); }, 110);
+              banner("চরিত্র কিনেছো!", c.name + " এখন তোমার — " + c.desc, 2200);
+              buildCharRow("charRow", 1);
+              rebuildPlayer(1, i);
+              renderShop(); renderProfile(); updateCoinChip(); acctSave();
+            } else {
+              banner("কয়েন কম আছে", c.name + " কিনতে " + bnN(c.price) + " কয়েন লাগবে — তোমার আছে " + bnN(PROF.coins) + " কয়েন। ম্যাচ জিতলে আর মিশন শেষ করলে কয়েন পাবে।", 2600);
+            }
+            return;
+          }
           var all = row.querySelectorAll(".seg");
           for (var j = 0; j < all.length; j++) all[j].classList.remove("sel");
           b.classList.add("sel");
@@ -5032,6 +5449,7 @@
     }
     buildCharRow("charRow", 1);
     buildCharRow("char2Row", 2);
+    decorateVenueRow();
 
     /* শাটল কার্ড — ১০টা অপশন */
     (function buildShuttleRow() {
@@ -5642,33 +6060,30 @@
       // ৬ ডিজিটের কোড — রুমটা শুধু এই কোড দিয়েই পাওয়া যায়, অন্য রুমের সাথে মিলে যাওয়ার সুযোগ প্রায় নেই
       var suffix = String(Math.floor(100000 + Math.random() * 900000));
       var code = "BD-LIVE-" + suffix;
-      if (netTransport === "firebase" && !fbUser) {
-        // Firebase রুমে লগইন বাধ্যতামূলক — আগে লগইন, তারপর রুম
-        $("liveMsg").textContent = "Firebase সার্ভারে রুম বানাতে আগে Google দিয়ে লগইন করতে হবে — মেনুর একদম উপরে 'Google দিয়ে লগইন করো' বাটনটা চাপো, লগইন হয়ে গেলে আবার রুম তৈরি করো। অথবা সার্ভার 'রিলে' করে নাও, ওটায় লগইন লাগে না।";
-        return;
-      }
+      /* Step 19 — সার্ভার অটো: লগইন থাকলে সার্ভার ১, না থাকলে সার্ভার ২ */
+      autoTransport();
       openLobby("host", code);
       var conn;
       if (netTransport === "firebase") {
-        lobbyMsg("Firebase সার্ভারে রুম তৈরি হচ্ছে… যুক্ত হলেই কোডটা বন্ধুকে পাঠাও।");
+        lobbyMsg("সার্ভার ১-এ রুম তৈরি হচ্ছে… যুক্ত হলেই কোডটা বন্ধুকে পাঠাও।");
         conn = makeFirebaseConn(code, true);
         G.online = { role: "host", conn: conn, transport: "firebase" };
         conn.on("open", function () {
           lobby.registered = true;
-          lobbyMsg("রুম তৈরি ✓ (Firebase) — এই কোডটা বা ইনভাইট লিংকটা বন্ধুকে পাঠাও। বন্ধুকেও Firebase সার্ভার বেছে Google লগইন করে জয়েন করতে হবে।");
-          setOnlineStatus("লাইভ রুম খোলা আছে (Firebase) — বন্ধুর অপেক্ষায়");
+          lobbyMsg("রুম তৈরি ✓ (সার্ভার ১) — এই কোডটা বা ইনভাইট লিংকটা বন্ধুকে পাঠাও। বন্ধুকেও Google লগইন করে (সার্ভার ১) একই কোডে জয়েন করতে হবে।");
+          setOnlineStatus("লাইভ রুম খোলা আছে (সার্ভার ১) — বন্ধুর অপেক্ষায়");
           updateLobbyUI();
         });
-        conn.on("error", function () { setOnlineStatus("Firebase সংযোগে সমস্যা হয়েছে।"); });
+        conn.on("error", function () { setOnlineStatus("সার্ভার ১-এর সংযোগে সমস্যা হয়েছে।"); });
       } else {
-        lobbyMsg("রিলে সার্ভারে রুম তৈরি হচ্ছে… যুক্ত হলেই কোডটা বন্ধুকে পাঠাও।");
+        lobbyMsg("সার্ভার ২-তে রুম তৈরি হচ্ছে… যুক্ত হলেই কোডটা বন্ধুকে পাঠাও।");
         conn = makeRelayConn(code);
         G.online = { role: "host", conn: conn, transport: "relay" };
         conn.on("open", function () {
           // রিলের সাথে WebSocket খুললেই রুম তৈরি — কোডটা এখন শেয়ার করা নিরাপদ
           lobby.registered = true;
-          lobbyMsg("রুম তৈরি ✓ — এই কোডটা বা ইনভাইট লিংকটা বন্ধুকে পাঠাও। বন্ধু জয়েন করলেই এখানে দেখা যাবে।");
-          setOnlineStatus("লাইভ রুম খোলা আছে — বন্ধুর অপেক্ষায়");
+          lobbyMsg("রুম তৈরি ✓ (সার্ভার ২) — এই কোডটা বা ইনভাইট লিংকটা বন্ধুকে পাঠাও। বন্ধু জয়েন করলেই এখানে দেখা যাবে। বন্ধু Google লগইন করে থাকলে সে সার্ভার ১-এ থাকবে — তখন দুজনের সার্ভার মিলবে না, হয় দুজনে লগইন করো, নয়তো দুজনে লগইন ছাড়া খেলো।");
+          setOnlineStatus("লাইভ রুম খোলা আছে (সার্ভার ২) — বন্ধুর অপেক্ষায়");
           updateLobbyUI();
         });
       }
@@ -5687,23 +6102,19 @@
        নিজে নিজে বারবার আবার চেষ্টা করে (makeRelayConn-এর ভেতরে); শেষ পর্যন্ত না হলে পরিষ্কার
        বার্তা দেখায় — অসীম ঘূর্ণন না। */
     function joinLiveRoom(digits) {
-      if (netTransport === "firebase" && !fbUser) {
-        // Firebase রুমে জয়েন করতে Google লগইন লাগবে — লবি না খুলে পরিষ্কার বার্তা
-        $("liveMsg").textContent = "Firebase রুমে জয়েন করতে আগে Google দিয়ে লগইন করতে হবে — মেনুর একদম উপরে 'Google দিয়ে লগইন করো' বাটনটা চাপো, তারপর আবার জয়েন করো। অথবা সার্ভার 'রিলে' করে নাও, ওটায় লগইন লাগে না।";
-        try { dashShow("online"); } catch (e) {}
-        return;
-      }
+      /* Step 19 — সার্ভার অটো: লগইন থাকলে সার্ভার ১, না থাকলে সার্ভার ২ */
+      autoTransport();
       leaveRoom(true);
       G.isGuest = true;
       $("liveMsg").textContent = "";
       openLobby("guest", "BD-LIVE-" + digits);
       var conn;
       if (netTransport === "firebase") {
-        lobbyMsg("Firebase সার্ভারে যুক্ত হওয়া হচ্ছে…");
+        lobbyMsg("সার্ভার ১-এ যুক্ত হওয়া হচ্ছে…");
         conn = makeFirebaseConn("BD-LIVE-" + digits, false);
         G.online = { role: "guest", conn: conn, transport: "firebase" };
       } else {
-        lobbyMsg("রিলে সার্ভারে যুক্ত হওয়া হচ্ছে…");
+        lobbyMsg("সার্ভার ২-তে যুক্ত হওয়া হচ্ছে…");
         conn = makeRelayConn("BD-LIVE-" + digits);
         G.online = { role: "guest", conn: conn, transport: "relay" };
       }
@@ -5725,7 +6136,7 @@
       });
       conn.on("close", function () {
         if (lobby.active && !lobby.joined) {
-          lobbyMsg("অনেকবার চেষ্টা করেও রুমে যুক্ত হওয়া যায়নি — ইন্টারনেট চেক করো। হোস্ট রুম খুলে রেখেছে কিনা নিশ্চিত হয়ে আবার জয়েন করো, বা হোস্টের ইনভাইট লিংক দিয়ে ঢোকো।");
+          lobbyMsg("অনেকবার চেষ্টা করেও রুমে যুক্ত হওয়া যায়নি — ইন্টারনেট চেক করো। হোস্ট রুম খুলে রেখেছে কিনা নিশ্চিত হয়ে আবার জয়েন করো, বা হোস্টের ইনভাইট লিংক দিয়ে ঢোকো। আরেকটা কারণ হতে পারে: হোস্ট Google লগইন করে (সার্ভার ১) রুম বানিয়ে থাকলে তোমাকেও লগইন করে জয়েন করতে হবে — দুজনের সার্ভার এক হতে হয়।");
           $("liveMsg").textContent = "জয়েন হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করো, অথবা হোস্টের পাঠানো ইনভাইট লিংক দিয়ে ঢোকো।";
         }
       });
@@ -5779,7 +6190,10 @@
     });
     $("btnPvChar").addEventListener("click", function () {
       audio();
-      rebuildPlayer(1, ((P1.charIdx || 0) + 1) % CHARACTERS.length);
+      /* Step 19 — প্রিভিউতেও শুধু নিজের কেনা/ফ্রি চরিত্রই ঘুরবে, লকড প্রিমিয়াম চরিত্র না */
+      var nx = (P1.charIdx || 0), guard = 0;
+      do { nx = (nx + 1) % CHARACTERS.length; guard++; } while (!charOwned(nx) && guard <= CHARACTERS.length);
+      rebuildPlayer(1, nx);
       previewLabel();
       banner("চরিত্র: " + nameOf(P1), CHARACTERS[P1.charIdx].desc + " — জার্সি নম্বর " + CHARACTERS[P1.charIdx].num, 1200);
     });
