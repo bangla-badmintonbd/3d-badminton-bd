@@ -121,6 +121,12 @@
       #shopPvBar button{border:none;background:var(--green-bright);color:#fff;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:700;min-height:40px}
       #shopPvBar button:disabled{opacity:.5}
       #shopPvBar #btnShopPvBack{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+      #shopPvHint{display:block;font-size:12px;color:#7dffb0;margin-top:2px}
+      /* আইটেম-অনলি প্রিভিউর ড্র্যাগ লেয়ার — পুরো স্ক্রিন জুড়ে থাকে, আঙুল/মাউসের টানে আইটেম ঘোরে;
+         প্রিভিউ বার (z 31) এর নিচে, মেনু ওভারলে (z 20) এর উপরে */
+      #isoDrag{position:fixed;inset:0;display:none;z-index:24;touch-action:none;cursor:grab}
+      #isoDrag.on{display:block}
+      #isoDrag:active{cursor:grabbing}
       /* 2v2 টিম লেবেল — স্কোরবোর্ডে নামের নিচে Team 1 / Team 2 */
       .sb-side{flex-wrap:wrap}
       .teamtag{order:5;flex-basis:100%;font-size:10px;font-weight:800;letter-spacing:.04em;color:#0b2e1f;background:#7dffb0;border-radius:5px;padding:1px 6px;line-height:1.5;width:max-content;max-width:100%}
@@ -598,7 +604,8 @@
     </div>
 
     <div id="previewBar"><span id="previewTxt">লাইভ 3D প্রিভিউ — ক্যামেরা মাঠ ঘুরে দেখাচ্ছে</span><button id="btnPvVenue" type="button">পরের মাঠ</button><button id="btnPvChar" type="button">চরিত্র বদলাও</button><button id="btnPreviewBack" type="button">মেনুতে ফিরো</button></div>
-    <div id="shopPvBar"><div id="shopPvInfo"><b id="shopPvName"></b><span id="shopPvSub"></span></div><button id="btnShopPvAct" type="button">কিনো</button><button id="btnShopPvBack" type="button">শপে ফিরো</button></div>
+    <div id="isoDrag"></div>
+    <div id="shopPvBar"><div id="shopPvInfo"><b id="shopPvName"></b><span id="shopPvSub"></span><span id="shopPvHint"></span></div><button id="btnShopPvAct" type="button">কিনো</button><button id="btnShopPvBack" type="button">শপে ফিরো</button></div>
 
     <!-- NAME GATE — ওয়েবসাইট খুললেই সবার আগে নাম লিখতে হবে, নাম না দিলে মেনু খোলে না -->
     <div class="overlay on" id="nameOv">
@@ -1347,6 +1354,7 @@
       resize._w = w; resize._h = h;
       renderer.setSize(w, h);
       camera.aspect = w / h; camera.updateProjectionMatrix();
+      if (typeof isoCam !== "undefined" && isoCam) { isoCam.aspect = w / h; isoCam.updateProjectionMatrix(); }
     }
     window.addEventListener("resize", resize);
 
@@ -2486,6 +2494,42 @@
         else if (cfg.pattern === "sash") {
           g.fillStyle = band; g.save(); g.translate(w / 2, h / 2); g.rotate(-0.6); g.fillRect(-w, -13, w * 2, 26); g.restore();
         }
+        /* প্যানেলের কাস্টম ডিজাইন সিস্টেমের বাড়তি প্যাটার্ন — প্যানেলে এসব বাছলেই 3D-তেও হুবহু দেখা যায় */
+        else if (cfg.pattern === "dots") {
+          g.fillStyle = band;
+          for (var dy = 12; dy < h; dy += 26) for (var dx = (dy % 52 ? 8 : 21); dx < w; dx += 26) { g.beginPath(); g.arc(dx, dy, 5.5, 0, Math.PI * 2); g.fill(); }
+        }
+        else if (cfg.pattern === "check") {
+          g.fillStyle = band; g.globalAlpha = 0.5;
+          for (var cy2 = 0; cy2 < h; cy2 += 32) g.fillRect(0, cy2, w, 13);
+          for (var cx2 = 0; cx2 < w; cx2 += 32) g.fillRect(cx2, 0, 13, h);
+          g.globalAlpha = 1;
+        }
+        else if (cfg.pattern === "gradient") {
+          var gr2 = g.createLinearGradient(0, 0, w, h);
+          gr2.addColorStop(0, "rgba(255,255,255,0.4)"); gr2.addColorStop(0.55, "rgba(255,255,255,0)"); gr2.addColorStop(1, band);
+          g.fillStyle = gr2; g.fillRect(0, 0, w, h);
+        }
+        else if (cfg.pattern === "camo") {
+          g.fillStyle = band;
+          [[22, 26, 17], [66, 16, 13], [102, 44, 19], [44, 66, 15], [88, 92, 17], [18, 102, 14], [70, 118, 12], [112, 108, 13]].forEach(function (b) {
+            g.beginPath(); g.ellipse(b[0], b[1], b[2], b[2] * 0.62, b[0], 0, Math.PI * 2); g.fill();
+          });
+          g.fillStyle = "rgba(0,0,0,0.35)";
+          [[52, 40, 11], [96, 66, 12], [30, 84, 10], [78, 30, 9]].forEach(function (b2) {
+            g.beginPath(); g.ellipse(b2[0], b2[1], b2[2], b2[2] * 0.6, b2[1], 0, Math.PI * 2); g.fill();
+          });
+        }
+        else if (cfg.pattern === "flame") {
+          g.fillStyle = band;
+          for (var fx = 6; fx < w; fx += 24) {
+            g.beginPath();
+            g.moveTo(fx, h); g.quadraticCurveTo(fx + 3, h * 0.55, fx + 9, h * 0.34);
+            g.quadraticCurveTo(fx + 12, h * 0.55, fx + 15, h * 0.72);
+            g.quadraticCurveTo(fx + 17, h * 0.85, fx + 20, h);
+            g.closePath(); g.fill();
+          }
+        }
         g.fillStyle = "#006a4e"; g.beginPath(); g.arc(30, 34, 11, 0, Math.PI * 2); g.fill();
         g.fillStyle = "#f42a41"; g.beginPath(); g.arc(29, 34, 6.5, 0, Math.PI * 2); g.fill();
       });
@@ -3335,9 +3379,12 @@
       return Math.max(0, Math.round(p * (100 - d) / 100));
     }
     function panelPattern(p) {
-      if (p === "stripes") return "stripes";
+      /* প্যানেলের কাস্টম ডিজাইন সিস্টেম যেসব প্যাটার্ন পাঠাতে পারে, সবই এখন 3D টেক্সচারে
+         হুবহু আঁকা হয় (patternTexture দেখো) — আগের ম্যাপিংগুলোও (neon/wave/galaxy) রাখা হলো */
+      p = String(p || "").toLowerCase();
+      if (p === "stripes" || p === "hoops" || p === "sash" || p === "solid" || p === "dots" || p === "check" || p === "gradient" || p === "camo" || p === "flame") return p;
       if (p === "neon" || p === "wave") return "hoops";
-      if (p === "flame" || p === "galaxy") return "sash";
+      if (p === "galaxy") return "sash";
       return "solid";
     }
     /* প্যানেলের ফিল্ড-আইটেম → গেমের কোন প্রিমিয়াম মাঠ খুলবে (নাম/প্যাটার্ন দেখে মিলিয়ে) */
@@ -3667,16 +3714,24 @@
       if (PROF.panelChar && PANEL_OWNED[PROF.panelChar] && (pIt = panelItem(PROF.panelChar)) && pIt.type === "character") {
         sk.jersey = panelHex(pIt.colorA, sk.jersey); sk.band = panelHex(pIt.colorB, sk.band);
         sk.pattern = panelPattern(pIt.pattern);
+        /* প্যানেলের কাস্টম ডিজাইনের বাড়তি ফিল্ড — গায়ের রং, শর্টস, চুলের রং/স্টাইল, জুতা:
+           প্যানেলে বসালে খেলায় চরিত্রের গায়ে হুবহু সেই লুকই আসে */
+        if (pIt.skin) sk.skin = panelHex(pIt.skin, sk.skin);
+        if (pIt.shorts) sk.shorts = panelHex(pIt.shorts, sk.shorts);
+        if (pIt.hairColor) sk.hairColor = panelHex(pIt.hairColor, sk.hairColor);
+        if (pIt.hair && /^(short|spiky|ponytail|cap|bald)$/.test(pIt.hair)) sk.hairStyle = pIt.hair;
+        if (pIt.shoe) sk.shoe = panelHex(pIt.shoe, sk.shoe);
         sk.statOverride = { spd: 4.4 + (pIt.speed || 0) * 0.026, pow: 0.8 + (pIt.power || 0) * 0.0045, ctl: Math.min(0.95, (pIt.control || 0) / 100) };
       }
       if (PROF.panelJersey && PANEL_OWNED[PROF.panelJersey] && (pIt = panelItem(PROF.panelJersey)) && pIt.type === "jersey") {
         sk.jersey = panelHex(pIt.colorA, sk.jersey); sk.band = panelHex(pIt.colorB, sk.band);
         sk.pattern = panelPattern(pIt.pattern);
+        if (pIt.shorts) sk.shorts = panelHex(pIt.shorts, sk.shorts);
         sk.spdAdd += (pIt.speed || 0) * 0.012; sk.ctlAdd += (pIt.control || 0) * 0.004;
         sk.jPowMul = 1 + (pIt.power || 0) * 0.002; /* জার্সির পাওয়ার বোনাস — শেষে powMul-এর সাথে গুণ হয় */
       }
       if (PROF.panelRacket && PANEL_OWNED[PROF.panelRacket] && (pIt = panelItem(PROF.panelRacket)) && pIt.type === "racket") {
-        sk.racketCol = panelHex(pIt.colorA, sk.racketCol); sk.racketCol2 = panelHex(pIt.colorB, sk.racketCol2); sk.racketGrip = 0x14181c;
+        sk.racketCol = panelHex(pIt.colorA, sk.racketCol); sk.racketCol2 = panelHex(pIt.colorB, sk.racketCol2); sk.racketGrip = panelHex(pIt.grip || pIt.colorC, 0x14181c);
         sk.powMul = 0.8 + (pIt.power || 0) * 0.0045;
         sk.spdAdd += (pIt.speed || 0) * 0.0035; sk.ctlAdd += (pIt.control || 0) * 0.001;
       }
@@ -3943,9 +3998,9 @@
         pIds.sort(function (a, b) { return (order[PANEL_ITEMS[a].type] || 9) - (order[PANEL_ITEMS[b].type] || 9); });
         pIds.forEach(function (id) { h += panelItemHTML(id, PANEL_ITEMS[id]); });
       }
-      h += '<div class="shopsec">র‍্যাকেট — ' + bnN(RACKETS.length) + 'টা আলাদা ডিজাইন<small>প্রতিটার ফ্রেম/শ্যাফট/গ্রিপের রং আলাদা, পাওয়ার-গতি-কন্ট্রোলও আলাদা — "3D প্রিভিউ" চাপলে কেনার আগেই চরিত্রের হাতে লাইভ দেখে নাও; এই পাওয়ার-গতি-কন্ট্রোল খেলায় সত্যিই কাজ করে (স্ম্যাশের গতি, দৌড়ের গতি আর শটের ভুলের হার এগুলো দিয়েই বদলায়)</small></div>';
+      h += '<div class="shopsec">র‍্যাকেট — ' + bnN(RACKETS.length) + 'টা আলাদা ডিজাইন<small>প্রতিটার ফ্রেম/শ্যাফট/গ্রিপের রং আলাদা, পাওয়ার-গতি-কন্ট্রোলও আলাদা — "3D প্রিভিউ" চাপলে শুধু র‍্যাকেটটাই বড় করে দেখা যাবে, আঙুল দিয়ে ঘুরিয়ে সব দিক দেখে তারপর কেনো; এই পাওয়ার-গতি-কন্ট্রোল খেলায় সত্যিই কাজ করে (স্ম্যাশের গতি, দৌড়ের গতি আর শটের ভুলের হার এগুলো দিয়েই বদলায়)</small></div>';
       RACKETS.forEach(function (r, i) { h += itemHTML("r", r, i, PROF.ownR[i], PROF.racket === i); });
-      h += '<div class="shopsec">জার্সি — দেশভিত্তিক প্রিমিয়াম জার্সিসহ ' + bnN(JERSEYS.length) + 'টা<small>বাংলাদেশ, জাপান, আর্জেন্টিনা, ব্রাজিলসহ নানা দেশের আসল রঙের জার্সি — "3D প্রিভিউ" চাপলে কেনার আগেই চরিত্রের গায়ে লাইভ দেখে নাও, পরলেই লুক বদলে যায়</small></div>';
+      h += '<div class="shopsec">জার্সি — দেশভিত্তিক প্রিমিয়াম জার্সিসহ ' + bnN(JERSEYS.length) + 'টা<small>বাংলাদেশ, জাপান, আর্জেন্টিনা, ব্রাজিলসহ নানা দেশের আসল রঙের জার্সি — "3D প্রিভিউ" চাপলে শুধু জার্সিটাই ডিসপ্লে-স্ট্যান্ডে বড় করে দেখা যাবে, আঙুল দিয়ে ঘুরিয়ে পেছনের দিকও দেখে নাও</small></div>';
       JERSEYS.forEach(function (j, i) { h += itemHTML("j", j, i, PROF.ownJ[i], PROF.jersey === i); });
       h += '<div class="shopsec">প্রিমিয়াম চরিত্র<small>প্রতিটা চরিত্রের আলাদা লুক আর আলাদা পাওয়ার — কিনলেই তোমার হয়ে যাবে</small></div>';
       CHARACTERS.forEach(function (c, i) { if (c.price > 0) h += itemHTML("c", c, i, charOwned(i), (typeof P1 !== "undefined" && P1 && (P1.charIdx || 0) === i)); });
@@ -4000,13 +4055,31 @@
     }
     /* ================= শপ লাইভ প্রিভিউ =================
        প্রতিটা শপ আইটেমের পাশে আঁকা থাম্বনেইল (আইটেমের আসল রং/প্যাটার্ন দিয়ে) আর
-       "3D প্রিভিউ" বাটন — চাপলে আইটেমটা সাময়িকভাবে চরিত্রের গায়ে/হাতে পরে মাঠে
-       লাইভ দেখা যায়: ক্যামেরা কাছ থেকে ঘোরে, চরিত্র সুইং দেখায়, তাই র‍্যাকেটের
-       ফ্রেম-শ্যাফট-গ্রিপ আর জার্সির রং-প্যাটার্ন কেনার আগেই স্পষ্ট দেখা যায়।
-       প্রিভিউতে পরা সাময়িক — কেনা/পরা স্থায়ী না করলে বেরোলেই আগের সাজ ফিরে আসে,
-       মালিকানাও বদলায় না। প্রিভিউ বার থেকেই সরাসরি কেনা/পরা যায়। */
+       "3D প্রিভিউ" বাটন — চাপলে স্টুডিও সিনে শুধু ওই আইটেমটাই বড় করে দেখা যায়
+       (মাঠ/চরিত্র ছাড়া), আঙুল/মাউস টেনে চারদিকে ঘুরিয়ে দেখা যায়, পিঞ্চ/স্ক্রলে জুম।
+       শুধু ফিল্ড-আইটেম আসল মাঠে দেখানো হয় (খেলোয়াড় লুকিয়ে)। প্রিভিউতে খেলোয়াড়ের
+       আসল সাজ বা মালিকানা বদলায় না; প্রিভিউ বার থেকেই সরাসরি কেনা/পরা যায়। */
     var pvUid = 0;
     function pvHex(n) { return "#" + (n == null ? 0 : n).toString(16).padStart(6, "0"); }
+    /* প্যানেলের কাস্টম প্যাটার্নগুলোর থাম্বনেইল সংস্করণ — stripes/hoops/sash ছাড়া বাকিগুলো এখান থেকে আসে */
+    function pvPatExtra(id, pattern, band) {
+      var inner = "";
+      if (pattern === "dots") {
+        var cs = "";
+        for (var yy = 11; yy <= 33; yy += 8) for (var xx = 12; xx <= 37; xx += 8) cs += '<circle cx="' + (xx + (yy % 16 ? 3 : 0)) + '" cy="' + yy + '" r="1.9" fill="' + band + '"/>';
+        inner = cs;
+      } else if (pattern === "check") {
+        inner = '<g opacity="0.5" fill="' + band + '"><rect x="7" y="13" width="34" height="4"/><rect x="7" y="25" width="34" height="4"/><rect x="16" y="6" width="4" height="30"/><rect x="27" y="6" width="4" height="30"/></g>';
+      } else if (pattern === "flame") {
+        inner = '<path d="M10 36 q2 -10 5 -15 q1 5 3 7 q1 -7 5 -12 q1 6 3 9 q2 -5 4 -8 q1 8 3 11 q2 -3 4 -5 q0 8 1 13 Z" fill="' + band + '"/>';
+      } else if (pattern === "camo") {
+        inner = '<g fill="' + band + '"><ellipse cx="16" cy="14" rx="5" ry="3"/><ellipse cx="30" cy="20" rx="6" ry="3.6"/><ellipse cx="18" cy="28" rx="5" ry="3"/><ellipse cx="33" cy="31" rx="4" ry="2.6"/></g>';
+      } else if (pattern === "gradient") {
+        inner = '<defs><linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.4"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="' + band + '"/></linearGradient></defs><rect x="0" y="0" width="48" height="48" fill="url(#' + id + 'g)"/>';
+        return inner;
+      } else return "";
+      return '<g clip-path="url(#' + id + ')">' + inner + '</g>';
+    }
     function pvRacketSVG(col, col2, grip) {
       return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">' +
         '<ellipse cx="24" cy="16" rx="11" ry="13.5" fill="rgba(255,255,255,.07)" stroke="' + col + '" stroke-width="3"/>' +
@@ -4021,6 +4094,7 @@
       if (pattern === "stripes") pat = '<g clip-path="url(#' + id + ')"><rect x="19" y="6" width="4" height="30" fill="' + band + '"/><rect x="27" y="6" width="4" height="30" fill="' + band + '"/></g>';
       else if (pattern === "hoops") pat = '<g clip-path="url(#' + id + ')"><rect x="7" y="17" width="34" height="4" fill="' + band + '"/><rect x="7" y="26" width="34" height="4" fill="' + band + '"/></g>';
       else if (pattern === "sash") pat = '<g clip-path="url(#' + id + ')"><polygon points="10,34 30,6 38,6 18,34" fill="' + band + '"/></g>';
+      if (!pat) pat = pvPatExtra(id, pattern, band);
       return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">' +
         '<defs><clipPath id="' + id + '"><path d="' + shirt + '"/></clipPath></defs>' +
         '<path d="' + shirt + '" fill="' + col + '"/>' + pat +
@@ -4034,6 +4108,7 @@
       if (pattern === "stripes") pat = '<g clip-path="url(#' + id + ')"><rect x="19.5" y="14" width="3.5" height="23" fill="' + band + '"/><rect x="26.5" y="14" width="3.5" height="23" fill="' + band + '"/></g>';
       else if (pattern === "hoops") pat = '<g clip-path="url(#' + id + ')"><rect x="8" y="23" width="32" height="3.5" fill="' + band + '"/></g>';
       else if (pattern === "sash") pat = '<g clip-path="url(#' + id + ')"><polygon points="12,36 29,14 36,14 19,36" fill="' + band + '"/></g>';
+      if (!pat) pat = pvPatExtra(id, pattern, band);
       return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">' +
         '<defs><clipPath id="' + id + '"><path d="' + shirt + '"/></clipPath></defs>' +
         '<circle cx="24" cy="9" r="6" fill="' + skin + '"/><rect x="21.5" y="3" width="5" height="3" rx="1.5" fill="#191008"/>' +
@@ -4060,6 +4135,243 @@
       if (j.ctl) parts.push("কন্ট্রোল +" + bnN(Math.round(j.ctl * 100)) + "%");
       return parts.length ? parts.join(" • ") : "শুধু লুক — কোনো বোনাস নেই";
     }
+    /* ================= আইটেম-অনলি 3D প্রিভিউ (আলাদা স্টুডিও সিন) =================
+       খানের নির্দেশ: র‍্যাকেটের প্রিভিউতে শুধু র‍্যাকেটটাই আসবে — মাঠও না, চরিত্রও না।
+       তাই শপ প্রিভিউ এখন মূল মাঠের সিনে না গিয়ে একটা আলাদা ছোট "স্টুডিও" সিনে শুধু
+       ওই একটা আইটেমই বড় করে দেখায় (গাঢ় ব্যাকড্রপ, তিন দিকের আলো, নিচে নরম ছায়া)।
+       ব্যবহারকারী আঙুল/মাউস টেনে আইটেমটা চারদিকে ঘুরিয়ে দেখতে পারে, ছাড়লে জড়তায়
+       কিছুক্ষণ ঘোরে, তারপর নিজে নিজে ধীরে ঘুরতে থাকে; দুই আঙুলের পিঞ্চ বা স্ক্রলে জুম।
+       জার্সি ডিসপ্লে-স্ট্যান্ডে দাঁড়িয়ে থাকে, চরিত্র একা দাঁড়িয়ে থাকে, র‍্যাকেট ভাসমান।
+       ফিল্ড-আইটেমই একমাত্র ব্যতিক্রম — সেটা আসল মাঠেই দেখানো হয়, তবে খেলোয়াড়/শাটল
+       লুকিয়ে, যাতে চোখে শুধু মাঠটাই পড়ে। */
+    var isoScene = null, isoCam = null, isoGroup = null, isoPv = null;
+    function isoInit() {
+      if (isoScene) return true;
+      try {
+        isoScene = new THREE.Scene();
+        isoScene.background = new THREE.Color(0x08130d);
+        isoCam = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+        isoScene.add(new THREE.HemisphereLight(0xeaf6ee, 0x14231a, 0.95));
+        var key = new THREE.DirectionalLight(0xffffff, 1.15); key.position.set(2.5, 4, 3.5); isoScene.add(key);
+        var rim = new THREE.DirectionalLight(0x9fd8ff, 0.5); rim.position.set(-3, 2, -3.5); isoScene.add(rim);
+        var fill = new THREE.DirectionalLight(0xffe2b0, 0.35); fill.position.set(-2, 1.2, 3); isoScene.add(fill);
+        var shTex = textTexture(128, 128, function (g, w, h) {
+          var gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+          gr.addColorStop(0, "rgba(0,0,0,0.55)"); gr.addColorStop(0.6, "rgba(0,0,0,0.28)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        });
+        var floor = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
+        floor.rotation.x = -Math.PI / 2; floor.name = "isoFloor"; floor.renderOrder = 1;
+        isoScene.add(floor);
+        isoGroup = new THREE.Group(); isoScene.add(isoGroup);
+        return true;
+      } catch (e) { isoScene = null; isoCam = null; return false; }
+    }
+    /* স্ট্যান্ডঅ্যালোন র‍্যাকেট — makePlayer-এর র‍্যাকেটের হুবহু মাপ/অনুপাত (হ্যান্ডল, শ্যাফট,
+       টি-জয়েন্ট, ডিম্বাকার ফ্রেম, স্ট্রিং), শুধু কারো হাতে না থেকে একা ভাসে */
+    function isoRacketMesh(colA, colB, grip) {
+      var g = new THREE.Group();
+      g.add(cyl(0.016, 0.018, 0.3, mat(grip != null ? grip : 0x1d2126, 0.6), 0, -0.12, 0, 8));
+      g.add(cyl(0.007, 0.007, 0.3, mat(colB, 0.35, 0.4), 0, 0.18, 0, 8));
+      g.add(cyl(0.012, 0.012, 0.055, mat(colB, 0.35, 0.4), 0, 0.335, 0, 8));
+      var frame = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.013, 8, 28), mat(colA, 0.35, 0.4));
+      frame.scale.y = 1.22; frame.position.y = 0.5; frame.castShadow = true; g.add(frame);
+      var stringTex = textTexture(128, 128, function (ctx, w, h) {
+        ctx.clearRect(0, 0, w, h); ctx.strokeStyle = "rgba(240,240,240,0.85)"; ctx.lineWidth = 1.5;
+        for (var i = 8; i < w; i += 11) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke(); }
+      });
+      var strings = new THREE.Mesh(new THREE.CircleGeometry(0.148, 24),
+        new THREE.MeshStandardMaterial({ map: stringTex, transparent: true, side: THREE.DoubleSide, roughness: 0.6, alphaTest: 0.05, depthWrite: false }));
+      strings.scale.y = 1.22; strings.position.y = 0.5; strings.renderOrder = 3; g.add(strings);
+      g.add(cyl(0.021, 0.021, 0.022, mat(colB, 0.4, 0.3), 0, -0.28, 0, 10)); // গ্রিপের শেষের ক্যাপ
+      return g;
+    }
+    /* স্ট্যান্ডঅ্যালোন জার্সি — ধড় (আসল প্যাটার্ন টেক্সচারসহ), কলার, ব্যান্ড স্ট্রাইপ, দুই
+       হাতা আর বুকে নম্বর; নিচে ডিসপ্লে-স্ট্যান্ডের পোল + গোল বেস */
+    function isoJerseyMesh(jCol, band, pattern, num) {
+      var g = new THREE.Group();
+      var torso = box(0.46, 0.58, 0.26, new THREE.MeshStandardMaterial({ map: patternTexture({ jersey: jCol, band: band, pattern: pattern || "solid" }), roughness: 0.72 }), 0, 0, 0);
+      g.add(torso);
+      g.add(box(0.3, 0.055, 0.27, mat(band, 0.7), 0, 0.3, 0));
+      g.add(box(0.47, 0.08, 0.27, mat(band, 0.7), 0, -0.18, 0));
+      [-1, 1].forEach(function (s) {
+        var sl = box(0.13, 0.3, 0.25, mat(jCol, 0.72), s * 0.31, 0.16, 0); sl.rotation.z = s * 0.5; g.add(sl);
+        var tr = box(0.13, 0.05, 0.25, mat(band, 0.7), s * 0.375, 0.03, 0); tr.rotation.z = s * 0.5; g.add(tr);
+      });
+      if (num != null && num !== "") {
+        var numTex = textTexture(128, 128, function (ctx, w, h) {
+          ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#ffffff"; ctx.font = "700 84px 'Barlow Condensed', sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(num, w / 2, h / 2);
+        });
+        var np = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.17), new THREE.MeshStandardMaterial({ map: numTex, transparent: true, roughness: 0.7 }));
+        np.position.set(0, 0.02, 0.136); g.add(np);
+      }
+      g.add(cyl(0.016, 0.016, 0.62, mat(0x39424a, 0.45, 0.5), 0, -0.6, 0, 10));
+      g.add(cyl(0.21, 0.24, 0.035, mat(0x23272c, 0.5, 0.4), 0, -0.92, 0, 16));
+      return g;
+    }
+    function isoCharCfg(c, over) {
+      var cfg = { skin: c.skin, jersey: c.jersey, shorts: c.shorts, band: c.band, num: c.num, facing: 1, pattern: c.pattern, hairStyle: c.hair, hairColor: c.hairColor, shoe: c.shoe, skirt: c.skirt, scale: c.scale, racketCol: null, racketCol2: null, racketGrip: null, jname: c.name, beard: c.beard || "none", smile: false, height: null, build: null, eyeScale: 1, eyeColor: null, browStyle: null, noseScale: 1, lipColor: null };
+      if (over) for (var k in over) cfg[k] = over[k];
+      return cfg;
+    }
+    function isoCharMesh(cfg) {
+      var p = makePlayer(cfg);
+      world.remove(p.group);
+      if (p.tipLine) {
+        world.remove(p.tipLine);
+        if (p.tipGeo) p.tipGeo.dispose();
+        if (p.tipLine.material) p.tipLine.material.dispose();
+      }
+      return p.group;
+    }
+    /* আইটেম অনুযায়ী স্টুডিওতে বসানোর মাপ — ক্যামেরার দূরত্ব, তাকানোর উচ্চতা, ছায়ার জায়গা */
+    function isoBuild(kind, key) {
+      var base = (typeof P1 !== "undefined" && P1 && CHARACTERS[P1.charIdx || 0]) || CHARACTERS[0];
+      if (kind === "r") {
+        var r = RACKETS[key]; if (!r) return null;
+        var rw = new THREE.Group(), ri = isoRacketMesh(r.col, r.col2 != null ? r.col2 : 0x9aa4ab, r.grip);
+        ri.scale.set(1.55, 1.55, 1.55); ri.position.y = -0.31; rw.add(ri);
+        return { obj: rw, dist: 2.3, minD: 1.2, maxD: 4.2, targetY: 0, floorY: -0.82, floorR: 0.55, baseRotY: 0 };
+      }
+      if (kind === "j") {
+        var j = JERSEYS[key]; if (!j) return null;
+        var jw = isoJerseyMesh(j.jersey != null ? j.jersey : base.jersey, j.band != null ? j.band : base.band, j.pattern || base.pattern, base.num);
+        return { obj: jw, dist: 2.1, minD: 1.1, maxD: 4, targetY: -0.28, floorY: -0.95, floorR: 0.5, baseRotY: 0 };
+      }
+      if (kind === "c") {
+        var c = CHARACTERS[key]; if (!c) return null;
+        var csc = c.scale || 1;
+        return { obj: isoCharMesh(isoCharCfg(c)), dist: Math.max(2.3, 3.2 * csc), minD: 1.4, maxD: 5.5, targetY: 0.85 * csc, floorY: 0, floorR: 0.8, baseRotY: Math.PI };
+      }
+      var it = panelItem(key); if (!it) return null;
+      if (it.type === "racket") {
+        var pw = new THREE.Group(), pi = isoRacketMesh(panelHex(it.colorA, 0x9aa4ab), panelHex(it.colorB, 0x5a6266), panelHex(it.grip || it.colorC, 0x14181c));
+        pi.scale.set(1.55, 1.55, 1.55); pi.position.y = -0.31; pw.add(pi);
+        return { obj: pw, dist: 2.3, minD: 1.2, maxD: 4.2, targetY: 0, floorY: -0.82, floorR: 0.55, baseRotY: 0 };
+      }
+      if (it.type === "jersey") {
+        var pj = isoJerseyMesh(panelHex(it.colorA, base.jersey), panelHex(it.colorB, base.band), panelPattern(it.pattern), base.num);
+        return { obj: pj, dist: 2.1, minD: 1.1, maxD: 4, targetY: -0.28, floorY: -0.95, floorR: 0.5, baseRotY: 0 };
+      }
+      if (it.type === "character") {
+        var over = { jersey: panelHex(it.colorA, base.jersey), band: panelHex(it.colorB, base.band), pattern: panelPattern(it.pattern) };
+        if (it.skin) over.skin = panelHex(it.skin, base.skin);
+        if (it.shorts) over.shorts = panelHex(it.shorts, base.shorts);
+        if (it.hairColor) over.hairColor = panelHex(it.hairColor, base.hairColor);
+        if (it.hair && /^(short|spiky|ponytail|cap|bald)$/.test(it.hair)) over.hairStyle = it.hair;
+        if (it.shoe) over.shoe = panelHex(it.shoe, base.shoe);
+        return { obj: isoCharMesh(isoCharCfg(CHARACTERS[0], over)), dist: 3.2, minD: 1.4, maxD: 5.5, targetY: 0.85, floorY: 0, floorR: 0.8, baseRotY: Math.PI };
+      }
+      return null;
+    }
+    function isoClear() {
+      if (!isoGroup) return;
+      while (isoGroup.children.length) {
+        var ch = isoGroup.children[0];
+        isoGroup.remove(ch);
+        ch.traverse(function (o) {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); });
+        });
+      }
+    }
+    function isoOpen(kind, key) {
+      if (!isoInit()) return false;
+      isoClear();
+      var b = isoBuild(kind, key);
+      if (!b) return false;
+      isoGroup.add(b.obj);
+      isoGroup.rotation.set(0.12, b.baseRotY || 0, 0);
+      var fl = isoScene.getObjectByName("isoFloor");
+      if (fl) { fl.position.y = b.floorY; fl.scale.set(b.floorR || 0.7, b.floorR || 0.7, 1); }
+      isoPv = { dist: b.dist, minD: b.minD, maxD: b.maxD, targetY: b.targetY, velY: 0, velX: 0, dragging: false, lastInteract: -10 };
+      if (renderer && renderer.domElement && renderer.domElement.clientWidth) {
+        isoCam.aspect = renderer.domElement.clientWidth / Math.max(1, renderer.domElement.clientHeight);
+        isoCam.updateProjectionMatrix();
+      }
+      var dEl = $("isoDrag"); if (dEl) dEl.className = "on";
+      return true;
+    }
+    function isoClose() {
+      isoPv = null;
+      isoClear();
+      var dEl = $("isoDrag"); if (dEl) dEl.className = "";
+    }
+    function isoTick(dt, t) {
+      if (!isoPv || !isoGroup || !isoCam) return;
+      if (!isoPv.dragging) {
+        isoGroup.rotation.y += isoPv.velY * dt;
+        isoGroup.rotation.x += isoPv.velX * dt;
+        var damp = Math.pow(0.1, dt);
+        isoPv.velY *= damp; isoPv.velX *= damp;
+        isoGroup.rotation.x = clamp(isoGroup.rotation.x, -0.45, 0.95);
+        if (!reducedMotion && t - isoPv.lastInteract > 2.5) isoGroup.rotation.y += 0.45 * dt; // হাত ছাড়ার কিছুক্ষণ পর নিজে নিজে ধীরে ঘোরে
+      }
+      isoCam.position.set(0, isoPv.targetY + isoPv.dist * 0.16, isoPv.dist);
+      isoCam.lookAt(0, isoPv.targetY, 0);
+    }
+    /* ড্র্যাগ নিয়ন্ত্রণ — এক আঙুল/মাউস: ঘোরাও; দুই আঙুলের পিঞ্চ বা স্ক্রল: জুম।
+       আলাদা #isoDrag লেয়ারে ইভেন্ট নেওয়া হয়, তাই খেলার নিজের টাচ-নিয়ন্ত্রণের সঙ্গে ধাক্কা লাগে না */
+    (function () {
+      var el = $("isoDrag"); if (!el) return;
+      var pts = {}, pinchD = 0, lastT = 0;
+      el.addEventListener("pointerdown", function (e) {
+        if (!isoPv) return;
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        isoPv.dragging = true; isoPv.velY = 0; isoPv.velX = 0; isoPv.lastInteract = animT;
+        var ks = Object.keys(pts);
+        pinchD = ks.length === 2 ? Math.hypot(pts[ks[0]].x - pts[ks[1]].x, pts[ks[0]].y - pts[ks[1]].y) : 0;
+        lastT = e.timeStamp;
+        e.preventDefault();
+      });
+      el.addEventListener("pointermove", function (e) {
+        if (!isoPv || !pts[e.pointerId]) return;
+        var p = pts[e.pointerId], dx = e.clientX - p.x, dy = e.clientY - p.y;
+        p.x = e.clientX; p.y = e.clientY;
+        var ks = Object.keys(pts);
+        if (ks.length === 2) {
+          var nd = Math.hypot(pts[ks[0]].x - pts[ks[1]].x, pts[ks[0]].y - pts[ks[1]].y);
+          if (pinchD > 0 && nd > 0) isoPv.dist = clamp(isoPv.dist * pinchD / nd, isoPv.minD, isoPv.maxD);
+          pinchD = nd;
+        } else if (ks.length === 1) {
+          isoGroup.rotation.y += dx * 0.011;
+          isoGroup.rotation.x = clamp(isoGroup.rotation.x + dy * 0.007, -0.45, 0.95);
+          var dtEv = Math.max(8, e.timeStamp - lastT) / 1000;
+          isoPv.velY = clamp(dx * 0.011 / dtEv, -14, 14);
+          isoPv.velX = clamp(dy * 0.007 / dtEv, -8, 8);
+        }
+        lastT = e.timeStamp;
+        isoPv.lastInteract = animT;
+        e.preventDefault();
+      });
+      function endPt(e) {
+        delete pts[e.pointerId];
+        if (!Object.keys(pts).length && isoPv) { isoPv.dragging = false; isoPv.lastInteract = animT; }
+        pinchD = 0;
+      }
+      el.addEventListener("pointerup", endPt);
+      el.addEventListener("pointercancel", endPt);
+      el.addEventListener("wheel", function (e) {
+        if (!isoPv) return;
+        isoPv.dist = clamp(isoPv.dist * (1 + e.deltaY * 0.0012), isoPv.minD, isoPv.maxD);
+        isoPv.lastInteract = animT;
+        e.preventDefault();
+      }, { passive: false });
+    })();
+    /* ফিল্ড প্রিভিউতে মাঠ ছাড়া আর কিছু নয় — খেলোয়াড়, শাটল আর ছায়া-বৃত্ত লুকিয়ে রাখা হয়,
+       বেরোলেই আগের অবস্থা ফিরে আসে */
+    function hideFieldActors() {
+      var list = [];
+      [P1, P2, P3, P4].forEach(function (p) {
+        if (p && p.group) { list.push([p.group, p.group.visible]); p.group.visible = false; if (p.tipLine) p.tipLine.visible = false; }
+      });
+      if (typeof shuttle !== "undefined" && shuttle) { list.push([shuttle, shuttle.visible]); shuttle.visible = false; }
+      [blob1, blob2, blobS].forEach(function (b) { if (b) { list.push([b, b.visible]); b.visible = false; } });
+      return list;
+    }
+
     var shopPv = null;
     function shopPvRealOwned() {
       if (!shopPv) return false;
@@ -4106,29 +4418,35 @@
       if (shopPv) closeShopPreview(false);
       var it = null;
       if (kind === "p") { it = panelItem(key); if (!it) return; }
+      var isField = kind === "p" && it.type === "field";
       var saved = { racket: PROF.racket, jersey: PROF.jersey, char: (typeof P1 !== "undefined" && P1) ? (P1.charIdx || 0) : 0, pR: PROF.panelRacket, pJ: PROF.panelJersey, pC: PROF.panelChar, venue: venue, tempOwned: [] };
-      shopPv = { kind: kind, key: key, saved: saved, name: "", stat: "" };
-      if (kind === "r") { var r = RACKETS[key]; PROF.racket = key; shopPv.name = r.name; shopPv.stat = pvRStat(r); }
-      else if (kind === "j") { var j = JERSEYS[key]; PROF.jersey = key; shopPv.name = j.name; shopPv.stat = pvJStat(j); }
-      else if (kind === "c") { var c = CHARACTERS[key]; PROF.jersey = 0; PROF.panelJersey = null; PROF.panelChar = null; shopPv.name = c.name + " — " + c.desc; shopPv.stat = "গতি " + bnN(String(c.stats.spd)) + " • পাওয়ার +" + bnN(Math.round((c.stats.pow - 1) * 100)) + "% • কন্ট্রোল " + bnN(Math.round(c.stats.ctl * 100)) + "%"; }
+      shopPv = { kind: kind, key: key, saved: saved, name: "", stat: "", iso: false, field: isField, hideVis: null };
+      if (kind === "r") { var r = RACKETS[key]; shopPv.name = r.name; shopPv.stat = pvRStat(r); }
+      else if (kind === "j") { var j = JERSEYS[key]; shopPv.name = j.name; shopPv.stat = pvJStat(j); }
+      else if (kind === "c") { var c = CHARACTERS[key]; shopPv.name = c.name + " — " + c.desc; shopPv.stat = "গতি " + bnN(String(c.stats.spd)) + " • পাওয়ার +" + bnN(Math.round((c.stats.pow - 1) * 100)) + "% • কন্ট্রোল " + bnN(Math.round(c.stats.ctl * 100)) + "%"; }
       else {
         shopPv.name = it.name || "";
-        if (it.type === "field") {
+        if (isField) {
           shopPv.stat = "প্রিমিয়াম মাঠ — কেনার আগেই মাঠটা ঘুরে দেখে নাও";
-          venue = panelFieldVenue(it); applyVenue();
-        } else {
-          if (!PANEL_OWNED[key]) { PANEL_OWNED[key] = { temp: true }; saved.tempOwned.push(key); }
-          if (it.type === "racket") { PROF.panelRacket = key; shopPv.stat = "পাওয়ার " + bnN(it.power || 0) + " • গতি " + bnN(it.speed || 0) + " • কন্ট্রোল " + bnN(it.control || 0) + " (০–১০০ স্কেল — খেলায় সত্যিই কাজ করে)"; }
-          else if (it.type === "jersey") { shopPv.stat = "বোনাস — পাওয়ার +" + bnN(it.power || 0) + " • গতি +" + bnN(it.speed || 0) + " • কন্ট্রোল +" + bnN(it.control || 0); }
-          else { shopPv.stat = "পাওয়ার " + bnN(it.power || 0) + " • গতি " + bnN(it.speed || 0) + " • কন্ট্রোল " + bnN(it.control || 0) + " (০–১০০ স্কেল — খেলায় সত্যিই কাজ করে)"; }
-        }
+        } else if (it.type === "racket") { shopPv.stat = "পাওয়ার " + bnN(it.power || 0) + " • গতি " + bnN(it.speed || 0) + " • কন্ট্রোল " + bnN(it.control || 0) + " (০–১০০ স্কেল — খেলায় সত্যিই কাজ করে)"; }
+        else if (it.type === "jersey") { shopPv.stat = "বোনাস — পাওয়ার +" + bnN(it.power || 0) + " • গতি +" + bnN(it.speed || 0) + " • কন্ট্রোল +" + bnN(it.control || 0); }
+        else { shopPv.stat = "পাওয়ার " + bnN(it.power || 0) + " • গতি " + bnN(it.speed || 0) + " • কন্ট্রোল " + bnN(it.control || 0) + " (০–১০০ স্কেল — খেলায় সত্যিই কাজ করে)"; }
       }
-      if (!(kind === "p" && it.type === "field")) rebuildPlayer(1, kind === "c" ? key : saved.char);
+      if (isField) {
+        /* ফিল্ড: আসল মাঠটাই দেখানো হয়, তবে খেলোয়াড়/শাটল লুকিয়ে — চোখে শুধু মাঠ */
+        venue = panelFieldVenue(it); applyVenue();
+        shopPv.hideVis = hideFieldActors();
+        preview.on = true; preview.shopPv = true; preview.swingT = 0;
+      } else {
+        /* বাকি সব আইটেম: স্টুডিও সিনে শুধু ওই আইটেমটাই — সাজ বদলানোর দরকারই পড়ে না,
+           তাই প্রিভিউ চলাকালীন খেলোয়াড়ের আসল সাজ/মালিকানা একটুও বদলায় না */
+        if (!isoOpen(kind, key)) { shopPv = null; return; }
+        shopPv.iso = true;
+      }
       $("menuOv").className = "overlay";
-      preview.on = true; preview.shopPv = true; preview.swingT = 0;
-      P1.x = -0.85; P1.z = 1.7; P1.vx = 0; P1.vz = 0;
-      P2.x = 0.85; P2.z = -1.7; P2.vx = 0; P2.vz = 0;
       var nm = $("shopPvName"); if (nm) nm.textContent = "লাইভ প্রিভিউ: " + shopPv.name;
+      var hint = $("shopPvHint");
+      if (hint) hint.textContent = isField ? "ক্যামেরা মাঠটা ঘুরে দেখাচ্ছে — শুধু মাঠ, কোনো খেলোয়াড় নেই" : "আঙুল বা মাউস দিয়ে টেনে ঘোরাও — দুই আঙুলে চেপে বা স্ক্রল করে জুম করো";
       $("shopPvBar").className = "on";
       refreshShopPvBar();
       try { tone(660, 0.07, "sine", 0.1); } catch (e) {}
@@ -4136,6 +4454,8 @@
     function closeShopPreview(backToShop) {
       if (!shopPv) return;
       var s = shopPv.saved;
+      if (shopPv.iso) isoClose();
+      if (shopPv.hideVis) shopPv.hideVis.forEach(function (pr) { pr[0].visible = pr[1]; });
       s.tempOwned.forEach(function (id) { delete PANEL_OWNED[id]; });
       PROF.racket = s.racket; PROF.jersey = s.jersey;
       PROF.panelRacket = s.pR; PROF.panelJersey = s.pJ; PROF.panelChar = s.pC;
@@ -7105,7 +7425,8 @@
         if (sfEl) { var spct = Math.round((P1.stam == null ? 1 : P1.stam) * 100); if (spct !== lastStamPct) { lastStamPct = spct; sfEl.style.width = spct + "%"; sfEl.classList.toggle("low", spct < 30); } }
         // মোবাইল স্মুথনেস — নাম-গেট খোলা থাকলে পেছনের 3D মাত্র ১/৪ ফ্রেমে আঁকা হয় (কার্ডে ঢাকা থাকে,
         // পুরো রেন্ডারে GPU ব্যস্ত থেকে নাম লেখা আটকে যেত); মেনুতেও অর্ধেক হারে, খেলায় প্রতি ফ্রেমে
-        if (nameOpen ? (frameNo % 4 === 0) : (G.screen === "play" || G.replay || frameNo % 2 === 0)) renderer.render(scene, camera);
+        if (typeof isoPv !== "undefined" && isoPv && isoScene && isoCam) { isoTick(dtms / 1000, animT); renderer.render(isoScene, isoCam); }
+        else if (nameOpen ? (frameNo % 4 === 0) : (G.screen === "play" || G.replay || frameNo % 2 === 0)) renderer.render(scene, camera);
       } catch (err) {
         // একই এরর প্রতি ফ্রেমে errbox-এ লিখলে DOM থ্র্যাশ হয়ে পুরো পেজ ল্যাগ করে — একই বার্তা ৪ সেকেন্ডে একবারের বেশি নয়
         var em = "সমস্যা হয়েছে: " + err.message;
