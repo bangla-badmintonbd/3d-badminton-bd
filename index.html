@@ -1033,15 +1033,79 @@
       src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
     }
 
-    /* ---------------- সিন সেটআপ ---------------- */
+    /* ---------------- সিন সেটআপ ----------------
+       মোবাইল ফিক্স — আগে WebGLRenderer সরাসরি বানানো হতো; যেসব ফোনে/ব্রাউজারে WebGL
+       কনটেক্সট তৈরি ব্যর্থ হয় (পুরনো GPU, অনেক ট্যাব খোলা, Chrome-এর GPU প্রসেস ক্র্যাশ),
+       সেখানে constructor থ্রো করত আর পুরো স্ক্রিপ্ট থেমে যেত — নাম-গেটের বাটনসহ কোনো
+       হ্যান্ডলারই বসত না, পেজ মরা দেখাত। এখন ধাপে ধাপে হালকা সেটিংসে চেষ্টা হয়; সব
+       ব্যর্থ হলে ডামি রেন্ডারার দিয়ে স্ক্রিপ্ট বেঁচে থাকে (নাম, মেনু, অ্যাকাউন্ট সব চলে),
+       আর ‘খেলা শুরু করো’/ম্যাচ শুরুর চাপে আবার আসল রেন্ডারার বানানোর চেষ্টা হয়। */
     var stage = $("stage");
-    var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02; // আগে 1.16 + জোরালো কী-লাইটে মাঠ ধুয়ে সাদা হয়ে যেত — এখন ভারসাম্য রাখা হলো
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
-    stage.appendChild(renderer.domElement);
+    var GL_FAILED = false;
+    var BOOT_DONE = false; // বুট শেষ হওয়ার আগে initRenderer রিট্রাইয়ে applyQuality ডাকা যাবে না (QLEVELS তখনো তৈরি হয়নি)
+    function showGlProblem() {
+      var t = "তোমার ফোনের ব্রাউজারে 3D গ্রাফিক্স (WebGL) চালু হয়নি — তাই মাঠটা দেখা যাচ্ছে না। অন্য ট্যাবগুলো বন্ধ করে পেজটা আবার খোলো, অথবা Chrome ব্রাউজারে খুলে দেখো। নাম লিখে এগিয়ে যাওয়া যাবে — ‘খেলা শুরু করো’ চাপলেই আবার চেষ্টা করা হবে।";
+      try { errbox.style.display = "block"; errbox.textContent = t; } catch (e) {}
+      var nm = $("nameMsg"); if (nm) nm.textContent = t;
+    }
+    function hideGlProblem() {
+      try { if (errbox.textContent.indexOf("WebGL") >= 0) { errbox.style.display = "none"; errbox.textContent = ""; } } catch (e) {}
+      var nm = $("nameMsg"); if (nm && nm.textContent.indexOf("WebGL") >= 0) nm.textContent = "";
+    }
+    function tryMakeRenderer() {
+      var optsList = [
+        { antialias: true, powerPreference: "high-performance" },
+        { antialias: true, powerPreference: "default" },
+        { antialias: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: false, stencil: false }
+      ];
+      for (var i = 0; i < optsList.length; i++) {
+        try {
+          var r = new THREE.WebGLRenderer(optsList[i]);
+          if (!r.getContext || !r.getContext()) { try { r.dispose(); } catch (e) {} continue; }
+          return r;
+        } catch (e) { /* এই সেটিংসে হলো না — পরেরটা চেষ্টা */ }
+      }
+      return null;
+    }
+    function makeStubRenderer() {
+      return {
+        domElement: document.createElement("canvas"),
+        shadowMap: { enabled: false, type: 0 },
+        outputColorSpace: 0, toneMapping: 0, toneMappingExposure: 1,
+        _pr: 1,
+        setSize: function () {}, setPixelRatio: function (v) { this._pr = v || 1; }, getPixelRatio: function () { return this._pr; },
+        render: function () {}, dispose: function () {}
+      };
+    }
+    function setupRenderer(r) {
+      r.outputColorSpace = THREE.SRGBColorSpace;
+      r.toneMapping = THREE.ACESFilmicToneMapping;
+      r.toneMappingExposure = 1.02; // আগে 1.16 + জোরালো কী-লাইটে মাঠ ধুয়ে সাদা হয়ে যেত — এখন ভারসাম্য রাখা হলো
+      r.shadowMap.enabled = true;
+      r.shadowMap.type = THREE.PCFShadowMap;
+      r.domElement.addEventListener("webglcontextlost", function (e) { e.preventDefault(); GL_FAILED = true; showGlProblem(); }, false);
+      r.domElement.addEventListener("webglcontextrestored", function () { GL_FAILED = false; hideGlProblem(); try { applyQuality(); resize(); } catch (e2) {} }, false);
+      return r;
+    }
+    var renderer = null;
+    function initRenderer() {
+      var r = tryMakeRenderer();
+      if (r) {
+        var old = renderer;
+        renderer = setupRenderer(r);
+        GL_FAILED = false;
+        if (old && old.domElement && old.domElement.parentNode === stage) stage.replaceChild(renderer.domElement, old.domElement);
+        else stage.appendChild(renderer.domElement);
+        hideGlProblem();
+        if (BOOT_DONE) { resize._w = 0; resize._h = 0; try { applyQuality(); } catch (e) {} } // নতুন আসল ক্যানভাসে সাইজ/কোয়ালিটি আবার বসাও
+        return true;
+      }
+      if (!renderer) { renderer = makeStubRenderer(); stage.appendChild(renderer.domElement); }
+      GL_FAILED = true;
+      showGlProblem();
+      return false;
+    }
+    initRenderer();
 
     var scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0a1512);
@@ -1159,6 +1223,8 @@
 
     function resize() {
       var w = window.innerWidth, h = window.innerHeight;
+      if (resize._w === w && resize._h === h) return; // একই সাইজে আবার setSize করলে ক্যানভাস বাফার নতুন করে বরাদ্দ হয় — মোবাইলে কিবোর্ড খোলা/বন্ধে resize ইভেন্ট এলেই নাম লেখার সময় ল্যাগ হতো
+      resize._w = w; resize._h = h;
       renderer.setSize(w, h);
       camera.aspect = w / h; camera.updateProjectionMatrix();
     }
@@ -4061,6 +4127,7 @@
       setTimeout(function () { $("endOv").className = "overlay on"; }, 900);
     }
     function startMatch() {
+      if (GL_FAILED && !initRenderer()) { showGlProblem(); return; } // 3D ছাড়া কালো স্ক্রিনে ম্যাচ শুরু নয় — আগে গ্রাফিক্স চালু হোক
       ensurePartners();
       var cb = $("chatBox"); if (cb) cb.className = G.online ? "on" : "";
       if (G.mode === "cup" && G.cupRound === 0 && G.matchOver) { G.cupResults = []; renderBracket(); }
@@ -4964,6 +5031,7 @@
       $("btnNameGo").textContent = "নাম লিখে রুমে জয়েন করো";
     }
     function submitPlayerName() {
+      if (GL_FAILED) initRenderer(); // প্রথমবার WebGL না চললে নাম দেওয়ার মুহূর্তে আরেকবার চেষ্টা — অনেক ফোনে দ্বিতীয় চেষ্টায় চালু হয়
       var v = String($("playerNameInput").value || "").trim();
       if (v.length < 2) { $("nameMsg").textContent = "আগে তোমার নামটা লেখো (কমপক্ষে ২ অক্ষর)।"; try { $("playerNameInput").focus(); } catch (e) {} return; }
       var isNewAcct = !acct && !acctLoad();
@@ -5740,6 +5808,9 @@
       try {
         var dtms = now - last; last = now;
         if (dtms > 120) dtms = 120;
+        if (GL_FAILED) return; // WebGL চালু হয়নি — নাম/মেনু DOM-এই চলবে; ফাঁকা 3D লুপ চালিয়ে ফোন গরম/ল্যাগ করা হবে না
+        if (!frame._nameOv) frame._nameOv = $("nameOv");
+        var nameOpen = !!(frame._nameOv && frame._nameOv.classList.contains("on"));
         if (slowmoT > 0) { slowmoT -= dtms / 1000; dtms *= 0.35; }
         animT += dtms / 1000;
         frameNo++;
@@ -5762,6 +5833,7 @@
         } else perfTimer = 0;
         acc += dtms / 1000;
         if (acc > 0.25) acc = 0.25;
+        if (nameOpen && acc > 1 / 30) acc = 1 / 30; // নাম-গেট খোলা থাকলে পেছনের প্রিভিউ সিমুলেশন হালকা — নাম লেখা মসৃণ থাকে
         var STEP = quality === "low" ? 1 / 60 : 1 / 120; // লো মোডে অর্ধেক ফিজিক্স স্টেপ — CPU বাঁচে
         while (acc >= STEP) {
           step(STEP);
@@ -5773,10 +5845,17 @@
         if (!frame._sfEl) frame._sfEl = $("stamFill"); // Step 16 — প্রতি ফ্রেমে DOM খোঁজা বাদ, একবার ক্যাশ
         var sfEl = frame._sfEl;
         if (sfEl) { var spct = Math.round((P1.stam == null ? 1 : P1.stam) * 100); if (spct !== lastStamPct) { lastStamPct = spct; sfEl.style.width = spct + "%"; sfEl.classList.toggle("low", spct < 30); } }
-        renderer.render(scene, camera);
+        // মোবাইল স্মুথনেস — নাম-গেট খোলা থাকলে পেছনের 3D মাত্র ১/৪ ফ্রেমে আঁকা হয় (কার্ডে ঢাকা থাকে,
+        // পুরো রেন্ডারে GPU ব্যস্ত থেকে নাম লেখা আটকে যেত); মেনুতেও অর্ধেক হারে, খেলায় প্রতি ফ্রেমে
+        if (nameOpen ? (frameNo % 4 === 0) : (G.screen === "play" || G.replay || frameNo % 2 === 0)) renderer.render(scene, camera);
       } catch (err) {
-        errbox.style.display = "block";
-        errbox.textContent = "সমস্যা হয়েছে: " + err.message;
+        // একই এরর প্রতি ফ্রেমে errbox-এ লিখলে DOM থ্র্যাশ হয়ে পুরো পেজ ল্যাগ করে — একই বার্তা ৪ সেকেন্ডে একবারের বেশি নয়
+        var em = "সমস্যা হয়েছে: " + err.message;
+        if (frame._errMsg !== em || now - (frame._errT || 0) > 4000) {
+          frame._errMsg = em; frame._errT = now;
+          errbox.style.display = "block";
+          errbox.textContent = em;
+        }
       }
     }
     function step(dt) {
@@ -5939,6 +6018,7 @@
       document.fonts.load("700 74px 'Hind Siliguri'").then(function () { /* ব্যানার টেক্সচার ফন্টসহ আবার আঁকা হবে না — প্রাথমিক লোডই যথেষ্ট */ });
     }
     resize();
+    BOOT_DONE = true;
     requestAnimationFrame(frame);
     </script>
   </body>
