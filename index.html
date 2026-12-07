@@ -107,6 +107,25 @@
       .shopsec small{display:block;color:#a9bcb0;font-weight:500;font-size:12px;margin-top:2px}
       .offtag{background:#d21f35;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800;white-space:nowrap}
       .premtag{background:#ffc72c;color:#191204;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800;vertical-align:2px;white-space:nowrap}
+      /* শপ লাইভ প্রিভিউ — প্রতিটা আইটেমের আঁকা থাম্বনেইল + প্রিভিউ বাটন + নিচের প্রিভিউ বার */
+      .pvthumb{flex:none;width:52px;height:52px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center}
+      .pvthumb svg{display:block}
+      .si-act{display:flex;flex-direction:column;gap:6px;flex:none}
+      .si-pv{border-radius:9px;border:1px solid rgba(125,255,176,.55);background:rgba(0,106,78,.35);color:#7dffb0;padding:6px 10px;font-size:12.5px;font-weight:700;min-height:36px;white-space:nowrap}
+      .si-pv:active{background:rgba(0,166,81,.55)}
+      #shopPvBar{position:fixed;left:50%;bottom:max(14px, env(safe-area-inset-bottom));transform:translateX(-50%);display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;background:rgba(5,12,8,.92);border:1px solid rgba(125,255,176,.45);border-radius:16px;padding:10px 12px;z-index:31;backdrop-filter:blur(6px);max-width:94vw;width:max-content}
+      #shopPvBar.on{display:flex}
+      #shopPvInfo{flex:1 1 100%;text-align:center;line-height:1.45}
+      #shopPvInfo b{font-size:15.5px;display:block}
+      #shopPvInfo span{font-size:12.5px;color:#ffd76a}
+      #shopPvBar button{border:none;background:var(--green-bright);color:#fff;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:700;min-height:40px}
+      #shopPvBar button:disabled{opacity:.5}
+      #shopPvBar #btnShopPvBack{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+      /* 2v2 টিম লেবেল — স্কোরবোর্ডে নামের নিচে Team 1 / Team 2 */
+      .sb-side{flex-wrap:wrap}
+      .teamtag{order:5;flex-basis:100%;font-size:10px;font-weight:800;letter-spacing:.04em;color:#0b2e1f;background:#7dffb0;border-radius:5px;padding:1px 6px;line-height:1.5;width:max-content;max-width:100%}
+      .sb-side.opp .teamtag{background:#ffb3ba}
+      #scorebar.mini .teamtag{display:none!important}
       .locktag{display:inline-block;margin-top:6px;background:rgba(255,199,44,.14);border:1px solid rgba(255,199,44,.55);color:#ffd76a;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700}
       .seg.locked{opacity:.82}
       .misrow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 11px;margin-top:8px;text-align:left}
@@ -497,18 +516,20 @@
           <span class="nm" id="nmMe">খান</span>
           <span class="sb-serve" id="svMe"></span>
           <span class="sc" id="scMe">0</span>
+          <span class="teamtag" id="teamTagMe" style="display:none"></span>
         </div>
         <div class="sb-side opp">
           <span class="nm" id="nmOpp">রফিক</span>
           <span class="sb-serve" id="svOpp"></span>
           <span class="sc" id="scOpp">0</span>
+          <span class="teamtag" id="teamTagOpp" style="display:none"></span>
         </div>
         <div class="sb-mid" style="flex-direction:row;gap:8px">
           <span class="sets"><span id="setMe">0</span> – <span id="setOpp">0</span></span>
           <span class="setlbl">সেট স্কোর</span><span class="setlbl" id="tvSetsHist"></span>
         </div>
         <div id="stamWrap"><span>স্ট্যামিনা</span><div id="stamBar"><i id="stamFill"></i></div></div>
-        <div id="tvFoot">সার্ভ: <b id="tvServer">খান</b> • <span id="tvVenueLbl">ঢাকা ইনডোর</span> <span id="tvWind"></span><br><span id="tvComment" style="color:#ffd76a"></span></div>
+        <div id="tvFoot"><span id="tvTeams" style="display:none"></span>সার্ভ: <b id="tvServer">খান</b> • <span id="tvVenueLbl">ঢাকা ইনডোর</span> <span id="tvWind"></span><br><span id="tvComment" style="color:#ffd76a"></span></div>
       </div>
       <div id="emoteBar">
         <button class="iconbtn" id="emoteToggle" type="button" aria-label="ইমোট খোলো / বন্ধ করো"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="0.7" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="0.7" fill="currentColor" stroke="none"/><path d="M8 14.5c1.2 1.4 2.6 2 4 2s2.8-.6 4-2"/></svg></button>
@@ -577,6 +598,7 @@
     </div>
 
     <div id="previewBar"><span id="previewTxt">লাইভ 3D প্রিভিউ — ক্যামেরা মাঠ ঘুরে দেখাচ্ছে</span><button id="btnPvVenue" type="button">পরের মাঠ</button><button id="btnPvChar" type="button">চরিত্র বদলাও</button><button id="btnPreviewBack" type="button">মেনুতে ফিরো</button></div>
+    <div id="shopPvBar"><div id="shopPvInfo"><b id="shopPvName"></b><span id="shopPvSub"></span></div><button id="btnShopPvAct" type="button">কিনো</button><button id="btnShopPvBack" type="button">শপে ফিরো</button></div>
 
     <!-- NAME GATE — ওয়েবসাইট খুললেই সবার আগে নাম লিখতে হবে, নাম না দিলে মেনু খোলে না -->
     <div class="overlay on" id="nameOv">
@@ -3869,14 +3891,20 @@
           : '<button class="si-btn" type="button" data-buy="' + kind + ':' + i + '"' + (lock ? " disabled" : "") + '>' + (freeOk ? "ফ্রি আনলক!" : priceHTML(it)) + '</button>';
         var swHtml = "";
         if (kind === "r") {
-          swHtml = '<span class="dotsw" style="background:#' + it.col.toString(16).padStart(6, "0") + ';width:20px;height:20px"></span><span class="dotsw" style="background:#' + (it.col2 || 0x9aa4ab).toString(16).padStart(6, "0") + ';width:14px;height:14px;margin-left:-8px"></span>';
+          swHtml = '<span class="pvthumb">' + pvRacketSVG(pvHex(it.col), pvHex(it.col2 || 0x9aa4ab), pvHex(it.grip || 0x23272c)) + '</span>';
+        } else if (kind === "j") {
+          var ownC0 = CHARACTERS[(typeof P1 !== "undefined" && P1 && P1.charIdx) || 0] || CHARACTERS[0];
+          var jCol = it.jersey != null ? it.jersey : ownC0.jersey, jBand = it.band != null ? it.band : ownC0.band;
+          var jShorts = it.shorts != null ? it.shorts : ownC0.shorts;
+          swHtml = '<span class="pvthumb">' + pvJerseySVG(pvHex(jCol), pvHex(jBand), pvHex(jShorts), it.pattern || ownC0.pattern) + '</span>';
         } else {
-          if (it.jersey != null) swHtml = '<span class="dotsw" style="background:#' + it.jersey.toString(16).padStart(6, "0") + ';width:20px;height:20px"></span>';
+          swHtml = '<span class="pvthumb">' + pvCharSVG(pvHex(it.skin), pvHex(it.jersey), pvHex(it.band), pvHex(it.shorts), it.pattern) + '</span>';
         }
         var statTxt = kind === "r" ? rStatTxt(it) : kind === "j" ? jStatTxt(it) : cStatTxt(it);
         var freeTxt = (it.freeLv && it.freeLv < 90) ? ' • লেভেল ' + bnN(it.freeLv) + '-এ ফ্রি আনলক' : "";
         var desc = kind === "c" ? (it.desc + ' — জার্সি নম্বর ' + it.num) : it.desc;
-        return '<div class="shopitem">' + swHtml + '<div class="si-main"><b>' + it.name + (it.prem ? ' <span class="premtag">প্রিমিয়াম</span>' : '') + '</b><small>' + desc + freeTxt + '</small><small style="color:#ffd76a">' + statTxt + '</small></div>' + btn + '</div>';
+        var pvBtn = '<button class="si-pv" type="button" data-pv="' + kind + ':' + i + '">3D প্রিভিউ</button>';
+        return '<div class="shopitem">' + swHtml + '<div class="si-main"><b>' + it.name + (it.prem ? ' <span class="premtag">প্রিমিয়াম</span>' : '') + '</b><small>' + desc + freeTxt + '</small><small style="color:#ffd76a">' + statTxt + '</small></div><div class="si-act">' + pvBtn + btn + '</div></div>';
       }
       function panelItemHTML(id, it) {
         var price = panelEffPrice(it);
@@ -3893,14 +3921,19 @@
         } else {
           btn = '<button class="si-btn" type="button" data-pbuy="' + id + '"' + (PROF.coins < price ? " disabled" : "") + '>' + priceHTML({ price: price, listPrice: Math.round(it.price || 0), off: it.discount || 0 }) + '</button>';
         }
-        var swHtml = '<span class="dotsw" style="background:' + (it.colorA || "#888") + ';width:20px;height:20px"></span>' +
-          '<span class="dotsw" style="background:' + (it.colorB || "#555") + ';width:14px;height:14px;margin-left:-8px"></span>';
+        var cA = it.colorA || "#888888", cB = it.colorB || "#555555";
+        var swHtml;
+        if (it.type === "racket") swHtml = '<span class="pvthumb">' + pvRacketSVG(cA, cB, "#14181c") + '</span>';
+        else if (it.type === "jersey") swHtml = '<span class="pvthumb">' + pvJerseySVG(cA, cB, cB, panelPattern(it.pattern)) + '</span>';
+        else if (it.type === "character") swHtml = '<span class="pvthumb">' + pvCharSVG("#b97a4e", cA, cB, cB, panelPattern(it.pattern)) + '</span>';
+        else swHtml = '<span class="pvthumb">' + pvFieldSVG(cA, cB) + '</span>';
         var statTxt;
         if (it.type === "field") statTxt = "কিনলেই সংশ্লিষ্ট প্রিমিয়াম মাঠটা তোমার হয়ে যাবে";
         else if (it.type === "jersey") statTxt = "বোনাস — পাওয়ার +" + bnN(it.power || 0) + " • গতি +" + bnN(it.speed || 0) + " • কন্ট্রোল +" + bnN(it.control || 0);
         else statTxt = "পাওয়ার " + bnN(it.power || 0) + " • গতি " + bnN(it.speed || 0) + " • কন্ট্রোল " + bnN(it.control || 0);
         var typeName = { racket: "র‍্যাকেট", jersey: "জার্সি", character: "চরিত্র", field: "মাঠ" }[it.type] || it.type;
-        return '<div class="shopitem">' + swHtml + '<div class="si-main"><b>' + escHtml(it.name || "") + (it.premium ? ' <span class="premtag">প্রিমিয়াম</span>' : '') + (it.design ? ' <span class="premtag">ডিজাইন সংস্করণ</span>' : '') + '</b><small>' + typeName + (it.country ? ' • ' + escHtml(it.country) : '') + '</small><small style="color:#ffd76a">' + statTxt + '</small></div>' + btn + '</div>';
+        var pvBtn = '<button class="si-pv" type="button" data-ppv="' + id + '">3D প্রিভিউ</button>';
+        return '<div class="shopitem">' + swHtml + '<div class="si-main"><b>' + escHtml(it.name || "") + (it.premium ? ' <span class="premtag">প্রিমিয়াম</span>' : '') + (it.design ? ' <span class="premtag">ডিজাইন সংস্করণ</span>' : '') + '</b><small>' + typeName + (it.country ? ' • ' + escHtml(it.country) : '') + '</small><small style="color:#ffd76a">' + statTxt + '</small></div><div class="si-act">' + pvBtn + btn + '</div></div>';
       }
       var h = '<div style="font-size:13px;color:#a9bcb0">তোমার কয়েন: <b style="color:#ffd76a">' + bnN(PROF.coins) + '</b> — অ্যাডমিন অফার দিলে দাম এখানে নিজে নিজে বদলে যায়</div>';
       var pIds = Object.keys(PANEL_ITEMS).filter(function (id) { var it = PANEL_ITEMS[id]; return it && it.active !== false; });
@@ -3910,9 +3943,9 @@
         pIds.sort(function (a, b) { return (order[PANEL_ITEMS[a].type] || 9) - (order[PANEL_ITEMS[b].type] || 9); });
         pIds.forEach(function (id) { h += panelItemHTML(id, PANEL_ITEMS[id]); });
       }
-      h += '<div class="shopsec">র‍্যাকেট — ' + bnN(RACKETS.length) + 'টা আলাদা ডিজাইন<small>প্রতিটার ফ্রেম/শ্যাফট/গ্রিপের রং আলাদা, পাওয়ার-গতি-কন্ট্রোলও আলাদা</small></div>';
+      h += '<div class="shopsec">র‍্যাকেট — ' + bnN(RACKETS.length) + 'টা আলাদা ডিজাইন<small>প্রতিটার ফ্রেম/শ্যাফট/গ্রিপের রং আলাদা, পাওয়ার-গতি-কন্ট্রোলও আলাদা — "3D প্রিভিউ" চাপলে কেনার আগেই চরিত্রের হাতে লাইভ দেখে নাও; এই পাওয়ার-গতি-কন্ট্রোল খেলায় সত্যিই কাজ করে (স্ম্যাশের গতি, দৌড়ের গতি আর শটের ভুলের হার এগুলো দিয়েই বদলায়)</small></div>';
       RACKETS.forEach(function (r, i) { h += itemHTML("r", r, i, PROF.ownR[i], PROF.racket === i); });
-      h += '<div class="shopsec">জার্সি — দেশভিত্তিক প্রিমিয়াম জার্সিসহ ' + bnN(JERSEYS.length) + 'টা<small>বাংলাদেশ, জাপান, আর্জেন্টিনা, ব্রাজিলসহ নানা দেশের আসল রঙের জার্সি — পরলেই চরিত্রের লুক বদলে যায়</small></div>';
+      h += '<div class="shopsec">জার্সি — দেশভিত্তিক প্রিমিয়াম জার্সিসহ ' + bnN(JERSEYS.length) + 'টা<small>বাংলাদেশ, জাপান, আর্জেন্টিনা, ব্রাজিলসহ নানা দেশের আসল রঙের জার্সি — "3D প্রিভিউ" চাপলে কেনার আগেই চরিত্রের গায়ে লাইভ দেখে নাও, পরলেই লুক বদলে যায়</small></div>';
       JERSEYS.forEach(function (j, i) { h += itemHTML("j", j, i, PROF.ownJ[i], PROF.jersey === i); });
       h += '<div class="shopsec">প্রিমিয়াম চরিত্র<small>প্রতিটা চরিত্রের আলাদা লুক আর আলাদা পাওয়ার — কিনলেই তোমার হয়ে যাবে</small></div>';
       CHARACTERS.forEach(function (c, i) { if (c.price > 0) h += itemHTML("c", c, i, charOwned(i), (typeof P1 !== "undefined" && P1 && (P1.charIdx || 0) === i)); });
@@ -3955,7 +3988,223 @@
           equipPanelItem(pr[0], pr.slice(1).join(":"));
         });
       });
+      el.querySelectorAll("[data-pv]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var pr = b.getAttribute("data-pv").split(":");
+          openShopPreview(pr[0], +pr[1]);
+        });
+      });
+      el.querySelectorAll("[data-ppv]").forEach(function (b) {
+        b.addEventListener("click", function () { openShopPreview("p", b.getAttribute("data-ppv")); });
+      });
     }
+    /* ================= শপ লাইভ প্রিভিউ =================
+       প্রতিটা শপ আইটেমের পাশে আঁকা থাম্বনেইল (আইটেমের আসল রং/প্যাটার্ন দিয়ে) আর
+       "3D প্রিভিউ" বাটন — চাপলে আইটেমটা সাময়িকভাবে চরিত্রের গায়ে/হাতে পরে মাঠে
+       লাইভ দেখা যায়: ক্যামেরা কাছ থেকে ঘোরে, চরিত্র সুইং দেখায়, তাই র‍্যাকেটের
+       ফ্রেম-শ্যাফট-গ্রিপ আর জার্সির রং-প্যাটার্ন কেনার আগেই স্পষ্ট দেখা যায়।
+       প্রিভিউতে পরা সাময়িক — কেনা/পরা স্থায়ী না করলে বেরোলেই আগের সাজ ফিরে আসে,
+       মালিকানাও বদলায় না। প্রিভিউ বার থেকেই সরাসরি কেনা/পরা যায়। */
+    var pvUid = 0;
+    function pvHex(n) { return "#" + (n == null ? 0 : n).toString(16).padStart(6, "0"); }
+    function pvRacketSVG(col, col2, grip) {
+      return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">' +
+        '<ellipse cx="24" cy="16" rx="11" ry="13.5" fill="rgba(255,255,255,.07)" stroke="' + col + '" stroke-width="3"/>' +
+        '<path d="M18 5v22M24 3.5v25M30 5v22M14.5 10h19M13.8 16h20.4M14.5 22h19" stroke="rgba(255,255,255,.5)" stroke-width="1" fill="none"/>' +
+        '<rect x="22.7" y="28.5" width="2.6" height="7" fill="' + col2 + '"/>' +
+        '<rect x="21.3" y="35" width="5.4" height="10.5" rx="2.2" fill="' + grip + '"/></svg>';
+    }
+    function pvJerseySVG(col, band, shorts, pattern) {
+      var id = "pvc" + (++pvUid);
+      var shirt = "M16 7 L7.5 12.5 L11 20.5 L15 18.5 L15 34 L33 34 L33 18.5 L37 20.5 L40.5 12.5 L32 7 C30 10.5 26.5 11.5 24 11.5 C21.5 11.5 18 10.5 16 7 Z";
+      var pat = "";
+      if (pattern === "stripes") pat = '<g clip-path="url(#' + id + ')"><rect x="19" y="6" width="4" height="30" fill="' + band + '"/><rect x="27" y="6" width="4" height="30" fill="' + band + '"/></g>';
+      else if (pattern === "hoops") pat = '<g clip-path="url(#' + id + ')"><rect x="7" y="17" width="34" height="4" fill="' + band + '"/><rect x="7" y="26" width="34" height="4" fill="' + band + '"/></g>';
+      else if (pattern === "sash") pat = '<g clip-path="url(#' + id + ')"><polygon points="10,34 30,6 38,6 18,34" fill="' + band + '"/></g>';
+      return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">' +
+        '<defs><clipPath id="' + id + '"><path d="' + shirt + '"/></clipPath></defs>' +
+        '<path d="' + shirt + '" fill="' + col + '"/>' + pat +
+        '<rect x="15" y="30.5" width="18" height="3.5" fill="' + band + '"/>' +
+        '<rect x="16" y="36" width="7" height="7" rx="1.5" fill="' + shorts + '"/><rect x="25" y="36" width="7" height="7" rx="1.5" fill="' + shorts + '"/></svg>';
+    }
+    function pvCharSVG(skin, jersey, band, shorts, pattern) {
+      var id = "pvc" + (++pvUid);
+      var shirt = "M16 15 L9 19.5 L12 26 L15.5 24.5 L15.5 36 L32.5 36 L32.5 24.5 L36 26 L39 19.5 L32 15 C30.5 17.5 27 18.5 24 18.5 C21 18.5 17.5 17.5 16 15 Z";
+      var pat = "";
+      if (pattern === "stripes") pat = '<g clip-path="url(#' + id + ')"><rect x="19.5" y="14" width="3.5" height="23" fill="' + band + '"/><rect x="26.5" y="14" width="3.5" height="23" fill="' + band + '"/></g>';
+      else if (pattern === "hoops") pat = '<g clip-path="url(#' + id + ')"><rect x="8" y="23" width="32" height="3.5" fill="' + band + '"/></g>';
+      else if (pattern === "sash") pat = '<g clip-path="url(#' + id + ')"><polygon points="12,36 29,14 36,14 19,36" fill="' + band + '"/></g>';
+      return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">' +
+        '<defs><clipPath id="' + id + '"><path d="' + shirt + '"/></clipPath></defs>' +
+        '<circle cx="24" cy="9" r="6" fill="' + skin + '"/><rect x="21.5" y="3" width="5" height="3" rx="1.5" fill="#191008"/>' +
+        '<path d="' + shirt + '" fill="' + jersey + '"/>' + pat +
+        '<rect x="16.5" y="37" width="6.5" height="6" rx="1.5" fill="' + shorts + '"/><rect x="25" y="37" width="6.5" height="6" rx="1.5" fill="' + shorts + '"/>' +
+        '<rect x="35.5" y="24" width="2.2" height="9" rx="1" fill="#23272c" transform="rotate(-24 36.5 28)"/><ellipse cx="39.5" cy="20" rx="4.6" ry="6" fill="none" stroke="' + band + '" stroke-width="1.8" transform="rotate(-24 39.5 20)"/></svg>';
+    }
+    function pvFieldSVG(cA, cB) {
+      return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">' +
+        '<rect x="3" y="4" width="42" height="40" rx="5" fill="' + cA + '"/>' +
+        '<circle cx="36" cy="13" r="5" fill="#ffe9a8"/>' +
+        '<path d="M3 30 L17 20 L27 27 L35 21 L45 29 L45 44 L3 44 Z" fill="' + cB + '"/>' +
+        '<rect x="3" y="36" width="42" height="2" fill="rgba(255,255,255,.65)"/></svg>';
+    }
+    function pvRStat(r) {
+      var t = "পাওয়ার +" + bnN(Math.round((r.pow - 1) * 100)) + "%";
+      if (r.spd) t += " • গতি +" + bnN(String(r.spd));
+      if (r.ctl) t += " • কন্ট্রোল +" + bnN(Math.round(r.ctl * 100)) + "%";
+      return t;
+    }
+    function pvJStat(j) {
+      var parts = [];
+      if (j.spd) parts.push("গতি +" + bnN(String(j.spd)));
+      if (j.ctl) parts.push("কন্ট্রোল +" + bnN(Math.round(j.ctl * 100)) + "%");
+      return parts.length ? parts.join(" • ") : "শুধু লুক — কোনো বোনাস নেই";
+    }
+    var shopPv = null;
+    function shopPvRealOwned() {
+      if (!shopPv) return false;
+      var s = shopPv.saved;
+      if (shopPv.kind === "r") { var r = RACKETS[shopPv.key]; return !!PROF.ownR[shopPv.key] || (r.freeLv && r.freeLv < 90 && PROF.level >= r.freeLv); }
+      if (shopPv.kind === "j") { var j = JERSEYS[shopPv.key]; return !!PROF.ownJ[shopPv.key] || (j.freeLv && j.freeLv < 90 && PROF.level >= j.freeLv); }
+      if (shopPv.kind === "c") return charOwned(shopPv.key);
+      var it = panelItem(shopPv.key); if (!it) return false;
+      return s.tempOwned.indexOf(shopPv.key) < 0 && !!PANEL_OWNED[shopPv.key];
+    }
+    function shopPvRealEquipped() {
+      if (!shopPv) return false;
+      var s = shopPv.saved;
+      if (shopPv.kind === "r") return s.racket === shopPv.key;
+      if (shopPv.kind === "j") return s.jersey === shopPv.key;
+      if (shopPv.kind === "c") return s.char === shopPv.key;
+      var it = panelItem(shopPv.key); if (!it) return false;
+      if (it.type === "racket") return s.pR === shopPv.key;
+      if (it.type === "jersey") return s.pJ === shopPv.key;
+      if (it.type === "character") return s.pC === shopPv.key;
+      return false;
+    }
+    function refreshShopPvBar() {
+      if (!shopPv) return;
+      var act = $("btnShopPvAct"); if (!act) return;
+      var owned = shopPvRealOwned(), eq = shopPvRealEquipped();
+      var price = 0;
+      if (shopPv.kind === "r") price = RACKETS[shopPv.key].price;
+      else if (shopPv.kind === "j") price = JERSEYS[shopPv.key].price;
+      else if (shopPv.kind === "c") price = CHARACTERS[shopPv.key].price || 0;
+      else { var it0 = panelItem(shopPv.key); price = it0 ? panelEffPrice(it0) : 0; }
+      var isField = shopPv.kind === "p" && it0 && it0.type === "field";
+      act.disabled = false;
+      if (isField && owned) { act.textContent = "আনলক হয়েছে"; act.disabled = true; }
+      else if (eq) { act.textContent = "পরেছো ✓"; act.disabled = true; }
+      else if (owned) act.textContent = "এটা পরো";
+      else if (PROF.coins >= price) act.textContent = "কিনো — " + bnN(price) + " কয়েন";
+      else { act.textContent = "কয়েন কম — " + bnN(price) + " লাগবে"; act.disabled = true; }
+      var sub = $("shopPvSub");
+      if (sub) sub.textContent = shopPv.stat + (owned ? " • তোমার কেনা আছে" : (" • দাম " + bnN(price) + " কয়েন • তোমার কয়েন " + bnN(PROF.coins)));
+    }
+    function openShopPreview(kind, key) {
+      if (typeof preview === "undefined") return;
+      if (shopPv) closeShopPreview(false);
+      var it = null;
+      if (kind === "p") { it = panelItem(key); if (!it) return; }
+      var saved = { racket: PROF.racket, jersey: PROF.jersey, char: (typeof P1 !== "undefined" && P1) ? (P1.charIdx || 0) : 0, pR: PROF.panelRacket, pJ: PROF.panelJersey, pC: PROF.panelChar, venue: venue, tempOwned: [] };
+      shopPv = { kind: kind, key: key, saved: saved, name: "", stat: "" };
+      if (kind === "r") { var r = RACKETS[key]; PROF.racket = key; shopPv.name = r.name; shopPv.stat = pvRStat(r); }
+      else if (kind === "j") { var j = JERSEYS[key]; PROF.jersey = key; shopPv.name = j.name; shopPv.stat = pvJStat(j); }
+      else if (kind === "c") { var c = CHARACTERS[key]; PROF.jersey = 0; PROF.panelJersey = null; PROF.panelChar = null; shopPv.name = c.name + " — " + c.desc; shopPv.stat = "গতি " + bnN(String(c.stats.spd)) + " • পাওয়ার +" + bnN(Math.round((c.stats.pow - 1) * 100)) + "% • কন্ট্রোল " + bnN(Math.round(c.stats.ctl * 100)) + "%"; }
+      else {
+        shopPv.name = it.name || "";
+        if (it.type === "field") {
+          shopPv.stat = "প্রিমিয়াম মাঠ — কেনার আগেই মাঠটা ঘুরে দেখে নাও";
+          venue = panelFieldVenue(it); applyVenue();
+        } else {
+          if (!PANEL_OWNED[key]) { PANEL_OWNED[key] = { temp: true }; saved.tempOwned.push(key); }
+          if (it.type === "racket") { PROF.panelRacket = key; shopPv.stat = "পাওয়ার " + bnN(it.power || 0) + " • গতি " + bnN(it.speed || 0) + " • কন্ট্রোল " + bnN(it.control || 0) + " (০–১০০ স্কেল — খেলায় সত্যিই কাজ করে)"; }
+          else if (it.type === "jersey") { shopPv.stat = "বোনাস — পাওয়ার +" + bnN(it.power || 0) + " • গতি +" + bnN(it.speed || 0) + " • কন্ট্রোল +" + bnN(it.control || 0); }
+          else { shopPv.stat = "পাওয়ার " + bnN(it.power || 0) + " • গতি " + bnN(it.speed || 0) + " • কন্ট্রোল " + bnN(it.control || 0) + " (০–১০০ স্কেল — খেলায় সত্যিই কাজ করে)"; }
+        }
+      }
+      if (!(kind === "p" && it.type === "field")) rebuildPlayer(1, kind === "c" ? key : saved.char);
+      $("menuOv").className = "overlay";
+      preview.on = true; preview.shopPv = true; preview.swingT = 0;
+      P1.x = -0.85; P1.z = 1.7; P1.vx = 0; P1.vz = 0;
+      P2.x = 0.85; P2.z = -1.7; P2.vx = 0; P2.vz = 0;
+      var nm = $("shopPvName"); if (nm) nm.textContent = "লাইভ প্রিভিউ: " + shopPv.name;
+      $("shopPvBar").className = "on";
+      refreshShopPvBar();
+      try { tone(660, 0.07, "sine", 0.1); } catch (e) {}
+    }
+    function closeShopPreview(backToShop) {
+      if (!shopPv) return;
+      var s = shopPv.saved;
+      s.tempOwned.forEach(function (id) { delete PANEL_OWNED[id]; });
+      PROF.racket = s.racket; PROF.jersey = s.jersey;
+      PROF.panelRacket = s.pR; PROF.panelJersey = s.pJ; PROF.panelChar = s.pC;
+      if (venue !== s.venue) { venue = s.venue; applyVenue(); markSeg("stadRow", "data-stad", venue); }
+      rebuildPlayer(1, s.char);
+      shopPv = null;
+      if (typeof preview !== "undefined") { preview.on = false; preview.shopPv = false; }
+      $("shopPvBar").className = "";
+      P1.x = 0; P1.z = 3.4; P2.x = 0; P2.z = -3.4; placeShuttleInHand(P1);
+      if (backToShop) {
+        $("menuOv").className = "overlay on";
+        renderShop();
+        var sp = $("shopPanel"); if (sp && sp.scrollIntoView) { try { sp.scrollIntoView({ block: "start" }); } catch (e) {} }
+      }
+    }
+    function shopPvAction() {
+      if (!shopPv) return;
+      var kind = shopPv.kind, key = shopPv.key, s = shopPv.saved;
+      var owned = shopPvRealOwned();
+      try { tone(880, 0.08, "sine", 0.12); } catch (e) {}
+      if (kind === "r" || kind === "j" || kind === "c") {
+        var it = kind === "r" ? RACKETS[key] : kind === "j" ? JERSEYS[key] : CHARACTERS[key];
+        if (!owned) {
+          var freeOk = it.freeLv && it.freeLv < 90 && PROF.level >= it.freeLv;
+          if (!freeOk) {
+            if (PROF.coins < it.price) return;
+            PROF.coins -= it.price;
+            if (typeof fbSpendCoins === "function") fbSpendCoins(it.price);
+          }
+          if (kind === "r") PROF.ownR[key] = true;
+          else if (kind === "j") PROF.ownJ[key] = true;
+          else PROF.ownC[key] = true;
+        }
+        if (kind === "r") { PROF.racket = key; s.racket = key; }
+        else if (kind === "j") { PROF.jersey = key; s.jersey = key; }
+        else { s.char = key; if (typeof buildCharRow === "function") { buildCharRow("charRow", 1); buildCharRow("char2Row", 2); } }
+        acctSave(); renderShop(); renderProfile(); updateCoinChip();
+        refreshShopPvBar();
+        banner("পরেছো!", it.name + " এখন তোমার সাজ — এর পাওয়ার-গতি-কন্ট্রোল খেলায় কাজ করবে।", 1800);
+        return;
+      }
+      var pit = panelItem(key); if (!pit) return;
+      if (pit.type === "field") {
+        if (owned) return;
+        if (!fbUser) { banner("আগে Google লগইন করো", "প্রিমিয়াম শপের জিনিস কিনতে লগইন লাগবে — মেনুর উপরে 'Google দিয়ে লগইন করো' বাটনটা চাপো।", 2800); return; }
+        buyPanelItem(key);
+        s.tempOwned = s.tempOwned.filter(function (id) { return id !== key; });
+        s.venue = venue;
+        refreshShopPvBar();
+        return;
+      }
+      if (!owned) {
+        if (!fbUser) { banner("আগে Google লগইন করো", "প্রিমিয়াম শপের জিনিস কিনতে লগইন লাগবে — মেনুর উপরে 'Google দিয়ে লগইন করো' বাটনটা চাপো।", 2800); return; }
+        buyPanelItem(key);
+        s.tempOwned = s.tempOwned.filter(function (id) { return id !== key; });
+        if (pit.type === "racket") s.pR = key; else if (pit.type === "jersey") s.pJ = key; else s.pC = key;
+        refreshShopPvBar();
+        return;
+      }
+      /* equipPanelItem টগল করে — প্রিভিউতে সাময়িকভাবে পরে থাকা মানটা আগে আসল (সেভ করা)
+         মানে ফিরিয়ে দিলে তবেই টগলটা ঠিক দিকে যাবে */
+      if (pit.type === "racket") PROF.panelRacket = s.pR; else if (pit.type === "jersey") PROF.panelJersey = s.pJ; else PROF.panelChar = s.pC;
+      equipPanelItem(pit.type, key);
+      if (pit.type === "racket") s.pR = PROF.panelRacket; else if (pit.type === "jersey") s.pJ = PROF.panelJersey; else s.pC = PROF.panelChar;
+      refreshShopPvBar();
+    }
+    $("btnShopPvBack").addEventListener("click", function () { try { audio(); } catch (e) {} closeShopPreview(true); });
+    $("btnShopPvAct").addEventListener("click", function () { shopPvAction(); });
+
     /* ক্যারিয়ার — ৫ ধাপ: রুকি → জেলা → বিভাগীয় → সেমি প্রো → জাতীয় ফাইনাল */
     var CAREER = [
       { label: "রুকি লিগ", diff: "easy", ch: 1 },
@@ -4552,6 +4801,26 @@
       $("svOpp").className = "sb-serve" + (G.server === 1 ? " on" : "");
       $("nmMe").textContent = G.liveNames ? G.liveNames.host : nameOf(P1);
       $("nmOpp").textContent = G.liveNames ? G.liveNames.guest : nameOf(P2);
+      /* 2v2 ডাবলসে টিম লেবেল — Team 1 / Team 2, কোনটা তোমার দল আর কোনটা প্রতিপক্ষ,
+         দুই দলের দুজন করে খেলোয়াড়ের নামসহ (স্কোরবোর্ডের ট্যাগ + নিচের টিম লাইন) */
+      var isDbl = (typeof dblOn === "function") && dblOn() && (typeof P3 !== "undefined" && P3) && (typeof P4 !== "undefined" && P4);
+      var mySide = G.isGuest ? 1 : 0;
+      var tgM = $("teamTagMe"), tgO = $("teamTagOpp"), tvT = $("tvTeams");
+      if (tgM && tgO) {
+        if (isDbl) {
+          tgM.textContent = "Team 1 • " + (mySide === 0 ? "তোমার দল" : "প্রতিপক্ষ");
+          tgO.textContent = "Team 2 • " + (mySide === 1 ? "তোমার দল" : "প্রতিপক্ষ");
+          tgM.style.display = ""; tgO.style.display = "";
+        } else { tgM.style.display = "none"; tgO.style.display = "none"; }
+      }
+      if (tvT) {
+        if (isDbl) {
+          var tn1 = (G.liveNames ? G.liveNames.host : nameOf(P1)) + " + " + nameOf(P3);
+          var tn2 = (G.liveNames ? G.liveNames.guest : nameOf(P2)) + " + " + nameOf(P4);
+          tvT.innerHTML = "<b>Team 1" + (mySide === 0 ? " (তোমার দল)" : " (প্রতিপক্ষ)") + ":</b> " + escHtml(tn1) + "<br><b>Team 2" + (mySide === 1 ? " (তোমার দল)" : " (প্রতিপক্ষ)") + ":</b> " + escHtml(tn2) + "<br>";
+          tvT.style.display = "";
+        } else tvT.style.display = "none";
+      }
       var tt = $("tvTarget"); if (tt) tt.textContent = G.targetPoints + " পয়েন্ট • " + (G.setsToWin === 1 ? "১ সেট" : G.setsToWin === 2 ? "বেস্ট অফ ৩" : "বেস্ট অফ ৫");
       var ts = $("tvServer"); if (ts) ts.textContent = G.server === 0 ? nameOf(P1) : nameOf(P2);
       var th = $("tvSetsHist"); if (th) th.textContent = G.setHistory.length ? "আগের সেট: " + G.setHistory.join(", ") : "";
@@ -4570,10 +4839,20 @@
       g.fillText("ব্যাডমিন্টন বিডি", w / 2, 54);
       g.fillStyle = "#ffffff"; g.font = "700 92px 'Barlow Condensed', sans-serif";
       g.fillText(G.score[0] + " — " + G.score[1], w / 2, 160);
-      g.fillStyle = "#a9bcb0"; g.font = "600 30px 'Hind Siliguri', sans-serif";
-      g.fillText(nameOf(P1) + "  বনাম  " + nameOf(P2), w / 2, 210);
-      g.fillStyle = "#7dffb0"; g.font = "700 30px 'Barlow Condensed', sans-serif";
-      g.fillText("সেট  " + G.sets[0] + " – " + G.sets[1], w / 2, 254);
+      if ((typeof dblOn === "function") && dblOn() && (typeof P3 !== "undefined" && P3) && (typeof P4 !== "undefined" && P4)) {
+        g.font = "600 25px 'Hind Siliguri', sans-serif";
+        g.fillStyle = "#7dffb0";
+        g.fillText("Team 1 (তোমার দল): " + nameOf(P1) + " + " + nameOf(P3), w / 2, 200);
+        g.fillStyle = "#ffb3ba";
+        g.fillText("Team 2 (প্রতিপক্ষ): " + nameOf(P2) + " + " + nameOf(P4), w / 2, 232);
+        g.fillStyle = "#7dffb0"; g.font = "700 26px 'Barlow Condensed', sans-serif";
+        g.fillText("সেট  " + G.sets[0] + " – " + G.sets[1], w / 2, 264);
+      } else {
+        g.fillStyle = "#a9bcb0"; g.font = "600 30px 'Hind Siliguri', sans-serif";
+        g.fillText(nameOf(P1) + "  বনাম  " + nameOf(P2), w / 2, 210);
+        g.fillStyle = "#7dffb0"; g.font = "700 30px 'Barlow Condensed', sans-serif";
+        g.fillText("সেট  " + G.sets[0] + " – " + G.sets[1], w / 2, 254);
+      }
       if (boardTex) boardTex.needsUpdate = true;
     }
     var bannerTimer = null;
@@ -6734,8 +7013,9 @@
       var chEl = $("crosshair"); if (chEl) chEl.className = fpOn ? "on" : "";
       if (G.screen === "menu" && typeof preview !== "undefined" && preview.on) {
         var pa = reducedMotion ? 0.6 : t * 0.12;
-        tp = new THREE.Vector3(Math.sin(pa) * 6.8, 2.4, Math.cos(pa) * 6.8);
-        tl = new THREE.Vector3(0, 1.0, 0);
+        var prad = preview.shopPv ? 4.2 : 6.8, phgt = preview.shopPv ? 1.75 : 2.4;
+        tp = new THREE.Vector3(Math.sin(pa) * prad, phgt, Math.cos(pa) * prad);
+        tl = new THREE.Vector3(0, preview.shopPv ? 1.05 : 1.0, 0);
         fovT = 46;
       } else if (G.screen === "menu") {
         var a = reducedMotion ? 0.6 : t * 0.07;
