@@ -353,6 +353,27 @@
       .v-tea{background:linear-gradient(180deg,#a5d8a0 0%,#c4e6c0 40%,#3e7d32 41%,#2f6626 70%,#3e7d32 71%,#2f6626 100%)}
       .v-park{background:linear-gradient(180deg,#9fd3f0 0%,#c2e2f7 42%,#7db8d9 43%,#5da3cc 58%,#3f9142 59%,#2f7a34 100%)}
       .v-haat{background:linear-gradient(180deg,#f2cf9a 0%,#f5d9a8 42%,#d94f4f 43%,#d94f4f 52%,#ffc72c 53%,#ffc72c 60%,#8a6f42 61%,#75592f 100%)}
+      .v-pond{background:linear-gradient(180deg,#9fd3f0 0%,#c2e2f7 40%,#3f9142 41%,#2f7a34 58%,#3d7ab8 59%,#2e5f96 100%)}
+      .v-hill{background:linear-gradient(180deg,#a8cdea 0%,#cfe6f7 38%,#5d8a4a 39%,#4a7038 62%,#6b8f52 63%,#557c40 100%)}
+      .v-street{background:linear-gradient(180deg,#8fb6d9 0%,#b9d2ea 34%,#5a6068 35%,#7d838a 52%,#3c4046 53%,#2e3237 100%)}
+      /* ---------- Step 14 — প্রোফাইল কার্ড + ব্যাজ ---------- */
+      .profcard{background:linear-gradient(150deg,rgba(0,106,78,.4),rgba(255,199,44,.10));border:1px solid rgba(255,199,44,.4);border-radius:14px;padding:12px 13px;margin-top:10px}
+      .profcard .pc-name{font-size:17px;font-weight:800}
+      .profcard .pc-sub{font-size:12px;color:#cfe6d6;margin-top:1px}
+      .pcgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+      .pcstat{background:rgba(5,12,8,.5);border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:8px 6px;text-align:center}
+      .pcstat b{display:block;font-size:16.5px;color:#ffd76a;font-variant-numeric:tabular-nums}
+      .pcstat span{font-size:11px;color:#a9bcb0}
+      .badges{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+      .badge{display:flex;gap:9px;align-items:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;text-align:left}
+      .badge .bic{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#8fa89a}
+      .badge .bic svg{width:20px;height:20px}
+      .badge .bt{font-size:13px;font-weight:700;line-height:1.25}
+      .badge .bs{font-size:11px;color:#a9bcb0;line-height:1.35}
+      .badge.got{border-color:rgba(255,199,44,.65);background:rgba(255,199,44,.10)}
+      .badge.got .bic{background:rgba(255,199,44,.22);color:#ffd76a}
+      .badge.got .bs{color:#7dffb0;font-weight:700}
+      @media (max-width:480px){ .badges{grid-template-columns:1fr} .pcstat b{font-size:15px} }
       .cthumb{display:block;height:22px;border-radius:7px;margin-bottom:6px;border:1px solid rgba(255,255,255,.25)}
       .tthumb{display:block;height:26px;border-radius:7px;margin-bottom:6px;border:1px solid rgba(255,255,255,.25)}
       /* ডিফিকাল্টি স্ট্যাট বার */
@@ -541,7 +562,7 @@
         <div id="dashNav">
           <button class="dashtile sel" type="button" data-dashgo="play" style="--acc:#00e676"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="5.5"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="15.8" cy="11.2" r="0.6" fill="currentColor"/><circle cx="17.8" cy="13.6" r="0.6" fill="currentColor"/></svg></span><span class="dt">খেলা</span><span class="ds">মোড · লেভেল · কাপ · ক্যারিয়ার · ট্রেনিং</span></button>
           <button class="dashtile" type="button" data-dashgo="char" style="--acc:#ffc72c"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.8-4.6 7-4.6s5.8 1.4 7 4.6"/></svg></span><span class="dt">চরিত্র</span><span class="ds">খেলোয়াড় বাছাই + নিজের লুক বানাও</span></button>
-          <button class="dashtile" type="button" data-dashgo="profile" style="--acc:#4fc3f7"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16"/><path d="M7 20v-5M12 20V5M17 20v-8"/></svg></span><span class="dt">প্রোফাইল</span><span class="ds">লেভেল · কয়েন · মিশন · র‍্যাংকিং · লিগ</span></button>
+          <button class="dashtile" type="button" data-dashgo="profile" style="--acc:#4fc3f7"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16"/><path d="M7 20v-5M12 20V5M17 20v-8"/></svg></span><span class="dt">প্রোফাইল</span><span class="ds">পরিসংখ্যান · ব্যাজ · লেভেল · মিশন · লিগ</span></button>
           <button class="dashtile" type="button" data-dashgo="shop" style="--acc:#ff8a65"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11h10.4l2-8H7"/></svg></span><span class="dt">শপ ও ভয়েস</span><span class="ds">র‍্যাকেট · জার্সি · কমেন্ট্রি ভয়েস</span></button>
           <button class="dashtile" type="button" data-dashgo="gfx" style="--acc:#26c6da"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg></span><span class="dt">গ্রাফিক্স</span><span class="ds">কোয়ালিটি — লো থেকে আল্ট্রা</span></button>
           <button class="dashtile" type="button" data-dashgo="venue" style="--acc:#9ccc65"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg></span><span class="dt">মাঠ</span><span class="ds">স্টেডিয়াম · কোর্টের রং</span></button>
@@ -688,6 +709,9 @@
         <div class="mpanel">
         <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.2 3.8-4.6 7-4.6s5.8 1.4 7 4.6"/></svg>তোমার প্রোফাইল — লেভেল, কয়েন, জয়</div>
         <div id="profPanel"></div>
+        <div id="statCard"></div>
+        <div class="lbl" style="margin-top:14px">ব্যাজ আর অর্জন</div>
+        <div id="badgePanel"></div>
         <div class="lbl" style="margin-top:14px">ডেইলি মিশন — আজকের</div>
         <div id="missionPanel"></div>
         <div class="lbl" style="margin-top:14px">র‍্যাংকিং — এই ডিভাইসে</div>
@@ -737,6 +761,9 @@
           <button class="seg" type="button" data-stad="mirpur"><span class="vthumb v-indoor"></span>মিরপুর স্টেডিয়াম<small>জাতীয় ইনডোর — বড় নাম-ব্যানার, বাড়তি ফ্লাডলাইট টাওয়ার, পতাকা</small></button>
           <button class="seg" type="button" data-stad="ctg"><span class="vthumb v-beach"></span>চট্টগ্রাম — পতেঙ্গা সৈকত<small>সমুদ্রে কার্গো জাহাজ আর বাতিঘর</small></button>
           <button class="seg" type="button" data-stad="khulna"><span class="vthumb v-river"></span>খুলনা — রূপসা নদীর পাড়<small>দূরে রূপসা সেতু, নৌকা, সন্ধ্যার সোনালি আলো</small></button>
+          <button class="seg" type="button" data-stad="pond"><span class="vthumb v-pond"></span>গ্রামের পুকুর পাড়<small>পদ্ম ফোটা পুকুর, কলাগাছ, টিনের ঘর, হাঁস</small></button>
+          <button class="seg" type="button" data-stad="hill"><span class="vthumb v-hill"></span>বান্দরবান পাহাড়<small>সবুজ পাহাড়, মাচাং ঘর, আঁকাবাঁকা পথ</small></button>
+          <button class="seg" type="button" data-stad="street"><span class="vthumb v-street"></span>ঢাকার রাস্তার পাশ<small>উঁচু ভবন, রিকশা, বিলবোর্ড, ল্যাম্পপোস্ট</small></button>
         </div>
 
         <div class="lbl">কোর্টের রং</div>
@@ -879,6 +906,8 @@
           <div class="bracket" id="cupEndBracket"></div>
         </div>
         <button class="bigbtn" id="btnAgain" type="button">আবার খেলো</button>
+        <button class="ghostbtn" id="btnShareResult" type="button">ফলাফল ছবি হিসেবে শেয়ার করো</button>
+        <div id="shareMsg" style="font-size:13px;margin-top:6px;color:#7dffb0;min-height:1em;text-align:center"></div>
         <button class="ghostbtn" id="btnEndReplay" type="button">শেষ র‍্যালির রিপ্লে দেখো</button>
         <button class="ghostbtn" id="btnEndHome" type="button">হোমে ফিরে যাও</button>
       </div>
@@ -1085,6 +1114,7 @@
       // রাতের আলো — বাইরের মাঠে ফ্লাডলাইট খুঁটি, আর দুই খেলোয়াড়ের চারপাশে আসল আলোর আভা (সব মাঠে)
       if (floodGroup) floodGroup.visible = outdoor && tk !== "day";
       if (lampHeadMat) lampHeadMat.emissiveIntensity = tk === "night" ? 1.4 : (tk === "evening" ? 0.6 : 0.25);
+      if (beamMat) beamMat.opacity = tk === "night" ? 0.17 : (tk === "evening" ? 0.09 : 0.05); // Step 14 — রাতে বিমের আলো স্পষ্ট দেখা যায়
       var poolO = tk === "night" ? 0.24 : (tk === "evening" ? 0.07 : 0); // আগে আলোর পুল এতটাই জোরালো ছিল যে মাঠ ভেসে যেত
       if (poolMat) poolMat.opacity = poolO;
       var pInt = tk === "night" ? 9 : (tk === "evening" ? 3.5 : 0);
@@ -1126,6 +1156,8 @@
     var lampGlow = null, crowdMesh = null, crowdHead = null, crowdTotal = 0, crowdBase = [], specAnim = [];
     var netMeshG = null, netGeoG = null, netBasePos = null, netTapeG = null, netWob = 0, netHitX = 0;
     var floodGroup = null, lampHeadMat = null, poolMat = null, pool1 = null, pool2 = null, pLight1 = null, pLight2 = null;
+    var beamMat = null; // Step 14 — আলোর বিমের শেয়ার করা ম্যাটেরিয়াল (রাতে অস্বচ্ছতা বাড়ে)
+    var pondGroup = null, hillGroup = null, streetGroup = null; // Step 14 — নতুন ৩টা মাঠ
     var parkGroup = null, haatGroup = null;
     var courtMat = null, surroundMat = null, stadiumGroup = null, fieldGroup = null, schoolGroup = null, riverGroup = null, beachGroup = null, roofGroup = null, teaGroup = null;
     var boardCtx = null, boardTex = null;
@@ -1194,6 +1226,16 @@
       ms.position.set(x || 0, y || 0, z || 0);
       ms.castShadow = true; ms.receiveShadow = true;
       return ms;
+    }
+    /* Step 14 — আলোর বিম: ল্যাম্প থেকে লক্ষ্য পর্যন্ত খোলা শঙ্কু — রাতে আলোর রেখা চোখে দেখা যায় */
+    function mkBeam(from, to, rFar) {
+      if (!beamMat) return null;
+      var len = from.distanceTo(to);
+      var m = new THREE.Mesh(new THREE.CylinderGeometry(rFar, 0.26, len, 12, 1, true), beamMat);
+      m.position.copy(from).add(to).multiplyScalar(0.5);
+      m.lookAt(to); m.rotateX(Math.PI / 2);
+      m.renderOrder = 4;
+      return m;
     }
 
     /* ক্যানভাস টেক্সচার — ব্যানার / জার্সি নম্বর */
@@ -1266,11 +1308,14 @@
       haat:   { name: "গ্রামের হাটবাজার", bg: 0xf2cf9a, fogC: 0xf5d9a8, fogNear: 42, fogFar: 120, hemi: 0.9, hemiC: 0xffe9c4, key: 32, surround: 0x8a6f42 },
       mirpur: { name: "মিরপুর স্টেডিয়াম", bg: 0x0d1a24, fogC: 0x0d1a24, fogNear: 28, fogFar: 64, hemi: 0.72, hemiC: 0xe2f0ff, key: 26, surround: null },
       ctg:    { name: "চট্টগ্রাম — পতেঙ্গা সৈকত", bg: 0xa8dcef, fogC: 0xc4e8f5, fogNear: 45, fogFar: 130, hemi: 1.0, hemiC: 0xeaf6ff, key: 35, surround: 0xd9b878 },
-      khulna: { name: "খুলনা — রূপসা নদীর পাড়", bg: 0xf6bd7f, fogC: 0xf2c48d, fogNear: 40, fogFar: 115, hemi: 0.86, hemiC: 0xffe3c0, key: 31, surround: 0x4a8f4f }
+      khulna: { name: "খুলনা — রূপসা নদীর পাড়", bg: 0xf6bd7f, fogC: 0xf2c48d, fogNear: 40, fogFar: 115, hemi: 0.86, hemiC: 0xffe3c0, key: 31, surround: 0x4a8f4f },
+      pond:   { name: "গ্রামের পুকুর পাড়", bg: 0x9fd3f0, fogC: 0xbfe0f7, fogNear: 45, fogFar: 125, hemi: 0.96, hemiC: 0xeaf6ff, key: 34, surround: 0x3f9142 },
+      hill:   { name: "বান্দরবান পাহাড়", bg: 0xa8cdea, fogC: 0xcfe0ef, fogNear: 48, fogFar: 135, hemi: 0.94, hemiC: 0xeaf6ff, key: 33, surround: 0x557c40 },
+      street: { name: "ঢাকার রাস্তার পাশ", bg: 0x8fb6d9, fogC: 0xb9cfe4, fogNear: 46, fogFar: 130, hemi: 0.9, hemiC: 0xeaf6ff, key: 32, surround: 0x565b61 }
     };
     function applyVenue() {
       var V = VENUES[venue] || VENUES.indoor;
-      var groups = { indoor: stadiumGroup, field: fieldGroup, school: schoolGroup, river: riverGroup, beach: beachGroup, rooftop: roofGroup, tea: teaGroup, park: parkGroup, haat: haatGroup, mirpur: stadiumGroup, ctg: beachGroup, khulna: riverGroup };
+      var groups = { indoor: stadiumGroup, field: fieldGroup, school: schoolGroup, river: riverGroup, beach: beachGroup, rooftop: roofGroup, tea: teaGroup, park: parkGroup, haat: haatGroup, mirpur: stadiumGroup, ctg: beachGroup, khulna: riverGroup, pond: pondGroup, hill: hillGroup, street: streetGroup };
       for (var k in groups) if (groups[k]) groups[k].visible = (k === venue);
       if (mirpurProps) mirpurProps.visible = (venue === "mirpur");
       if (ctgProps) ctgProps.visible = (venue === "ctg");
@@ -1302,6 +1347,9 @@
       teaGroup = new THREE.Group(); teaGroup.visible = false; world.add(teaGroup);
       parkGroup = new THREE.Group(); parkGroup.visible = false; world.add(parkGroup);
       haatGroup = new THREE.Group(); haatGroup.visible = false; world.add(haatGroup);
+      pondGroup = new THREE.Group(); pondGroup.visible = false; world.add(pondGroup);
+      hillGroup = new THREE.Group(); hillGroup.visible = false; world.add(hillGroup);
+      streetGroup = new THREE.Group(); streetGroup.visible = false; world.add(streetGroup);
       // চারপাশের মেঝে (গাঢ় সবুজ রান-অফ)
       surroundMat = mat(0x0e4d2c, 0.95);
       var surround = new THREE.Mesh(new THREE.PlaneGeometry(30, 34), surroundMat);
@@ -1460,6 +1508,14 @@
         }
       });
       stadiumGroup.add(lampGlow);
+      // Step 14 — ছাদের ল্যাম্প থেকে কোর্টে নামা আলোর বিম — দিনে খুব হালকা, রাতে স্পষ্ট
+      beamMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+      [-8, 0, 8].forEach(function (bz) {
+        [-3.4, 0, 3.4].forEach(function (bx) {
+          var bm2 = mkBeam(new THREE.Vector3(bx, 8.45, bz), new THREE.Vector3(bx * 0.7, 0, bz * 0.55), 2.5);
+          if (bm2) stadiumGroup.add(bm2);
+        });
+      });
       // পেছনের দেয়াল
       var wallMat = mat(0x131e18, 0.95);
       var w1 = box(34, 9, 0.4, wallMat, 0, 4.5, -17.8, false); stadiumGroup.add(w1);
@@ -1833,6 +1889,146 @@
         specFigure(haSide * rand(7.0, 8.2), rand(-9, 9), haSide < 0 ? Math.PI / 2 : -Math.PI / 2, haatGroup);
       }
 
+      /* ---------- Step 14 — নতুন মাঠ ১: গ্রামের পুকুর পাড় ---------- */
+      (function buildPond() {
+        var pGrass = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), mat(0x3f9142, 1));
+        pGrass.rotation.x = -Math.PI / 2; pGrass.position.y = -0.04; pGrass.receiveShadow = true; pondGroup.add(pGrass);
+        var pDirt = new THREE.Mesh(new THREE.PlaneGeometry(COURT.SUR_W + 3.4, COURT.SUR_L + 3.4), mat(0x9a7b4f, 1));
+        pDirt.rotation.x = -Math.PI / 2; pDirt.position.y = -0.015; pDirt.receiveShadow = true; pondGroup.add(pDirt);
+        // পুকুর — কোর্টের পেছনে বড় পানি, হালকা চকচকে সারফেস
+        var water = new THREE.Mesh(new THREE.PlaneGeometry(46, 17), new THREE.MeshStandardMaterial({ color: 0x2e6da8, roughness: 0.16, metalness: 0.12 }));
+        water.rotation.x = -Math.PI / 2; water.position.set(0, -0.005, -23.5); pondGroup.add(water);
+        pondGroup.add(box(48, 1.1, 3.5, mat(0x2e7d32, 1), 0, 0.2, -34.5, false)); // পুকুরের ওপারের পাড়
+        // ঘাটের ধাপ — পানির ধারে কংক্রিটের সিঁড়ি
+        [0, 1, 2].forEach(function (gi) { pondGroup.add(box(4.4 - gi * 0.7, 0.16, 0.8, mat(0x9aa0a3, 0.8), -7.5, 0.1 + gi * 0.13, -14.6 + gi * 0.55)); });
+        // পদ্ম পাতা + ফুল
+        var lotusM = mat(0x2e8b47, 0.7), lotusF = mat(0xef8fb5, 0.6);
+        [[-12, -20], [-6, -25], [2, -21], [8, -26], [13, -20], [-2, -28], [6, -18.5], [-15, -26]].forEach(function (lp) {
+          var leaf = new THREE.Mesh(new THREE.CircleGeometry(rand(0.3, 0.48), 10), lotusM);
+          leaf.rotation.x = -Math.PI / 2; leaf.position.set(lp[0], 0.02, lp[1]); pondGroup.add(leaf);
+          if (Math.random() < 0.55) { var fl3 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), lotusF); fl3.position.set(lp[0] + 0.15, 0.09, lp[1]); fl3.scale.y = 0.75; pondGroup.add(fl3); }
+        });
+        // হাঁস — সাদা গায়ে কমলা ঠোঁট, পানিতে ভাসে
+        [[-9, -22, 0.4], [4.5, -24, -0.7], [10, -19, 1.2]].forEach(function (dp) {
+          var dk = new THREE.Group();
+          var bd = new THREE.Mesh(new THREE.SphereGeometry(0.21, 9, 7), mat(0xf7f7f2, 0.7)); bd.scale.set(1, 0.8, 1.35); dk.add(bd);
+          var hd3 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 7), mat(0xf7f7f2, 0.7)); hd3.position.set(0, 0.16, 0.24); dk.add(hd3);
+          dk.add(box(0.05, 0.04, 0.12, mat(0xff8c42, 0.6), 0, 0.14, 0.36));
+          dk.position.set(dp[0], 0.06, dp[1]); dk.rotation.y = dp[2]; pondGroup.add(dk);
+        });
+        // টিনের চালের ঘর — পুকুরের দুই পাশে
+        [[-19, -16, 0.5], [20, -14, -0.45]].forEach(function (hp) {
+          var hg2 = new THREE.Group();
+          hg2.add(box(3.4, 2.1, 2.9, mat(0xd8cfb4, 0.9), 0, 1.05, 0));
+          var rf = new THREE.Mesh(new THREE.ConeGeometry(3.0, 1.25, 4), mat(0x8f9aa2, 0.5, 0.45)); rf.position.y = 2.72; rf.rotation.y = Math.PI / 4; rf.castShadow = true; hg2.add(rf);
+          hg2.add(box(0.72, 1.3, 0.06, mat(0x5a3a20, 0.9), 0, 0.65, 1.47));
+          hg2.position.set(hp[0], 0, hp[1]); hg2.rotation.y = hp[2]; pondGroup.add(hg2);
+        });
+        tree(-12.5, -12.5, 1.25, pondGroup); tree(13, -11.5, 1.1, pondGroup); tree(-14, 8, 1.3, pondGroup); tree(14.5, 9.5, 1.15, pondGroup);
+        tree(-9.5, 14.5, 1.0, pondGroup); tree(10, 15, 1.2, pondGroup); tree(-17, -4, 1.35, pondGroup); tree(17.5, -3, 1.05, pondGroup);
+        for (var poi = 0; poi < 12; poi++) {
+          var poSide = poi % 2 === 0 ? -1 : 1;
+          specFigure(poSide * rand(7.0, 8.1), rand(-8.5, 8.5), poSide < 0 ? Math.PI / 2 : -Math.PI / 2, pondGroup);
+        }
+      })();
+
+      /* ---------- Step 14 — নতুন মাঠ ২: বান্দরবান পাহাড় ---------- */
+      (function buildHill() {
+        var hGrass = new THREE.Mesh(new THREE.PlaneGeometry(130, 130), mat(0x557c40, 1));
+        hGrass.rotation.x = -Math.PI / 2; hGrass.position.y = -0.04; hGrass.receiveShadow = true; hillGroup.add(hGrass);
+        var hDirt = new THREE.Mesh(new THREE.PlaneGeometry(COURT.SUR_W + 3.6, COURT.SUR_L + 3.6), mat(0x9a7b4f, 1));
+        hDirt.rotation.x = -Math.PI / 2; hDirt.position.y = -0.015; hDirt.receiveShadow = true; hillGroup.add(hDirt);
+        // পেছনে তিনটা বড় সবুজ পাহাড় — দূরে আবছা নীলচে ধার
+        [[-24, -46, 21, 17, 0x4a7038], [2, -52, 27, 21, 0x527a3e], [27, -44, 18, 14, 0x456b34]].forEach(function (hp2) {
+          var hill = new THREE.Mesh(new THREE.ConeGeometry(hp2[2], hp2[3], 8), mat(hp2[4], 1));
+          hill.position.set(hp2[0], hp2[3] / 2 - 0.4, hp2[1]); hillGroup.add(hill);
+        });
+        var rock = new THREE.Mesh(new THREE.ConeGeometry(6.5, 5.5, 7), mat(0x8a8d90, 0.95)); // মাঝের পাহাড়ের পাথুরে চূড়া
+        rock.position.set(2, 19.6, -52); hillGroup.add(rock);
+        [[-30, -20, 12, 8], [32, -18, 11, 7.5]].forEach(function (sp) { // দুই পাশে ছোট টিলা
+          var t2 = new THREE.Mesh(new THREE.ConeGeometry(sp[2], sp[3], 7), mat(0x4f7539, 1));
+          t2.position.set(sp[0], sp[3] / 2 - 0.3, sp[1]); hillGroup.add(t2);
+        });
+        // আঁকাবাঁকা মাটির পথ — পাশ দিয়ে পাহাড়ে উঠে গেছে
+        var path = box(2.3, 0.03, 30, mat(0xa8834f, 1), 10.5, 0.0, -6, false); path.rotation.y = 0.42; hillGroup.add(path);
+        var path2 = box(2.3, 0.03, 22, mat(0xa8834f, 1), -11.5, 0.0, 8, false); path2.rotation.y = -0.35; hillGroup.add(path2);
+        // মাচাং ঘর — খুঁটির উপর ছোট কাঠের ঘর
+        var mg = new THREE.Group();
+        [[-0.9, -0.7], [0.9, -0.7], [-0.9, 0.7], [0.9, 0.7]].forEach(function (pp2) { mg.add(cyl(0.06, 0.06, 1.6, mat(0x6b4a2b, 0.9), pp2[0], 0.8, pp2[1], 7)); });
+        mg.add(box(2.4, 1.5, 1.9, mat(0xa8834f, 0.9), 0, 2.3, 0));
+        var mrf = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.0, 4), mat(0x7a5a34, 0.95)); mrf.position.y = 3.55; mrf.rotation.y = Math.PI / 4; mrf.castShadow = true; mg.add(mrf);
+        mg.position.set(-13.5, 0, -13); mg.rotation.y = 0.6; hillGroup.add(mg);
+        tree(-11, -10, 1.2, hillGroup); tree(12.5, -12, 1.05, hillGroup); tree(-13, 7, 1.3, hillGroup); tree(14, 8.5, 1.15, hillGroup);
+        tree(-8.5, 14, 0.95, hillGroup); tree(9, 14.5, 1.1, hillGroup); tree(-16.5, -2, 1.25, hillGroup); tree(17, 1, 1.0, hillGroup);
+        for (var hii = 0; hii < 10; hii++) {
+          var hiSide = hii % 2 === 0 ? -1 : 1;
+          specFigure(hiSide * rand(7.0, 8.0), rand(-8.5, 8.5), hiSide < 0 ? Math.PI / 2 : -Math.PI / 2, hillGroup);
+        }
+      })();
+
+      /* ---------- Step 14 — নতুন মাঠ ৩: ঢাকার রাস্তার পাশ ---------- */
+      (function buildStreet() {
+        var conc = new THREE.Mesh(new THREE.PlaneGeometry(130, 130), mat(0x6e7276, 1));
+        conc.rotation.x = -Math.PI / 2; conc.position.y = -0.04; conc.receiveShadow = true; streetGroup.add(conc);
+        var foot = new THREE.Mesh(new THREE.PlaneGeometry(COURT.SUR_W + 4.5, COURT.SUR_L + 4.5), mat(0x8a8d90, 0.95));
+        foot.rotation.x = -Math.PI / 2; foot.position.y = -0.015; foot.receiveShadow = true; streetGroup.add(foot);
+        // বাম পাশে আসল রাস্তা — ড্যামার + মাঝে সাদা ড্যাশ লাইন
+        var road = new THREE.Mesh(new THREE.PlaneGeometry(11, 120), mat(0x33373c, 0.9));
+        road.rotation.x = -Math.PI / 2; road.position.set(-13.5, -0.01, 0); road.receiveShadow = true; streetGroup.add(road);
+        for (var dli = -9; dli <= 9; dli++) streetGroup.add(box(0.28, 0.012, 1.7, mat(0xf5f7f2, 0.6), -13.5, 0.004, dli * 4.4, false));
+        // জানালাসহ উঁচু ভবন — দুই পাশে সারি
+        var winTex = textTexture(128, 256, function (g, w, h) {
+          g.fillStyle = "#7d838a"; g.fillRect(0, 0, w, h);
+          for (var wy = 12; wy < h - 8; wy += 26) for (var wx = 10; wx < w - 8; wx += 24) {
+            g.fillStyle = Math.random() < 0.42 ? "#ffd76a" : "#3c4652"; g.fillRect(wx, wy, 15, 17);
+          }
+        });
+        var winMat = new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.85 });
+        [[-21, -16, 9], [-21.5, 2, 12], [-20.5, 18, 8], [15.5, -17, 11], [16, 0, 8.5], [15.5, 16, 13], [17, 27, 9], [-22, 30, 10]].forEach(function (bp) {
+          var bld = new THREE.Mesh(new THREE.BoxGeometry(6.5, bp[2], 6.5), winMat);
+          bld.position.set(bp[0], bp[2] / 2, bp[1]); bld.castShadow = true; streetGroup.add(bld);
+          streetGroup.add(box(6.9, 0.35, 6.9, mat(0x565b61, 0.8), bp[0], bp[2] + 0.17, bp[1], false));
+        });
+        // রিকশা — রঙিন হুড, আসন, দুই চাকা (রাস্তার ধারে দাঁড়ানো)
+        var rk = new THREE.Group();
+        rk.add(box(1.05, 0.14, 0.62, mat(0xd21f35, 0.7), 0, 0.62, 0));
+        rk.add(box(1.05, 0.55, 0.12, mat(0x14467c, 0.7), 0, 0.95, -0.28));
+        var hood = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 1.05, 10, 1, false, 0, Math.PI), mat(0x00a651, 0.75));
+        hood.rotation.z = Math.PI / 2; hood.rotation.y = Math.PI / 2; hood.position.set(0, 1.02, -0.05); hood.castShadow = true; rk.add(hood);
+        [-0.56, 0.56].forEach(function (wx2) {
+          var wh = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.03, 8, 18), mat(0x23272c, 0.5, 0.4));
+          wh.position.set(wx2, 0.31, 0.05); rk.add(wh);
+        });
+        rk.add(box(0.7, 0.08, 0.08, mat(0x9aa4ab, 0.4, 0.5), 0, 0.55, 0.55));
+        rk.position.set(-11.8, 0, 7.5); rk.rotation.y = 0.12; streetGroup.add(rk);
+        var rk2 = rk.clone(); rk2.position.set(-12.2, 0, -9); rk2.rotation.y = -0.08; streetGroup.add(rk2);
+        // ল্যাম্পপোস্ট — রাস্তার ধারে সারি (রাতে মাথার ল্যাম্প জ্বলে ওঠে)
+        [-16, 16].forEach(function (lx) {
+          [-14, 0, 14].forEach(function (lz) {
+            streetGroup.add(cyl(0.05, 0.07, 4.6, mat(0x39424a, 0.5, 0.4), lx * 0.62, 2.3, lz, 8));
+            var lh2 = new THREE.Mesh(new THREE.SphereGeometry(0.13, 9, 8), new THREE.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xffedb8, emissiveIntensity: 0.9, roughness: 0.4 }));
+            lh2.position.set(lx * 0.62, 4.68, lz); streetGroup.add(lh2);
+          });
+        });
+        // বিলবোর্ড — বাংলা বিজ্ঞাপন
+        var bbT = textTexture(1024, 256, function (g, w, h) {
+          g.fillStyle = "#14467c"; g.fillRect(0, 0, w, h);
+          g.fillStyle = "#ffc72c"; g.font = "700 96px 'Hind Siliguri', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText("ব্যাডমিন্টন বিডি", w / 2, h / 2 - 22);
+          g.fillStyle = "#ffffff"; g.font = "600 44px 'Hind Siliguri', sans-serif";
+          g.fillText("ঢাকার সেরা শাটল শপ", w / 2, h / 2 + 62);
+        });
+        var bb = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 1.9), new THREE.MeshStandardMaterial({ map: bbT, emissive: 0xffffff, emissiveMap: bbT, emissiveIntensity: 0.4, roughness: 0.7, side: THREE.DoubleSide }));
+        bb.position.set(11.5, 4.6, -13); bb.rotation.y = -0.5; streetGroup.add(bb);
+        streetGroup.add(cyl(0.07, 0.09, 3.8, mat(0x39424a, 0.5, 0.4), 10.6, 1.9, -12.4, 8));
+        streetGroup.add(cyl(0.07, 0.09, 3.8, mat(0x39424a, 0.5, 0.4), 12.4, 1.9, -13.6, 8));
+        tree(-8.5, -15, 0.9, streetGroup); tree(9.5, 13.5, 0.95, streetGroup); tree(-9, 16, 0.85, streetGroup);
+        for (var sti2 = 0; sti2 < 12; sti2++) {
+          var stSide = sti2 % 2 === 0 ? -1 : 1;
+          specFigure(stSide * rand(7.2, 8.3), rand(-9, 9), stSide < 0 ? Math.PI / 2 : -Math.PI / 2, streetGroup);
+        }
+      })();
+
       /* ---------- রাতের আলো — ফ্লাডলাইট খুঁটি + খেলোয়াড়ের চারপাশে আলোর আভা ---------- */
       floodGroup = new THREE.Group(); floodGroup.visible = false; world.add(floodGroup);
       lampHeadMat = mat(0xfff6d8, 0.35, 0, { emissive: 0xfff2c0, emissiveIntensity: 0.25 });
@@ -1842,6 +2038,8 @@
         hdLamp.lookAt(0, 0.6, 0); floodGroup.add(hdLamp);
         var gs = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.45 }));
         gs.scale.set(3.2, 3.2, 1); gs.position.set(fp[0], 5.2, fp[1]); floodGroup.add(gs);
+        var fb = mkBeam(new THREE.Vector3(fp[0], 5.15, fp[1]), new THREE.Vector3(fp[0] * 0.22, 0, fp[1] * 0.22), 3.1); // Step 14 — ফ্লাডলাইটের বিম কোর্টে এসে পড়ে
+        if (fb) floodGroup.add(fb);
       });
       var poolTex = textTexture(128, 128, function (g, w, h) {
         var gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
@@ -2080,9 +2278,19 @@
       var shinL = limb(0.105, 0.46, skin), shinR = limb(0.105, 0.46, skin);
       shinL.position.y = -0.52; shinR.position.y = -0.52; legL.add(shinL); legR.add(shinR);
       [shinL, shinR].forEach(function (s) {
+        var knee = new THREE.Mesh(new THREE.SphereGeometry(0.064, 9, 8), skin); // হাঁটুর গোল জোড়া — পা ভাঁজে জোড়াটা মসৃণ দেখায়
+        knee.castShadow = true; s.add(knee);
+        var calf = new THREE.Mesh(new THREE.SphereGeometry(0.062, 9, 8), skin); // পায়ের কাফ মাসল — পেছনে হালকা ফোলা
+        calf.position.set(0, -0.2, 0.045); calf.scale.set(0.9, 1.6, 0.9); calf.castShadow = true; s.add(calf);
         var sh = box(0.13, 0.09, 0.26, shoe, 0, -0.47, 0.05); s.add(sh);
         s.add(box(0.14, 0.035, 0.28, mat(cfg.band, 0.55), 0, -0.525, 0.05)); // জুতার রঙিন সোল
         s.add(box(0.125, 0.12, 0.125, mat(0xf5f5f5, 0.8), 0, -0.36, 0));     // মোজা
+        // Step 14 — পায়ের আঙুল: জুতার সামনে পাঁচটা আলাদা টো-ক্যাপ, গাঢ় ছায়ায় — পা-টা মানুষের মতো ডিটেইল পায়
+        var toeMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.shoe || 0xf2f2f2).multiplyScalar(0.68), roughness: 0.55 });
+        for (var toi = 0; toi < 5; toi++) {
+          var toe = new THREE.Mesh(new THREE.SphereGeometry(0.0165 - Math.abs(toi - 1.5) * 0.0016, 7, 6), toeMat);
+          toe.position.set(-0.048 + toi * 0.024, -0.5, 0.178); toe.scale.set(1, 0.85, 1.25); toe.castShadow = true; s.add(toe);
+        }
       });
 
       var armL = limb(0.1, 0.4, jersey), armR = limb(0.1, 0.4, jersey);
@@ -2092,8 +2300,25 @@
       foreR.add(box(0.105, 0.07, 0.105, mat(cfg.band, 0.7), 0, -0.05, 0)); // র‍্যাকেট হাতে রিস্টব্যান্ড
       foreL.add(box(0.1, 0.05, 0.1, mat(cfg.band, 0.7), 0, -0.02, 0)); // বাম হাতের স্লিভ ট্রিম
       [foreL, foreR].forEach(function (f) { // হাতের তালু — গোল হাত, যাতে মারার সময় হাতটা স্পষ্ট বোঝা যায়
+        var elbow = new THREE.Mesh(new THREE.SphereGeometry(0.05, 9, 8), skin); // কনুইয়ের জোড়া
+        elbow.castShadow = true; f.add(elbow);
         var palm = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), skin);
         palm.position.set(0, -0.4, 0); palm.scale.y = 1.25; palm.castShadow = true; f.add(palm);
+        // Step 14 — হাতের আঙুল: চার আঙুল + বুড়ো আঙুল, প্রতিটা আলাদা জোড়াসহ — সুইংয়ের সময়
+        // মুঠো শক্ত হয়, রেডি পোজে ঢিলে থাকে (animatePlayer-এ কার্ল বদলায়)
+        var fingers = [];
+        [-0.036, -0.012, 0.012, 0.036].forEach(function (fx, fi) {
+          var fg = new THREE.Group(); fg.position.set(fx, -0.455, 0.004);
+          var fl2 = fi === 1 ? 1.12 : (fi === 0 ? 0.92 : 1); // তর্জনী সবচেয়ে লম্বা
+          fg.add(box(0.016, 0.054 * fl2, 0.016, skin, 0, -0.026 * fl2, 0));
+          var tip = new THREE.Mesh(new THREE.SphereGeometry(0.0095, 7, 6), skin); tip.position.y = -0.054 * fl2; fg.add(tip);
+          fg.rotation.x = -0.35; f.add(fg); fingers.push(fg);
+        });
+        var thG = new THREE.Group(); thG.position.set((f === foreR ? -1 : 1) * 0.052, -0.415, 0.012);
+        thG.add(box(0.017, 0.048, 0.017, skin, 0, -0.022, 0));
+        thG.rotation.z = (f === foreR ? 1 : -1) * 0.55; thG.rotation.x = -0.3;
+        f.add(thG); fingers.push(thG);
+        f.userData.fingers = fingers;
       });
       armL.rotation.z = 0.25; armR.rotation.z = -0.3; foreL.rotation.x = -0.5; foreR.rotation.x = -0.7;
 
@@ -2138,7 +2363,7 @@
         tipLine: tipLine, tipPts: tipPts, tipGeo: tipGeo, prevK: 0,
         x: 0, z: 0, vx: 0, vz: 0, facing: cfg.facing, rotY: 0, runPhase: 0, swingT: 0, swingKind: "clear", swingDur: 0.56,
         queuedShot: null, queuedT: 0,
-        baseY: 0, celebrateT: 0, emoteT: 0, emoteKind: "", diveT: 0, stam: 1
+        baseY: 0, celebrateT: 0, emoteT: 0, emoteKind: "", diveT: 0, landT: 0, stam: 1
       };
     }
 
@@ -2276,7 +2501,9 @@
       racket: 0, jersey: 0, ownR: [true, false, false], ownJ: [true, false, false],
       careerStage: 0, careerDone: false, missionDay: "", missions: null,
       /* Step 12 — ক্রিয়েটর লুক + সিজন লিগ + ট্রেনিং সেরা স্কোর */
-      custom: null, customOn: false, league: { pts: 0, season: 1, played: 0 }, trainBest: 0, trainWallBest: 0
+      custom: null, customOn: false, league: { pts: 0, season: 1, played: 0 }, trainBest: 0, trainWallBest: 0,
+      /* Step 14 — আজীবন পরিসংখ্যান: সেরা স্ম্যাশের গতি (কিমি/ঘণ্টা), সবচেয়ে লম্বা র‍্যালি, মোট স্ম্যাশ */
+      bestSmash: 0, bestRally: 0, totalSmashes: 0
     };
     function xpNeed(lv) { return 60 + (lv - 1) * 40; }
 
@@ -2300,7 +2527,8 @@
           coins: PROF.coins, xp: PROF.xp, level: PROF.level, wins: PROF.wins, losses: PROF.losses, matches: PROF.matches,
           racket: PROF.racket, jersey: PROF.jersey, ownR: PROF.ownR.slice(), ownJ: PROF.ownJ.slice(),
           careerStage: PROF.careerStage, careerDone: PROF.careerDone, missionDay: PROF.missionDay, missions: PROF.missions,
-          custom: PROF.custom, customOn: PROF.customOn, league: PROF.league, trainBest: PROF.trainBest, trainWallBest: PROF.trainWallBest
+          custom: PROF.custom, customOn: PROF.customOn, league: PROF.league, trainBest: PROF.trainBest, trainWallBest: PROF.trainWallBest,
+          bestSmash: PROF.bestSmash, bestRally: PROF.bestRally, totalSmashes: PROF.totalSmashes
         };
         acct.set = {
           ch: (typeof P1 !== "undefined" && P1) ? (P1.charIdx || 0) : 0,
@@ -2325,6 +2553,7 @@
       PROF.racket = 0; PROF.jersey = 0; PROF.ownR = [true, false, false]; PROF.ownJ = [true, false, false];
       PROF.careerStage = 0; PROF.careerDone = false; PROF.missionDay = ""; PROF.missions = null;
       PROF.custom = null; PROF.customOn = false; PROF.league = { pts: 0, season: 1, played: 0 }; PROF.trainBest = 0; PROF.trainWallBest = 0;
+      PROF.bestSmash = 0; PROF.bestRally = 0; PROF.totalSmashes = 0;
       ensureMissions();
     }
     function updateAcctBar() {
@@ -2337,7 +2566,7 @@
       if (!a) return false;
       acct = a;
       if (a.prof) {
-        var keys = ["coins", "xp", "level", "wins", "losses", "matches", "racket", "jersey", "careerStage", "missionDay"];
+        var keys = ["coins", "xp", "level", "wins", "losses", "matches", "racket", "jersey", "careerStage", "missionDay", "bestSmash", "bestRally", "totalSmashes"];
         for (var i = 0; i < keys.length; i++) { if (a.prof[keys[i]] != null) PROF[keys[i]] = a.prof[keys[i]]; }
         if (a.prof.ownR && a.prof.ownR.length === 3) PROF.ownR = a.prof.ownR;
         if (a.prof.ownJ && a.prof.ownJ.length === 3) PROF.ownJ = a.prof.ownJ;
@@ -2414,6 +2643,28 @@
       var el = $("coinChip");
       if (el) el.textContent = "কয়েন " + bnN(PROF.coins) + " • লেভেল " + bnN(PROF.level) + " • জয় " + bnN(PROF.wins);
     }
+    /* ================= Step 14 — ব্যাজ আর অর্জন =================
+       সব ব্যাজই আসল খেলার হিসাব থেকে আসে (PROF-এর সেভ করা পরিসংখ্যান) — জয়, স্ম্যাশ,
+       র‍্যালি, লিগ আর ক্যারিয়ার। নতুন ব্যাজ খুললে ম্যাচ শেষে ব্যানারে জানানো হয়। */
+    var BADGE_ICONS = {
+      star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8L8 13.5 3.7 9.5l5.8-.7L12 3.5z"/></svg>',
+      bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2.5L4.5 13.5H11L9.8 21.5 18.5 10H12L13 2.5z"/></svg>',
+      rally: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17c3-1 5-3 6-6M20 7c-3 1-5 3-6 6M4 17l-1.5 3.5M20 7l1.5-3.5"/><circle cx="12" cy="12" r="1.6"/></svg>',
+      cup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8.5 21h7M10 17h4l.6 4H9.4L10 17z"/></svg>',
+      speed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4.2-4.2"/><path d="M3 19h18"/></svg>',
+      shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.8-3 8-7 10-4-2-7-5.2-7-10V5.5L12 3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>'
+    };
+    var BADGES = [
+      { id: "w10", icon: "star", name: "জয়ের তারা", desc: "১০টা ম্যাচ জিতলেই এই ব্যাজ", test: function () { return PROF.wins >= 10; }, prog: function () { return Math.min(PROF.wins, 10) + "/১০ জয়"; } },
+      { id: "w50", icon: "cup", name: "অর্ধশতক জয়", desc: "৫০টা ম্যাচ জিতলেই এই ব্যাজ", test: function () { return PROF.wins >= 50; }, prog: function () { return Math.min(PROF.wins, 50) + "/৫০ জয়"; } },
+      { id: "s100", icon: "bolt", name: "স্ম্যাশ মাস্টার", desc: "মোট ১০০টা স্ম্যাশ মারলেই এই ব্যাজ", test: function () { return (PROF.totalSmashes || 0) >= 100; }, prog: function () { return Math.min(PROF.totalSmashes || 0, 100) + "/১০০ স্ম্যাশ"; } },
+      { id: "sp150", icon: "speed", name: "বজ্রগতি", desc: "১৫০ কিমি/ঘণ্টার বেশি গতির স্ম্যাশ মারলেই এই ব্যাজ", test: function () { return (PROF.bestSmash || 0) >= 150; }, prog: function () { return "সেরা " + bnN(PROF.bestSmash || 0) + " কিমি/ঘণ্টা"; } },
+      { id: "r25", icon: "rally", name: "র‍্যালি রাজা", desc: "এক র‍্যালিতে ২৫ হিট খেললেই এই ব্যাজ", test: function () { return (PROF.bestRally || 0) >= 25; }, prog: function () { return "সেরা " + bnN(PROF.bestRally || 0) + " হিট"; } },
+      { id: "m50", icon: "shield", name: "অভিজ্ঞ খেলোয়াড়", desc: "মোট ৫০টা ম্যাচ খেললেই এই ব্যাজ", test: function () { return PROF.matches >= 50; }, prog: function () { return Math.min(PROF.matches, 50) + "/৫০ ম্যাচ"; } },
+      { id: "car", icon: "cup", name: "জাতীয় চ্যাম্পিয়ন", desc: "ক্যারিয়ার মোড শেষ করলেই এই ব্যাজ", test: function () { return !!PROF.careerDone; }, prog: function () { return PROF.careerDone ? "ক্যারিয়ার সম্পূর্ণ" : "ক্যারিয়ার চলছে — ধাপ " + bnN((PROF.careerStage || 0) + 1); } },
+      { id: "lg30", icon: "star", name: "লিগ তারকা", desc: "সিজন লিগে ৩০ পয়েন্ট পেলেই এই ব্যাজ", test: function () { return !!PROF.league && PROF.league.pts >= 30; }, prog: function () { return bnN(PROF.league ? Math.min(PROF.league.pts, 30) : 0) + "/৩০ পয়েন্ট"; } }
+    ];
+    function badgesUnlocked() { var n = 0; BADGES.forEach(function (b) { if (b.test()) n++; }); return n; }
     function renderProfile() {
       ensureMissions();
       var el = $("profPanel"); if (!el) return;
@@ -2463,6 +2714,78 @@
       }
       var tb = $("trainBestTxt"); if (tb) tb.textContent = bnN(PROF.trainBest || 0);
       var tw2 = $("trainWallBestTxt"); if (tw2) tw2.textContent = bnN(PROF.trainWallBest || 0);
+      /* Step 14 — নিজের প্রোফাইল কার্ড: জয়-হার, জয়ের হার, সেরা স্ম্যাশের গতি, সবচেয়ে লম্বা র‍্যালি */
+      var sc = $("statCard");
+      if (sc) {
+        var wr = PROF.matches > 0 ? Math.round(PROF.wins / PROF.matches * 100) : 0;
+        sc.innerHTML = '<div class="profcard"><div class="pc-name">' + escHtml(playerName ? playerName : "তুমি") + '</div>' +
+          '<div class="pc-sub">লেভেল ' + bnN(PROF.level) + ' • ব্যাজ ' + bnN(badgesUnlocked()) + '/' + bnN(BADGES.length) + ' খুলেছে' + (PROF.careerDone ? ' • জাতীয় চ্যাম্পিয়ন' : '') + '</div>' +
+          '<div class="pcgrid">' +
+          '<div class="pcstat"><b>' + bnN(PROF.wins) + ' – ' + bnN(PROF.losses) + '</b><span>জয় – হার</span></div>' +
+          '<div class="pcstat"><b>' + bnN(wr) + '%</b><span>জয়ের হার (' + bnN(PROF.matches) + ' ম্যাচ)</span></div>' +
+          '<div class="pcstat"><b>' + bnN(PROF.bestSmash || 0) + '</b><span>সেরা স্ম্যাশ (কিমি/ঘণ্টা)</span></div>' +
+          '<div class="pcstat"><b>' + bnN(PROF.bestRally || 0) + ' হিট</b><span>সবচেয়ে লম্বা র‍্যালি</span></div>' +
+          '<div class="pcstat"><b>' + bnN(PROF.totalSmashes || 0) + '</b><span>মোট স্ম্যাশ</span></div>' +
+          '<div class="pcstat"><b>' + bnN(PROF.league ? PROF.league.pts : 0) + '</b><span>লিগ পয়েন্ট (সিজন ' + bnN(PROF.league ? PROF.league.season : 1) + ')</span></div>' +
+          '</div></div>';
+      }
+      var bp = $("badgePanel");
+      if (bp) {
+        bp.innerHTML = '<div class="badges">' + BADGES.map(function (b) {
+          var got = b.test();
+          return '<div class="badge' + (got ? " got" : "") + '"><span class="bic">' + BADGE_ICONS[b.icon] + '</span><span><span class="bt">' + b.name + '</span><br><span class="bs">' + (got ? "পেয়েছো! " : "") + b.desc + ' • ' + b.prog() + '</span></span></div>';
+        }).join("") + '</div>';
+      }
+    }
+    /* ================= Step 14 — ম্যাচের ফলাফল ছবি হিসেবে শেয়ার =================
+       শেষ ম্যাচের আসল হিসাব (স্কোর, সেট, র‍্যালি, স্ম্যাশ, গতি, মাঠ) ক্যানভাসে এঁকে PNG বানানো হয়।
+       ডিভাইসে শেয়ার-শিট থাকলে (navigator.share + ফাইল) সেখান দিয়ে পাঠানো যায়, না হলে ছবিটা
+       ডাউনলোড হয়ে যায় — যেকোনো অ্যাপে নিজে পাঠিয়ে দিলেই হলো। */
+    var LAST_MATCH = null;
+    function shareResultImage() {
+      var msg = $("shareMsg");
+      var d = LAST_MATCH || { me: (playerName || "তুমি"), opp: nameOf(P2), sets: G.sets ? G.sets.slice() : [0, 0], hist: G.setHistory ? G.setHistory.slice() : [], rally: G.maxRally || 0, smashes: G.smashCount || 0, kmh: G.bestSmashKmh || 0, venue: (VENUES[venue] ? VENUES[venue].name : ""), won: G.lastWinner === 0 };
+      var cv = document.createElement("canvas"); cv.width = 1200; cv.height = 630;
+      var g = cv.getContext("2d");
+      var grad = g.createLinearGradient(0, 0, 1200, 630);
+      grad.addColorStop(0, "#0b3d2c"); grad.addColorStop(0.55, "#006a4e"); grad.addColorStop(1, "#7a1220");
+      g.fillStyle = grad; g.fillRect(0, 0, 1200, 630);
+      g.strokeStyle = "rgba(255,199,44,0.85)"; g.lineWidth = 6; g.strokeRect(18, 18, 1164, 594);
+      g.fillStyle = "#006a4e"; g.beginPath(); g.arc(92, 84, 44, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#f42a41"; g.beginPath(); g.arc(88, 84, 27, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#ffffff"; g.font = "700 44px 'Hind Siliguri', sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillText("3D ব্যাডমিন্টন বিডি", 158, 72);
+      g.fillStyle = "#ffd76a"; g.font = "600 27px 'Hind Siliguri', sans-serif";
+      g.fillText(d.venue + " • ম্যাচের ফলাফল", 158, 116);
+      g.textAlign = "center";
+      g.fillStyle = d.won ? "#7dffb0" : "#ffb3ba"; g.font = "800 64px 'Hind Siliguri', sans-serif";
+      g.fillText(d.won ? "জয়!" : "ম্যাচ শেষ", 600, 208);
+      g.fillStyle = "#ffffff"; g.font = "700 52px 'Hind Siliguri', sans-serif";
+      g.fillText(d.me + "  বনাম  " + d.opp, 600, 292);
+      g.font = "700 120px 'Barlow Condensed', sans-serif"; g.fillStyle = "#ffc72c";
+      g.fillText(d.sets[0] + " – " + d.sets[1], 600, 408);
+      g.font = "600 30px 'Hind Siliguri', sans-serif"; g.fillStyle = "#eaf5ee";
+      g.fillText("সেট স্কোর: " + (d.hist.length ? d.hist.join(", ") : "—"), 600, 492);
+      g.font = "600 28px 'Hind Siliguri', sans-serif"; g.fillStyle = "#cfe6d6";
+      g.fillText("সবচেয়ে লম্বা র‍্যালি " + d.rally + " হিট • স্ম্যাশ " + d.smashes + "টি" + (d.kmh ? " • সেরা স্ম্যাশ " + d.kmh + " কিমি/ঘণ্টা" : ""), 600, 540);
+      g.fillStyle = "rgba(255,255,255,0.65)"; g.font = "500 22px 'Hind Siliguri', sans-serif";
+      var dt = new Date();
+      g.fillText(dt.getDate() + "/" + (dt.getMonth() + 1) + "/" + dt.getFullYear(), 600, 584);
+      function done(blob) {
+        if (!blob) { if (msg) msg.textContent = "ছবি বানাতে সমস্যা হয়েছে — আবার চেষ্টা করো।"; return; }
+        var file = null;
+        try { file = new File([blob], "badminton-result.png", { type: "image/png" }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          navigator.share({ files: [file], title: "3D ব্যাডমিন্টন বিডি — ম্যাচের ফলাফল" }).then(function () { if (msg) msg.textContent = "শেয়ার হয়ে গেছে!"; }).catch(function () {});
+        } else {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a"); a.href = url; a.download = "badminton-result.png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          if (msg) msg.textContent = "ফলাফলের ছবি ডাউনলোড হয়েছে — যেকোনো অ্যাপে পাঠিয়ে দাও!";
+        }
+      }
+      if (cv.toBlob) cv.toBlob(done, "image/png"); else { var du = cv.toDataURL("image/png"); fetch(du).then(function (r) { return r.blob(); }).then(done).catch(function () { done(null); }); }
     }
     function renderShop() {
       var el = $("shopPanel"); if (!el) return;
@@ -2544,6 +2867,7 @@
         else careerMsg = "ক্যারিয়ারের পরের ধাপ আনলক: " + CAREER[PROF.careerStage].label;
         renderCareer();
       }
+      var badgesBefore = badgesUnlocked();
       PROF.coins += coins; PROF.xp += xp; PROF.matches++;
       if (won) PROF.wins++; else PROF.losses++;
       /* Step 12 — সিজন লিগ পয়েন্ট: জয়ে ৩, হারে ১ (অনলাইন/২-জন/ট্রেনিং বাদে) */
@@ -2562,9 +2886,17 @@
         RACKETS.forEach(function (r, i) { if (r.freeLv === PROF.level) PROF.ownR[i] = true; });
         JERSEYS.forEach(function (j, i) { if (j.freeLv === PROF.level) PROF.ownJ[i] = true; });
       }
+      /* Step 14 — এই ম্যাচে নতুন ব্যাজ খুললে নামসহ জানাও */
+      var badgeMsg = "";
+      if (badgesUnlocked() > badgesBefore) {
+        var newNames = [];
+        BADGES.forEach(function (b) { if (b.test()) newNames.push(b.name); });
+        badgeMsg = "<br>নতুন ব্যাজ খুলেছে: " + newNames.slice(badgesBefore).join(", ") + "!";
+        setTimeout(function () { tone(1046, 0.12, "sine", 0.15); setTimeout(function () { tone(1318, 0.18, "sine", 0.15); }, 110); }, 400);
+      }
       renderProfile(); renderShop(); updateCoinChip();
       acctSave();
-      return "+" + bnN(coins) + " কয়েন • +" + bnN(xp) + " XP" + leagueMsg + (lvMsg ? " • " + lvMsg : "") + (careerMsg ? "<br>" + careerMsg : "");
+      return "+" + bnN(coins) + " কয়েন • +" + bnN(xp) + " XP" + leagueMsg + (lvMsg ? " • " + lvMsg : "") + (careerMsg ? "<br>" + careerMsg : "") + badgeMsg;
     }
 
     /* ================= Step 10 — ভয়েস (TTS লাইন / আম্পায়ার / কমেন্ট্রি), চ্যাট, পুশ-টু-টক ================= */
@@ -2859,6 +3191,7 @@
     /* ---------------- শাটল ---------------- */
     var shuttle = new THREE.Group();
     var shuttleMats = {};
+    var shuttleFeathers = null; // Step 14 — পালকের স্কার্ট আলাদাভাবে ঘোরানো/দোলানোর জন্য
     (function buildShuttle() {
       // কর্ক + লাল ব্যান্ড
       shuttleMats.cork = mat(0xf0e6d2, 0.5);
@@ -2882,7 +3215,7 @@
       fgeo.setIndex(idxArr); fgeo.computeVertexNormals();
       shuttleMats.feather = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, side: THREE.DoubleSide });
       var feathers = new THREE.Mesh(fgeo, shuttleMats.feather);
-      shuttle.add(feathers);
+      shuttle.add(feathers); shuttleFeathers = feathers;
       shuttle.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
     })();
     world.add(shuttle);
@@ -3009,7 +3342,7 @@
     trailLine.frustumCulled = false; world.add(trailLine);
     function updateTrail() {
       var sp = SH.vel.length();
-      if (SH.live && sp > 6) { trailArr.pop(); trailArr.unshift(SH.pos.clone()); }
+      if (SH.live && sp > 6) { var tv = trailArr.pop(); tv.copy(SH.pos); trailArr.unshift(tv); } // Step 14 — ভেক্টর পুনর্ব্যবহার, প্রতি ফ্রেমে নতুন অবজেক্ট নয়
       else { for (var i = 0; i < TRAIL_N; i++) trailArr[i].copy(SH.pos); }
       for (var j = 0; j < TRAIL_N; j++) { trailPosA[j * 3] = trailArr[j].x; trailPosA[j * 3 + 1] = trailArr[j].y; trailPosA[j * 3 + 2] = trailArr[j].z; }
       trailGeo.attributes.position.needsUpdate = true;
@@ -3051,7 +3384,7 @@
       score: [0, 0], sets: [0, 0], setHistory: [], server: 0,
       state: "idle", stateT: 0, paused: false, matchOver: false,
       cpuTimer: 0, cpuTarget: null, cpuPlan: null, rallyHits: 0,
-      maxRally: 0, smashCount: 0, cupRound: 0, cupResults: [], lastWinner: 0, challenge: false,
+      maxRally: 0, smashCount: 0, bestSmashKmh: 0, cupRound: 0, cupResults: [], lastWinner: 0, challenge: false,
       targetPoints: 21, setsToWin: 2, timeMode: "day", dayT: 0.35,
       online: null, isGuest: false, netTimer: 0, guestInput: { mx: 0, mz: 0 }, lastGuestShot: null,
       weather: "clear", replay: false
@@ -3288,7 +3621,16 @@
       sndHit(kind === "smash");
       if (kind === "smash") noiseBurst(0.16, 0.16, 480);
       if (shooter === P1 && navigator.vibrate) navigator.vibrate(kind === "smash" ? 35 : 12);
-      if (kind === "smash" && shooter === P1) { G.smashCount++; banner("স্ম্যাশ!", "", 650); }
+      if (kind === "smash" && shooter === P1) {
+        G.smashCount++;
+        /* Step 14 — স্ম্যাশের আসল গতি: শাটলের বেগ (মি/সে) × ৩.৬ = কিমি/ঘণ্টা। এই ম্যাচের সেরা
+           আর আজীবন সেরা দুটোই রাখা হয় — প্রোফাইল কার্ড আর ব্যাজে কাজে লাগে */
+        var kmh = Math.round(SH.vel.length() * 3.6);
+        if (kmh > (G.bestSmashKmh || 0)) G.bestSmashKmh = kmh;
+        if (kmh > (PROF.bestSmash || 0)) PROF.bestSmash = kmh;
+        PROF.totalSmashes = (PROF.totalSmashes || 0) + 1;
+        banner("স্ম্যাশ! " + bnN(kmh) + " কিমি/ঘণ্টা", "", 700);
+      }
       if (kind === "cross" && shooter === P1 && Math.random() < 0.45) comment("ক্রস-কোর্ট! ধোঁকা খেয়ে প্রতিপক্ষ উল্টো দিকে ছুটলো!");
       if (kind === "backhand" && shooter === P1 && Math.random() < 0.35) comment("ব্যাকহ্যান্ডে ঘুরিয়ে মারলো — দারুণ টেকনিক!");
       // Step 10 — স্ম্যাশ ক্যাম: বড় স্ম্যাশে সংক্ষিপ্ত স্লো-মোশন (অনলাইনে না — সিঙ্ক নষ্ট হবে), reduced-motion সম্মান করে
@@ -3405,6 +3747,7 @@
       G.score[wi]++; G.server = wi;
       if (G.mode === "train") G.server = 1; // ট্রেনিংয়ে ফিডারই বারবার সার্ভ করে
       if (G.rallyHits > G.maxRally) G.maxRally = G.rallyHits;
+      if (G.maxRally > (PROF.bestRally || 0)) PROF.bestRally = G.maxRally; // Step 14 — আজীবন সবচেয়ে লম্বা র‍্যালি
       var loser = other(winner);
       winner.celebrateT = 0.9;
       var ek = ["wave", "dance", "clap", "heart", "salam"][Math.floor(Math.random() * 5)];
@@ -3474,7 +3817,10 @@
       $("btnAgain").textContent = againTxt;
       $("finalScore").textContent = G.sets[0] + " – " + G.sets[1];
       $("finalSets").textContent = "সেট স্কোর: " + G.setHistory.join(", ");
-      $("finalStats").textContent = "সবচেয়ে লম্বা র‍্যালি: " + G.maxRally + " হিট • তোমার স্ম্যাশ: " + G.smashCount + "টি";
+      $("finalStats").textContent = "সবচেয়ে লম্বা র‍্যালি: " + bnN(G.maxRally) + " হিট • তোমার স্ম্যাশ: " + bnN(G.smashCount) + "টি" + (G.bestSmashKmh ? " • সেরা স্ম্যাশ: " + bnN(G.bestSmashKmh) + " কিমি/ঘণ্টা" : "");
+      /* Step 14 — শেয়ার-ছবির জন্য এই ম্যাচের আসল সারসংক্ষেপ রেখে দাও */
+      LAST_MATCH = { me: (G.mode === "2p" ? nameOf(P1) : (playerName || nameOf(P1))), opp: nameOf(P2), sets: G.sets.slice(), hist: G.setHistory.slice(), rally: G.maxRally, smashes: G.smashCount, kmh: G.bestSmashKmh || 0, venue: (VENUES[venue] ? VENUES[venue].name : ""), won: wi === 0 };
+      var smEl = $("shareMsg"); if (smEl) smEl.textContent = "";
       // Step 10 — জয়ে কনফেত্তি + বিজয়ীর লম্বা সেলিব্রেশন + পুরস্কার (কয়েন/XP/মিশন/ক্যারিয়ার)
       if (wi === 0 && !(G.online && G.isGuest)) {
         spawnConfetti(G.mode === "cup" || G.mode === "career" || PROF.careerDone);
@@ -3497,7 +3843,7 @@
       if (typeof preview !== "undefined") preview.on = false;
       P1.stam = 1; P2.stam = 1; comment("");
       G.score = [0, 0]; G.sets = [0, 0]; G.setHistory = []; G.server = 0; G.matchOver = false;
-      G.maxRally = 0; G.smashCount = 0;
+      G.maxRally = 0; G.smashCount = 0; G.bestSmashKmh = 0;
       G.screen = "play"; G.paused = false;
       $("menuOv").className = "overlay"; $("endOv").className = "overlay"; $("pauseOv").className = "overlay";
       $("hud").className = "on";
@@ -3965,7 +4311,7 @@
     })();
 
     /* ---------- চ্যালেঞ্জ / রুম কোড — কোডের ভেতরেই চরিত্র + মাঠ + লেভেল ---------- */
-    var VENUE_LIST = ["indoor", "field", "school", "river", "beach", "rooftop", "tea", "park", "haat", "mirpur", "ctg", "khulna"], COURT_LIST = ["green", "blue", "wood"], DIFF_LIST = ["easy", "medium", "hard"];
+    var VENUE_LIST = ["indoor", "field", "school", "river", "beach", "rooftop", "tea", "park", "haat", "mirpur", "ctg", "khulna", "pond", "hill", "street"], COURT_LIST = ["green", "blue", "wood"], DIFF_LIST = ["easy", "medium", "hard"];
     var WEATHER_LIST = ["clear", "wind", "rain", "fog"];
     var COURT_NAMES = { green: "সবুজ", blue: "নীল", wood: "কাঠের" };
     var POINTS_LIST = [11, 15, 21], SETS_LIST = [1, 2, 3], TIME_LIST = ["day", "evening", "night", "auto"];
@@ -4564,6 +4910,7 @@
     });
     $("btnReplay").addEventListener("click", function () { audio(); if (G.screen === "play" && !G.paused) startReplay(false); });
     $("btnEndReplay").addEventListener("click", function () { audio(); startReplay(true); });
+    $("btnShareResult").addEventListener("click", function () { audio(); shareResultImage(); });
     $("btnReplaySkip").addEventListener("click", function () { audio(); if (G.replay) endReplay(); });
     $("btnAgain").addEventListener("click", function () {
       audio();
@@ -4683,7 +5030,7 @@
       // র‍্যাকেট-হেড ট্রেইল — সুইং চললে মাথার পথ ধরে আলোর লেজ আঁকা হয়, থামলে মুছে যায়
       if (p.tipLine && p.racketHead) {
         p.racketHead.getWorldPosition(_hw);
-        if (p.swingT > 0) { p.tipPts.pop(); p.tipPts.unshift(_hw.clone()); p.tipLine.visible = true; }
+        if (p.swingT > 0) { var tpv = p.tipPts.pop(); tpv.copy(_hw); p.tipPts.unshift(tpv); p.tipLine.visible = true; } // Step 14 — পপ করা ভেক্টরটাই আবার ব্যবহার (অ্যালোকেশন বাঁচে)
         else { for (var tpi = 0; tpi < p.tipPts.length; tpi++) p.tipPts[tpi].copy(_hw); p.tipLine.visible = false; }
         var tpa = p.tipGeo.attributes.position.array;
         for (var tpj = 0; tpj < p.tipPts.length; tpj++) { tpa[tpj * 3] = p.tipPts[tpj].x; tpa[tpj * 3 + 1] = p.tipPts[tpj].y; tpa[tpj * 3 + 2] = p.tipPts[tpj].z; }
@@ -4724,6 +5071,27 @@
         p.headG.rotation.x = 0.3;
         p.armL.rotation.z = 0.12;
       } else if (p.swingT <= 0 && p.emoteT <= 0) p.headG.rotation.x *= 0.8;
+      // Step 14 — চোখ শাটলের দিকে: মাথা শাটলের দিক আর উচ্চতা অনুযায়ী ঘোরে/ঝোঁকে, তাই
+      // খেলোয়াড় সত্যিই শাটলটা দেখছে বলে মনে হয় (সুইং/ইমোটের সময় এই ট্র্যাকিং বন্ধ)
+      if (p.swingT <= 0 && p.emoteT <= 0 && p.celebrateT <= 0 && !tired && typeof SH !== "undefined" && SH.live) {
+        var hdx = SH.pos.x - p.x, hdz = SH.pos.z - p.z, hd = Math.sqrt(hdx * hdx + hdz * hdz);
+        if (hd < 7.5) {
+          var fh = Math.atan2(-Math.sin(p.rotY), -Math.cos(p.rotY));
+          var dh = Math.atan2(hdx, hdz) - fh;
+          while (dh > Math.PI) dh -= Math.PI * 2;
+          while (dh < -Math.PI) dh += Math.PI * 2;
+          var yawT = clamp(dh, -0.55, 0.55), pitT = clamp((SH.pos.y - 1.6) * 0.17, -0.14, 0.4);
+          var hk = Math.min(1, dt * 10);
+          p.headG.rotation.y += (yawT - p.headG.rotation.y) * hk;
+          p.headG.rotation.x += (pitT - p.headG.rotation.x) * hk;
+        } else p.headG.rotation.y *= 0.85;
+      } else if (p.swingT <= 0 && p.emoteT <= 0) p.headG.rotation.y *= 0.85;
+      // Step 14 — আঙুলের কার্ল: সুইংয়ে মুঠো শক্ত করে র‍্যাকেট ধরে, এমনিতে ঢিলে
+      var curlT = p.swingT > 0 ? -1.05 : -0.38, ck = Math.min(1, dt * 14);
+      [p.foreL, p.foreR].forEach(function (f) {
+        var fgs = f.userData.fingers; if (!fgs) return;
+        for (var fgi = 0; fgi < 4 && fgi < fgs.length; fgi++) fgs[fgi].rotation.x += (curlT - fgs[fgi].rotation.x) * ck;
+      });
       // ইমোট অ্যানিমেশন — ৫ ধরনের
       if (p.emoteT > 0) {
         p.emoteT -= dt;
@@ -4797,15 +5165,24 @@
           p.armL.rotation.x = -0.62 * arc;
           p.hips.position.y -= 0.08 * arc; // গভীর ক্রাউচ
         }
-        if (p.swingT <= 0) { p.armR.rotation.x = -0.55; p.armR.rotation.z = -0.3; p.armR.rotation.y = 0; p.foreR.rotation.x = -0.7; p.racket.rotation.x = 0.5; p.racket.rotation.z = 0; p.hips.rotation.x = 0; p.hips.rotation.y = 0; p.headG.rotation.x = 0; p.prevK = 0; }
+        if (p.swingT <= 0) { p.armR.rotation.x = -0.55; p.armR.rotation.z = -0.3; p.armR.rotation.y = 0; p.foreR.rotation.x = -0.7; p.racket.rotation.x = 0.5; p.racket.rotation.z = 0; p.hips.rotation.x = 0; p.hips.rotation.y = 0; p.headG.rotation.x = 0; p.prevK = 0; if (p.swingKind === "smash") p.landT = 0.3; }
       } else if (p.celebrateT <= 0) {
         p.armR.rotation.x = Math.sin(t * 1.8 + 1) * 0.08 - 0.15;
         p.foreR.rotation.x = -0.7 + Math.sin(t * 1.8) * 0.05;
         p.hips.rotation.x *= 0.8; p.hips.rotation.y *= 0.8;
       }
+      // Step 14 — স্ম্যাশের লাফ থেকে নামার ক্রাউচ: হাঁটু ভাঁজ করে ভার সামলায়, তারপর সোজা হয়
+      if (p.landT > 0) {
+        p.landT -= dt;
+        var lk2 = Math.sin(clamp(1 - Math.max(0, p.landT) / 0.3, 0, 1) * Math.PI);
+        p.hips.position.y -= 0.13 * lk2;
+        p.legL.rotation.x -= 0.3 * lk2; p.legR.rotation.x -= 0.3 * lk2;
+        p.shinL.rotation.x += 0.55 * lk2; p.shinR.rotation.x += 0.55 * lk2;
+      }
     }
 
     /* ---------------- শাটল আপডেট ---------------- */
+    var _shDir = new THREE.Vector3(), _shQ = new THREE.Quaternion(), _shZAxis = new THREE.Vector3(0, 0, 1); // Step 14 — প্রতি স্টেপে clone না করে পুনর্ব্যবহার
     function updateShuttle(dt) {
       if (!SH.live) return;
       SH.prevZ = SH.pos.z;
@@ -4872,10 +5249,17 @@
       shuttle.position.copy(SH.pos);
       var sp = SH.vel.length();
       if (sp > 0.5) {
-        var dir = SH.vel.clone().normalize();
-        var q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+        var dir = _shDir.copy(SH.vel).normalize();
+        var q = _shQ.setFromUnitVectors(_shZAxis, dir);
         shuttle.quaternion.slerp(q, 0.55);
         if (SH.spin) shuttle.rotateZ(SH.spin * dt); // স্পিনে শাটল নিজের অক্ষে ঘোরে — বাঁকের সাথে মিলিয়ে
+      }
+      // Step 14 — পালকের অ্যানিমেশন: স্কার্ট নিজের অক্ষে ঘোরে (গতি যত বেশি, ঘূর্ণন তত দ্রুত),
+      // আর হাওয়ায় পালক হালকা দোলে — ধীর শটে দোল বেশি, দ্রুত স্ম্যাশে পালক শক্ত হয়ে যায়
+      if (shuttleFeathers) {
+        shuttleFeathers.rotation.z -= dt * (2.5 + sp * 0.6);
+        var flut = sp < 7 ? Math.sin(elapsed * 16) * 0.05 * (1 - sp / 8) : 0;
+        shuttleFeathers.scale.set(1 + flut, 1 + flut, 1);
       }
       // হালকা ট্রেইল — স্কেল পালস
       var s = clamp(1 + sp * 0.004, 1, 1.12);
@@ -5027,7 +5411,7 @@
 
     /* ---------------- মূল লুপ (ফিক্সড-স্টেপ) + অটো পারফরম্যান্স টিউনার ---------------- */
     var last = performance.now(), acc = 0, elapsed = 0, animT = 0, frameNo = 0;
-    var perfEMA = 16, perfTimer = 0, perfDrops = 0;
+    var perfEMA = 16, perfTimer = 0, perfDrops = 0, lastStamPct = -1;
     var slowmoT = 0; // Step 10 — স্ম্যাশ ক্যামের স্লো-মোশনের বাকি সময় (আসল সেকেন্ডে)
     function frame(now) {
       requestAnimationFrame(frame);
@@ -5041,7 +5425,7 @@
         perfEMA = perfEMA * 0.94 + Math.min(dtms, 100) * 0.06;
         if (G.screen === "play" && !G.paused) {
           perfTimer += dtms / 1000;
-          if (perfTimer > 3 && perfDrops < 3) {
+          if (perfTimer > 3 && perfDrops < 4) {
             perfTimer = 0;
             if (perfEMA > 25) {
               perfDrops++;
@@ -5049,6 +5433,7 @@
               if (curPR > 1.01) renderer.setPixelRatio(Math.max(1, curPR - 0.5));
               else if (quality === "ultra" || quality === "high") setGfx("medium");
               else if (quality === "medium") setGfx("low");
+              else if (crowdMesh && crowdTotal) { crowdMesh.count = Math.floor(crowdTotal * 0.3); if (crowdHead) crowdHead.count = crowdMesh.count; } // শেষ ধাপ — দর্শক কমিয়ে CPU বাঁচাও
               if (!G.online) { setOnlineStatus("ফোনের জন্য পারফরম্যান্স মোড — গ্রাফিক্স হালকা করা হয়েছে"); setTimeout(function () { if (!G.online) setOnlineStatus(""); }, 2600); }
             }
           }
@@ -5060,11 +5445,11 @@
           step(STEP);
           acc -= STEP;
         }
-        if (crowdMesh && venue === "indoor" && quality !== "low" && frameNo % (quality === "medium" ? 3 : 2) === 0) writeCrowd(animT);
+        if (crowdMesh && (venue === "indoor" || venue === "mirpur") && quality !== "low" && frameNo % (quality === "medium" ? 3 : 2) === 0) writeCrowd(animT); // বাগ ফিক্স — মিরপুরেও একই স্টেডিয়াম-দর্শক, আগে সেখানে দর্শক নড়ত না
         updateFpArm(dtms / 1000, animT);
-        updateTrail();
+        if (frameNo % 2 === 0) updateTrail(); // Step 14 — ট্রেইল অর্ধেক হারে আপডেট, চোখে একই লাগে, CPU বাঁচে
         var sfEl = $("stamFill");
-        if (sfEl) { var spct = Math.round((P1.stam == null ? 1 : P1.stam) * 100); sfEl.style.width = spct + "%"; sfEl.classList.toggle("low", spct < 30); }
+        if (sfEl) { var spct = Math.round((P1.stam == null ? 1 : P1.stam) * 100); if (spct !== lastStamPct) { lastStamPct = spct; sfEl.style.width = spct + "%"; sfEl.classList.toggle("low", spct < 30); } }
         renderer.render(scene, camera);
       } catch (err) {
         errbox.style.display = "block";
