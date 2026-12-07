@@ -630,16 +630,34 @@
     "admins": {
       ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
       "$uid": {
+        ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true || (auth.uid == $uid && root.child('adminEmails').child(auth.token.email.replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')).exists()))"
+      }
+    },
+    "adminEmails": {
+      ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true || root.child('adminEmails').child(auth.token.email.replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')).exists())",
+      "$emailKey": {
         ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)"
       }
     },
     "users": {
       ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
+      ".indexOn": [
+        "email",
+        "lastActive"
+      ],
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
-        "info":    { ".write": "auth != null && auth.uid == $uid" },
-        "profile": { ".write": "auth != null && auth.uid == $uid" },
+        "info": {
+          ".write": "auth != null && auth.uid == $uid"
+        },
+        "profile": {
+          ".write": "auth != null && auth.uid == $uid"
+        },
         "subscription": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)"
+        },
+        "banned": {
           ".read": "auth != null && auth.uid == $uid",
           ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)"
         }
@@ -648,28 +666,37 @@
     "activity": {
       ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
       "$date": {
-        "$uid": { ".write": "auth != null && auth.uid == $uid" }
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid"
+        }
       }
     },
     "bans": {
       "users": {
+        ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
+        ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
         "$uid": {
-          ".read": "auth != null && (auth.uid == $uid || auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
-          ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)"
+          ".read": "auth != null && auth.uid == $uid"
         }
       },
       "devices": {
-        "$did": {
-          ".read": "auth != null",
-          ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)"
+        ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
+        "$deviceId": {
+          ".read": "auth != null"
         }
       }
     },
-    "rooms": {
-      "$code": {
-        ".read": "auth != null",
-        ".write": "auth != null"
+    "subscriptions": {
+      ".read": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
+      ".write": "auth != null && (auth.token.email == 'mamungamingbdteam@gmail.com' || root.child('admins').child(auth.uid).val() == true)",
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid"
       }
+    },
+    "rooms": {
+      ".read": "auth != null",
+      ".write": "auth != null"
     }
   }
 }</pre>
@@ -3045,8 +3072,10 @@
        - ক্লাউড সেভ: users/<uid>/profile-এ নাম/কয়েন/লেভেল/ক্যারিয়ার/সেটিংস; লগইনে ফোন বনাম
          ক্লাউড — যার savedAt/updatedAt নতুন, তার ডেটাই জেতে। লোকাল localStorage অ্যাকাউন্ট
          আগের মতোই থাকে, Firebase না থাকলেও গেম পুরোপুরি চলে।
-       - অ্যাক্টিভিটি: users/<uid>/info + activity/<তারিখ>/<uid> — ভবিষ্যতের অ্যাডমিন প্যানেল
-         (ডেইলি ইউজার/অ্যাক্টিভিটি) এখান থেকেই পড়বে।
+       - অ্যাক্টিভিটি: users/<uid>/info + activity/<তারিখ>/<uid> — অ্যাডমিন প্যানেল
+         (ডেইলি ইউজার/অ্যাক্টিভিটি) এখান থেকেই পড়ে।
+       - সাবস্ক্রিপশন: প্যানেল subscriptions/<uid>-এ লেখে ({plan, status, expiresAt}),
+         গেম লাইভ লিসেনারে সেখান থেকেই পড়ে মেনুতে দেখায়।
        - ব্যান: bans/users/<uid> বা bans/devices/<ডিভাইসআইডি> থাকলেই খেলা বন্ধ (লাইভ লিসেনার)।
        - অ্যাডমিন: mamungamingbdteam@gmail.com অথবা /admins/<uid> == true — Rules-এও একই শর্ত,
          তাই প্যানেল/অ্যাডমিন ডেটা অ্যাডমিন ছাড়া কেউ পাবে না।
@@ -3075,6 +3104,7 @@
     var fbReady = false, fbInitBusy = false, fbInitCbs = [], fbAuthWired = false;
     var fbIsAdmin = false, fbSyncedAt = 0, fbPushTimer = null, fbPermShown = false;
     var fbBanRefUser = null, fbBanRefDev = null, fbBanUserVal = null, fbBanDevVal = null, fbBannedNow = false;
+    var fbSubRef = null;
 
     function fbStatusSet(msg) {
       var a = $("fbStatus"); if (a) a.textContent = msg;
@@ -3183,6 +3213,7 @@
       fbUser = null; fbIsAdmin = false; fbSyncedAt = 0;
       if (fbBanRefUser) { try { fbBanRefUser.off(); } catch (e) {} fbBanRefUser = null; }
       if (fbBanRefDev) { try { fbBanRefDev.off(); } catch (e) {} fbBanRefDev = null; }
+      if (fbSubRef) { try { fbSubRef.off(); } catch (e) {} fbSubRef = null; }
       fbBanUserVal = null; fbBanDevVal = null; fbBanApply();
       var bl = $("btnGoogleLogin"); if (bl) bl.style.display = "";
       var bo = $("btnGoogleLogout"); if (bo) bo.style.display = "none";
@@ -3266,10 +3297,26 @@
         }).catch(function (e) { fbPermHint(e); });
       }).catch(function (e) { fbPermHint(e); });
       fbLogActivity();
-      fdb.ref("users/" + uid + "/subscription").once("value").then(function (snap) {
+      /* সাবস্ক্রিপশন — অ্যাডমিন প্যানেল subscriptions/<uid>-এ লেখে ({plan:"premium", status:"active",
+         startedAt, expiresAt — মিলিসেকেন্ডে}), গেম সেখান থেকেই লাইভ পড়ে, তাই প্যানেল প্রিমিয়াম
+         দিলে/তুললেই মেনুতে সাথে সাথে বদলে যায়। আগে users/<uid>/subscription পড়া হতো — প্যানেল
+         ওখানে লেখে না, তাই প্যানেলের দেওয়া প্রিমিয়াম গেমে কখনো দেখাত না। */
+      if (fbSubRef) { try { fbSubRef.off(); } catch (e) {} fbSubRef = null; }
+      fbSubRef = fdb.ref("subscriptions/" + uid);
+      fbSubRef.on("value", function (snap) {
         var s = snap.val(), el = $("fbSubInfo");
-        if (el) el.textContent = (s && s.plan) ? ("সাবস্ক্রিপশন: " + s.plan + (s.until ? " — " + s.until + " পর্যন্ত" : "")) : "সাবস্ক্রিপশন: ফ্রি";
-      }).catch(function () {});
+        if (!el) return;
+        if (s && s.plan === "premium" && s.status === "active" && s.expiresAt && s.expiresAt > Date.now()) {
+          var dt = "";
+          try { dt = new Date(s.expiresAt).toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }); }
+          catch (e) { var dd = new Date(s.expiresAt); dt = bnN(dd.getDate()) + "/" + bnN(dd.getMonth() + 1) + "/" + bnN(dd.getFullYear()); }
+          el.textContent = "সাবস্ক্রিপশন: প্রিমিয়াম ★ — " + dt + " পর্যন্ত";
+        } else if (s && s.plan === "premium") {
+          el.textContent = "সাবস্ক্রিপশন: প্রিমিয়ামের মেয়াদ শেষ হয়ে গেছে";
+        } else {
+          el.textContent = "সাবস্ক্রিপশন: ফ্রি";
+        }
+      }, function () {});
       if ((user.email || "") === FB_ADMIN_EMAIL) { fbIsAdmin = true; var ab1 = $("fbAdminBadge"); if (ab1) ab1.style.display = ""; }
       else {
         fdb.ref("admins/" + uid).once("value").then(function (snap) {
