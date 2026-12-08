@@ -7501,42 +7501,77 @@
       while (dr < -Math.PI) dr += Math.PI * 2;
       p.rotY += dr * Math.min(1, dt * 9);
       p.group.rotation.y = p.rotY;
-      // রেডি স্ট্যান্স — হাঁটু ভাঁজ করে হালকা ক্রাউচ, এক পা সামনে-এক পা পেছনে, র‍্যাকেট
-      // উঁচিয়ে সামনে, বাম হাত ব্যালান্সে সামনে-বাঁকানো (আসল ব্যাডমিন্টন পোজ)।
-      // Step 16 — আগে এই পোজটা নিচের আইডল ব্রাঞ্চ প্রতি ফ্রেমে মুছে দিত, তাই দুই হাত
-      // সোজা ঝুলে পুতুলের মতো দাঁড়িয়ে থাকত; এখন পোজটা সত্যিই থাকে
-      if (!moving && p.swingT <= 0 && p.emoteT <= 0 && p.celebrateT <= 0 && !(p.sadT > 0)) {
-        p.legL.rotation.x = 0.26; p.legR.rotation.x = -0.2;
-        p.shinL.rotation.x = 0.36; p.shinR.rotation.x = 0.3;
-        p.hips.position.y -= 0.05;
-        // Step 22 — ওজন-স্থানান্তর: দাঁড়িয়ে থাকলেও শরীর ধীরে এক পা থেকে আরেক পায়ে
-        // ভার বদলায় — মানুষ কখনোই মূর্তির মতো দুই পায়ে সমান ভর দিয়ে স্থির থাকে না,
-        // এই ছোট্ট দোলটাই দাঁড়ানো ভঙ্গিকে জীবন্ত করে
-        p.hips.position.x = Math.sin(t * 0.55 + (p.blinkSeed || 0) * 3.1) * 0.02;
-        // Step 20 — স্প্লিট-স্টেপ: র‍্যালি চললে খেলোয়াড় পায়ের পাতায় ছোট ছোট লাফে
-        // ওজন নাড়ায়, হাঁটু তালে তালে ভাঁজ হয়-খোলে — আসল খেলোয়াড় কখনোই মূর্তির
-        // মতো স্থির দাঁড়িয়ে থাকে না, এই নড়াচড়াটাই সেটা বোঝায়
-        if (typeof G !== "undefined" && G.state === "rally") {
-          var ssb = Math.abs(Math.sin(t * 5.2 + p.x * 2.1 + (p.blinkSeed || 0)));
-          p.shinL.rotation.x += ssb * 0.13; p.shinR.rotation.x += ssb * 0.13;
-          p.legL.rotation.x -= ssb * 0.05; p.legR.rotation.x += ssb * 0.04;
-          p.hips.position.y -= ssb * 0.016;
-        }
-        p.armR.rotation.x = -0.62 + Math.sin(t * 3 + p.x) * 0.06;
-        p.armR.rotation.z = -0.38;
-        p.foreR.rotation.x = -0.85 + Math.sin(t * 3 + p.x) * 0.05;
-        p.armL.rotation.x = -0.32 + Math.sin(t * 3 + p.x + 1.3) * 0.05;
-        p.foreL.rotation.x = -0.78;
+      // Step 23 — আসল রেডি স্ট্যান্স (খানের স্ক্রিনশটের পুতুল-ভঙ্গির আসল সমাধান):
+      // আগের পোজে হাঁটুর ভাঁজ উল্টো দিকে ছিল (উরু সামনে + শিনও সামনে = পা সামনে
+      // ছোঁড়া, হাঁটু ভাঁজই নয়), কোমর খাড়া, র‍্যাকেটের হাত শরীরের পাশে ঝুলত —
+      // তাই জোড়া ঠিক থাকলেও দেখতে পুতুলের মতো লাগত। এখন ভঙ্গিটা আসল খেলোয়াড়ের:
+      //  ১) গভীর হাঁটু-ভাঁজ — সামনের উরু সামনে (+০.৫২), শিন পেছনে ফিরে (−০.৬৬) পা
+      //     হাঁটুর নিচে নামে; পেছনের পা পেছনে টানা, হাঁটুতে হালকা ভাঁজ; কোমর ০.১০ নিচে
+      //  ২) পা কাঁধ-সমান ফাঁক (পায়ের জোড়া বাইরের দিকে হেলে) + এক পা সামনে-এক পা
+      //     পেছনে স্প্লিট — যেকোনো দিকে ছোটার প্রস্তুতি
+      //  ৩) পেছনের পায়ের হিল ওঠা (ফুট +০.৩০) — ভর পায়ের পাতায়, হিল মাটিতে ঠেকে না
+      //  ৪) র‍্যাকেট বুকের সামনে উঁচিয়ে: কনুই গভীর ভাঁজে র‍্যাকেটের মাথা সামনে-ওপরে
+      //     (এই রিগে কনুই-ভাঁজের দিকটা সুইংয়ের কনভেনশনেই রাখা — মাথা সামনে ওঠে)
+      //  ৫) ফ্রি হাত ব্যালান্সে পাশে খোলা (নিচের armL.rotation.z ব্লেন্ডে)
+      //  ৬) কোমর সামনে ঝুঁকে (নিচের leanX-এ rw যোগ) + পায়ের পাতায় ছোট বাউন্স,
+      //     ওজন-বদলের দোল, শ্বাসের তালে কাঁধের ওঠানামা, শাটল না থাকলে মাথা ধীরে
+      //     এদিক-ওদিক তাকায় — দাঁড়িয়ে থাকলেও শরীরটা জীবন্ত
+      // পোজটা এখন এক লাফে বসে না: p._rw (রেডি-ওজন) ধীরে ০→১ ওঠে, সব জোড়া সেই
+      // ওজনে ব্লেন্ড হয় — থামা/চলার বদলটা তাই মসৃণ, রোবটের মতো ঝাঁকুনি নেই।
+      // রিসিভার সার্ভের সময় আরও নিচু হয়ে তৈরি থাকে (dep ১.২২)।
+      var inReady23 = !moving && p.swingT <= 0 && p.emoteT <= 0 && p.celebrateT <= 0 && !(p.sadT > 0);
+      if (p._rw == null) p._rw = 0;
+      p._rw += ((inReady23 ? 1 : 0) - p._rw) * Math.min(1, dt * (inReady23 ? 6.5 : 9));
+      var rw = p._rw;
+      // পায়ের ফাঁক (rotation.z) চলার সময়ও মসৃণভাবে শূন্যে ফেরে — অবশিষ্ট হেলান থাকে না
+      p.legL.rotation.z += ((inReady23 ? -0.09 : 0) - p.legL.rotation.z) * Math.min(1, dt * 8);
+      p.legR.rotation.z += ((inReady23 ? 0.09 : 0) - p.legR.rotation.z) * Math.min(1, dt * 8);
+      // Step 23 — পায়ের পাতা সামান্য বাইরের দিকে (টো-আউট): আসল রেডি স্ট্যান্সে পা
+      // দুটো সমান্তরাল থাকে না, পাতা দুটো বাইরের দিকে খোলা থাকে — সামনে/পেছন
+      // থেকেও ভঙ্গিটা চওড়া আর অ্যাথলেটিক পড়ে
+      if (p.footL && p.footR) {
+        p.footL.rotation.y += ((inReady23 ? -0.13 : 0) - p.footL.rotation.y) * Math.min(1, dt * 8);
+        p.footR.rotation.y += ((inReady23 ? 0.13 : 0) - p.footR.rotation.y) * Math.min(1, dt * 8);
+      }
+      if (rw > 0.02) {
+        var srvNow = (typeof G !== "undefined" && G.state === "serve") ? (G.server === 0 ? P1 : P2) : null;
+        var dep = (srvNow && p !== srvNow) ? 1.22 : 1;
+        var inRally23 = typeof G !== "undefined" && G.state === "rally";
+        var bnc = inRally23 ? Math.abs(Math.sin(t * 5.2 + p.x * 2.1 + (p.blinkSeed || 0))) : Math.abs(Math.sin(t * 2.6 + (p.blinkSeed || 0) * 2.0)) * 0.45;
+        var brth = Math.sin(t * 2.2 + (p.blinkSeed || 0) * 2.7);
+        p.legL.rotation.x = lerp(p.legL.rotation.x, 0.56 * dep, rw);
+        p.legR.rotation.x = lerp(p.legR.rotation.x, -0.38 * dep, rw);
+        p.shinL.rotation.x = lerp(p.shinL.rotation.x, -0.70 * dep - (inRally23 ? bnc * 0.09 : 0), rw);
+        p.shinR.rotation.x = lerp(p.shinR.rotation.x, 0.16 - (inRally23 ? bnc * 0.09 : 0), rw);
+        p.hips.position.y -= (0.115 * dep + bnc * 0.018) * rw;
+        p.hips.position.x = Math.sin(t * 0.55 + (p.blinkSeed || 0) * 3.1) * 0.02 * rw; // ওজন এক পা থেকে আরেক পায়ে
+        if (p.footL) p.footL.rotation.x = lerp(p.footL.rotation.x, 0.04, rw);
+        if (p.footR) p.footR.rotation.x = lerp(p.footR.rotation.x, 0.30, rw); // পেছনের পায়ের হিল উঠে — ভর পায়ের পাতায়
+        p.armR.rotation.x = lerp(p.armR.rotation.x, -0.55 + brth * 0.02, rw);
+        p.foreR.rotation.x = lerp(p.foreR.rotation.x, -1.12 + brth * 0.015, rw);
+        if (p.racket) { p.racket.rotation.x = lerp(p.racket.rotation.x, 0.15, rw); p.racket.rotation.z = lerp(p.racket.rotation.z, -0.1, rw); }
+        p.armL.rotation.x = lerp(p.armL.rotation.x, -0.18 + brth * 0.02, rw);
+        p.foreL.rotation.x = lerp(p.foreL.rotation.x, -0.55, rw);
+        if (!(typeof SH !== "undefined" && SH.live)) p.headG.rotation.y = Math.sin(t * 0.6 + (p.blinkSeed || 0) * 1.7) * 0.14 * rw; // শাটল না থাকলে মাথা ধীরে চারপাশ দেখে
       }
       if (moving) p.hips.position.x *= Math.max(0, 1 - dt * 6); // Step 22 — চলা শুরু হলে ওজন-দোল মসৃণভাবে মিলিয়ে যায়
       // Step 16 — সার্ভের পোজ: সার্ভার বাম হাতে শাটল ধরে সামনে তুলে রাখে, র‍্যাকেট-হাত
       // নিচে-পেছনে টানা — সার্ভের আগের মুহূর্তটা চোখে পড়ে, পুতুলের মতো দাঁড়িয়ে থাকে না
+      // Step 23 — সার্ভারের পা-শরীরও এখন আসল সার্ভের ভঙ্গিতে: সামনের পা এগিয়ে,
+      // পেছনের পা পেছনে হিল উঠিয়ে, দুই হাঁটুতে হালকা ভাঁজ, আর সার্ভের আগের ছোট্ট
+      // রিচুয়াল দোল — শাটলের হাত আর র‍্যাকেট ধীরে ধীরে ওঠানামা করে (আসল খেলোয়াড়
+      // সার্ভের আগে ঠিক এভাবেই এক মুহূর্ত স্থির হয়ে তালে দোলে)
       if (typeof G !== "undefined" && G.state === "serve" && p.swingT <= 0 && p.emoteT <= 0 && p.celebrateT <= 0 && !(p.sadT > 0)) {
         var srvP = G.server === 0 ? P1 : P2;
         if (p === srvP) {
-          p.armL.rotation.x = -1.28; p.foreL.rotation.x = -0.32;
-          p.armR.rotation.x = 0.52; p.armR.rotation.z = -0.14; p.foreR.rotation.x = -0.22;
-          p.hips.position.y -= 0.02;
+          var rit = Math.sin(t * 2.4 + (p.blinkSeed || 0)) * 0.03;
+          p.legL.rotation.x = 0.40; p.legR.rotation.x = -0.32;
+          p.shinL.rotation.x = -0.50; p.shinR.rotation.x = 0.18;
+          if (p.footR) p.footR.rotation.x = 0.24; // পেছনের পায়ের হিল উঠে, ভর সামনের পায়ে
+          p.armL.rotation.x = -1.28 + rit; p.foreL.rotation.x = -0.32;
+          p.armR.rotation.x = 0.55; p.armR.rotation.z = -0.14; p.foreR.rotation.x = -0.22 + rit * 0.6;
+          p.hips.position.y -= 0.08;
+          p.headG.rotation.x = 0.06; // চোখ শাটলের দিকে নিচে — সার্ভের আগের মনোযোগ
         }
       }
       // Step 12 — ক্লান্ত ভঙ্গি: মাথা ঝুঁকে থাকে, কাঁধ ঝুলে পড়ে
@@ -7586,7 +7621,7 @@
         p.armR.rotation.x = -0.55 + Math.sin(t * 13) * 0.42 * cf; // মুঠো ওপর-নিচে পাম্প করে
         waistSet(p, "y", Math.sin(t * 5.2) * 0.13 * cf); // Step 21 — সেলিব্রেশনের দোল এখন কোমর-বুক থেকে আসে, পা স্থির থাকে
         p.hips.position.y = 0.98 + Math.abs(Math.sin(t * 10)) * 0.12 * cf;
-      } else if (p.emoteT <= 0 && !(p.sadT > 0)) { p.armL.rotation.z = 0.25; p.armR.rotation.z = -0.3; }
+      } else if (p.emoteT <= 0 && !(p.sadT > 0)) { var srvArm23 = (typeof G !== "undefined" && G.state === "serve" && p === (G.server === 0 ? P1 : P2)); p.armL.rotation.z = srvArm23 ? 0.3 : lerp(0.25, -0.36, p._rw || 0); p.armR.rotation.z = lerp(-0.3, -0.16, p._rw || 0); } // Step 23 — রেডি স্ট্যান্সে ফ্রি হাত ব্যালান্সে পাশে খোলে, র‍্যাকেট-হাত বুকের সামনে আসে; সার্ভারের শাটলের হাত র‍্যাকেটের পাশেই থাকে (পাশে ছড়িয়ে যায় না); চলা/সুইংয়ে আগের মানেই ফেরে
       // সুইং — আসল ব্যাডমিন্টনের মতো ৪ ধাপে: উইন্ড-আপ (হাত মাথার পেছনে, কনুই কক্‌ড, কোমর কোঁচকানো)
       // → স্ট্রাইক (বিস্ফোরক সামনে, কব্জির স্ন্যাপ) → ফলো-থ্রু (হাত শরীরের ওপারে) → রিকভারি।
       // আগের ০.২৮ সেকেন্ডের একটানা নড়াচড়া চোখে পড়ত না — এখন ধাপগুলো আলাদা করে বোঝা যায়।
@@ -7683,7 +7718,7 @@
         // হেলে (পা মাটিতে স্থির), কোমর-বুক বেশি — দৌড়ের সামনে-ঝোঁকটা তাই কোমর
         // থেকে আসে বলে মনে হয়, পুরো শরীর একসাথে হেলে না। থেমে থাকলে হালকা
         // অ্যাথলেটিক কোমর-ভাঁজ (রেডি পোজের ঝোঁক), ক্লান্ত হলে কোমর আরও ঝুঁকে পড়ে
-        var leanX = clamp(locZ * 0.035, -0.2, 0.14) - (moving ? 0 : 0.055) - (tired ? 0.1 : 0); // (নেগেটিভ x = সামনে ঝোঁক)
+        var leanX = clamp(locZ * 0.035, -0.2, 0.14) - (moving ? 0 : 0.055 + 0.14 * (p._rw || 0)) - (tired ? 0.1 : 0); // (নেগেটিভ x = সামনে ঝোঁক) — Step 23: রেডি স্ট্যান্সে ঝোঁকটা আসল খেলোয়াড়ের মতো স্পষ্ট (মোট ~০.২০), শুধু দাঁড়িয়ে থাকলে আগের হালকা ভঙ্গি
         var leanZ = clamp(-locX * 0.03, -0.12, 0.12);
         waistEase(p, "x", [leanX * 0.3, leanX * 0.42, leanX * 0.28], lk3);
         waistEase(p, "z", [leanZ * 0.25, leanZ * 0.4, leanZ * 0.35], lk3);
