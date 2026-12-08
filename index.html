@@ -3030,7 +3030,7 @@
         var elbow = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), skin); // কনুইয়ের জোড়া
         elbow.castShadow = true; f.add(elbow);
         var palm = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), skin);
-        palm.position.set(0, -0.4, 0); palm.scale.y = 1.25; palm.castShadow = true; f.add(palm);
+        palm.position.set(0, -0.4, 0); palm.scale.set(1.08, 1.18, 0.95); palm.castShadow = true; f.add(palm); // Step 25 — লম্বা ডিমের বদলে হালকা চ্যাপ্টা মুঠো — হাতটা আর গোল বলের মতো লাগে না
         // Step 14 — হাতের আঙুল: চার আঙুল + বুড়ো আঙুল, প্রতিটা আলাদা জোড়াসহ — সুইংয়ের সময়
         // মুঠো শক্ত হয়, রেডি পোজে ঢিলে থাকে (animatePlayer-এ কার্ল বদলায়)
         var fingers = [];
@@ -3044,7 +3044,7 @@
           tg.add(box(0.015, 0.026 * fl2, 0.015, skin, 0, -0.012 * fl2, 0));
           var tip = new THREE.Mesh(new THREE.SphereGeometry(0.0095, 7, 6), skin); tip.position.y = -0.027 * fl2; tg.add(tip);
           tg.rotation.x = -0.3; fg.add(tg);
-          fg.rotation.x = -0.35; f.add(fg); fingers.push({ g: fg, tip: tg });
+          fg.rotation.x = -0.35; fg.rotation.y = (fi - 1.5) * 0.055; f.add(fg); fingers.push({ g: fg, tip: tg }); // Step 25 — আঙুলগুলো হালকা পাখার মতো ছড়ানো — এক সারিতে আঠার মতো লেগে থাকে না
         });
         var thG = new THREE.Group(); thG.position.set((f === foreR ? -1 : 1) * 0.052, -0.415, 0.012);
         thG.add(box(0.017, 0.048, 0.017, skin, 0, -0.022, 0));
@@ -3071,8 +3071,33 @@
       }
       var racket = buildRacket3D(cfg.racketCol != null ? cfg.racketCol : cfg.jersey, rkCol2, cfg.racketGrip, rDesign);
       var frame = racket.userData.headMesh;
-      racket.position.set(0, -0.4, 0.02); racket.rotation.x = 0.5;
-      foreR.add(racket);
+      // Step 25 — আসল গ্রিপ: আগে র‍্যাকেটটা তালুর কেন্দ্রে হ্যান্ডেলের একদম মাথা
+      // থেকে ঝুলত আর আঙুলগুলো গ্রিপের পাশে খালি জায়গায় ঝুলে বাঁক খেত — তাই
+      // র‍্যাকেটটা হাতে "আটকানো/লাগানো" মনে হতো, ধরা মনে হতো না, আর হাতটা
+      // অদ্ভুত লাগত। এখন গঠনটা আসল হাতের মতো: একটা হোল্ডার গ্রুপ তালুর কেন্দ্রে
+      // বসে, র‍্যাকেটের গ্রিপের মাঝখানটা ঠিক মুঠোর কেন্দ্রে থাকে (বাট-ক্যাপ
+      // মুঠোর নিচে বেরিয়ে থাকে, শ্যাফট মুঠোর ওপর দিয়ে ওঠে), আর আঙুলগুলো
+      // হোল্ডারেরই অংশ — গ্রিপের গায়ে তির্যকভাবে জড়ানো চার আঙুল সামনে,
+      // বুড়ো আঙুল পেছনে চেপে ধরা। কব্জি যেদিকেই ঘুরুক, মুঠো আর গ্রিপ একসাথে
+      // নড়ে — র‍্যাকেট আর কখনো হাত থেকে আলগা/আটকানো দেখায় না। অ্যানিমেশন
+      // কোড p.racket (হোল্ডার) ঘোরায় — পিভট এখন মুঠোর কেন্দ্রে, আসল কব্জির
+      // স্ন্যাপের মতোই।
+      var gripH = new THREE.Group(); gripH.position.set(0, -0.4, 0.01); gripH.rotation.x = 0.5;
+      racket.position.set(0, 0.12, 0); // গ্রিপের কেন্দ্র (লোকাল y=-০.১২) মুঠোর কেন্দ্রে আসে
+      gripH.add(racket);
+      // গ্রিপে জড়ানো আঙুল — তির্যক মোড়ক (আসল র‍্যাকেট গ্রিপে আঙুল এভাবেই তির্যক জড়ায়)
+      [[0.088, -0.015], [0.043, -0.006], [-0.002, 0.003], [-0.047, 0.012]].forEach(function (fp2) {
+        var wf = box(0.023, 0.056, 0.02, skin, fp2[1], fp2[0], 0.0165);
+        wf.rotation.z = 0.42; wf.rotation.x = -0.3; gripH.add(wf);
+        var wf2 = box(0.021, 0.04, 0.018, skin, fp2[1] + 0.017, fp2[0] - 0.026, 0.0135);
+        wf2.rotation.z = 0.42; wf2.rotation.x = -0.95; gripH.add(wf2); // আঙুলের ডগা গ্রিপের পাশ ঘুরে পেছনে যায়
+      });
+      var wth = box(0.02, 0.078, 0.018, skin, -0.017, 0.028, -0.016); // বুড়ো আঙুল গ্রিপের পেছনে লম্বালম্বি চেপে ধরা
+      wth.rotation.z = -0.32; wth.rotation.x = 0.22; gripH.add(wth);
+      foreR.add(gripH);
+      // ফোরআর্মের পুরনো ঝুলন্ত আঙুলগুলো এখন লুকানো — ওগুলোই ছিল "হাত অদ্ভুত"
+      // দেখানোর কারণ (গ্রিপের বাইরে শূন্যে বাঁক খেত)। মুঠোর আসল আঙুল এখন গ্রিপে।
+      if (foreR.userData.fingers) foreR.userData.fingers.forEach(function (fo2) { if (fo2.g) fo2.g.visible = false; });
 
       // র‍্যাকেটের মাথার ট্রেইল — সুইংয়ের সময় পেছনে আলোর লেজ থাকে, তাই মারাটা চোখে ঝকঝকে স্পষ্ট পড়ে
       var tipN = 14, tipPosA = new Float32Array(tipN * 3), tipColA = new Float32Array(tipN * 3), tipPts = [];
@@ -3098,7 +3123,7 @@
         legL: legL, legR: legR, shinL: shinL, shinR: shinR,
         footL: shinL.userData.foot || null, footR: shinR.userData.foot || null,
         lungeT: 0, lungeSide: 1, crouchT: 0, _diveK: 0, _diveBody: 0,
-        armL: armL, armR: armR, foreL: foreL, foreR: foreR, racket: racket, racketHead: frame, sweat: sweatDrops, swPrev: 0,
+        armL: armL, armR: armR, foreL: foreL, foreR: foreR, racket: gripH, racketHead: frame, sweat: sweatDrops, swPrev: 0,
         tipLine: tipLine, tipPts: tipPts, tipGeo: tipGeo, prevK: 0,
         x: 0, z: 0, vx: 0, vz: 0, facing: cfg.facing, rotY: 0, runPhase: 0, swingT: 0, swingKind: "clear", swingDur: 0.56,
         queuedShot: null, queuedT: 0,
@@ -5377,7 +5402,7 @@
         var s = sparks[i];
         if (s.t > 0.25) { if (s.spr.visible) s.spr.visible = false; continue; }
         s.t += dt;
-        var k = clamp(s.t / 0.22, 0, 1), sc = (s.big ? 0.55 : 0.34) + k * (s.big ? 1.5 : 0.9);
+        var k = clamp(s.t / 0.22, 0, 1), sc = (s.big ? 0.55 : 0.48) + k * (s.big ? 1.5 : 1.2); // Step 25 — সাধারণ হিটের ফ্ল্যাশও বড়: কন্টাক্টের মুহূর্তটা দূর থেকেও স্পষ্ট পড়ে
         s.spr.scale.set(sc, sc, 1);
         s.spr.material.opacity = 0.95 * (1 - k);
       }
@@ -5798,7 +5823,7 @@
     /* সুইং শুরু — kStart = অ্যানিমেশনের কোন ধাপ থেকে শুরু হবে (0=উইন্ড-আপের শুরু, 0.42≈কন্টাক্ট) */
     function startSwing(p, kind, kStart) {
       p.swingKind = kind;
-      p.swingDur = kind === "smash" ? 0.62 : 0.56;
+      p.swingDur = kind === "smash" ? 0.72 : 0.64; // Step 25 — সুইং আরেকটু লম্বা: উইন্ড-আপটা চোখে পড়ে, মারাটা পড়া যায়
       p.swingT = p.swingDur * (1 - (kStart || 0));
       p.prevK = 0;
     }
@@ -5850,10 +5875,13 @@
       SH.curve = clamp(shooter.vx * 0.24 + slice, -curveCap, curveCap);
       SH.spin = SH.curve * 7;
       SH.lastHit = shooter; SH.live = true; G.rallyHits++;
-      // সুইং সিঙ্ক — প্রি-সুইং চলতে থাকলে কন্টাক্ট পয়েন্টে (k≈0.42) মিলিয়ে দাও, না থাকলে স্ট্রাইক-ঘেঁষা শুরু
+      // সুইং সিঙ্ক — Step 25: দুই ক্ষেত্রেই কন্টাক্ট পয়েন্টে (k≈0.44) মিলিয়ে দাও।
+      // আগে প্রি-সুইং না থাকলে k=0.30 (উইন্ড-আপের মাঝে) থেকে শুরু হতো — শাটল
+      // উড়ে যেত অথচ র‍্যাকেট তখনো পেছনে যাচ্ছে, তাই মারাটা চোখে ধরা পড়ত না।
+      // এখন যেই ফ্রেমে শাটল ছোড়া হয়, সেই ফ্রেমেই র‍্যাকেট কন্টাক্ট পোজে থাকে
       shooter.swingKind = kind;
-      shooter.swingDur = kind === "smash" ? 0.62 : 0.56;
-      shooter.swingT = shooter.swingT > 0 ? shooter.swingDur * 0.58 : shooter.swingDur * 0.70;
+      shooter.swingDur = kind === "smash" ? 0.72 : 0.64;
+      shooter.swingT = shooter.swingDur * 0.56;
       // Step 12 — দূরের শাটল ছুঁতে গেলে ডাইভ: শরীর ছুঁড়ে দিয়ে মারা
       // Step 20 — এখন তিন ধাপের স্ট্রেচ পোজ, আসল ব্যাডমিন্টনের মতো: অনেক দূরে →
       // পুরো শরীর ছুঁড়ে ডাইভ (শুয়ে মারা), মাঝারি দূরে → এক পা বাড়িয়ে গভীর
@@ -6768,9 +6796,9 @@
         vsh: [m.sh[3], m.sh[4], m.sh[5]], t: now
       };
       P1.rotY = m.p1[2]; P2.rotY = m.p2[2];
-      if (m.p1[3] > 0) { P1.swingT = m.p1[3]; P1.swingKind = m.p1[4]; P1.swingDur = m.p1[4] === "smash" ? 0.62 : 0.56; } if (m.p1[6] > 0) { P1.emoteKind = m.p1[5]; P1.emoteT = m.p1[6]; }
-      if (m.p2[3] > 0) { P2.swingT = m.p2[3]; P2.swingKind = m.p2[4]; P2.swingDur = m.p2[4] === "smash" ? 0.62 : 0.56; } if (m.p2[6] > 0) { P2.emoteKind = m.p2[5]; P2.emoteT = m.p2[6]; }
-      if (m.p3 && P3 && P4) { P3.x = m.p3[0]; P3.z = m.p3[1]; P3.rotY = m.p3[2]; if (m.p3[3] > 0) { P3.swingT = m.p3[3]; P3.swingKind = m.p3[4]; P3.swingDur = 0.56; } P4.x = m.p4[0]; P4.z = m.p4[1]; P4.rotY = m.p4[2]; if (m.p4[3] > 0) { P4.swingT = m.p4[3]; P4.swingKind = m.p4[4]; P4.swingDur = 0.56; } }
+      if (m.p1[3] > 0) { P1.swingT = m.p1[3]; P1.swingKind = m.p1[4]; P1.swingDur = m.p1[4] === "smash" ? 0.72 : 0.64; } if (m.p1[6] > 0) { P1.emoteKind = m.p1[5]; P1.emoteT = m.p1[6]; }
+      if (m.p2[3] > 0) { P2.swingT = m.p2[3]; P2.swingKind = m.p2[4]; P2.swingDur = m.p2[4] === "smash" ? 0.72 : 0.64; } if (m.p2[6] > 0) { P2.emoteKind = m.p2[5]; P2.emoteT = m.p2[6]; }
+      if (m.p3 && P3 && P4) { P3.x = m.p3[0]; P3.z = m.p3[1]; P3.rotY = m.p3[2]; if (m.p3[3] > 0) { P3.swingT = m.p3[3]; P3.swingKind = m.p3[4]; P3.swingDur = 0.64; } P4.x = m.p4[0]; P4.z = m.p4[1]; P4.rotY = m.p4[2]; if (m.p4[3] > 0) { P4.swingT = m.p4[3]; P4.swingKind = m.p4[4]; P4.swingDur = 0.64; } }
       SH.vel.set(m.sh[3], m.sh[4], m.sh[5]); SH.live = !!m.sh[6];
       SH.curve = m.sh[7] || 0; SH.spin = SH.curve * 7;
       var scoreChanged = G.score[0] !== m.score[0] || G.score[1] !== m.score[1];
@@ -7559,7 +7587,7 @@
         if (p.footR) p.footR.rotation.x = lerp(p.footR.rotation.x, 0.30 * FW, rw); // পেছনের পায়ের হিল উঠে — ভর পায়ের পাতায়
         p.armR.rotation.x = lerp(p.armR.rotation.x, -0.55 + brth * 0.02, rw);
         p.foreR.rotation.x = lerp(p.foreR.rotation.x, -1.12 + brth * 0.015, rw);
-        if (p.racket) { p.racket.rotation.x = lerp(p.racket.rotation.x, 0.15, rw); p.racket.rotation.z = lerp(p.racket.rotation.z, -0.1, rw); }
+        if (p.racket) { p.racket.rotation.x = lerp(p.racket.rotation.x, 0.55, rw); p.racket.rotation.z = lerp(p.racket.rotation.z, -0.1, rw); } // Step 25 — রেডি পোজে র‍্যাকেটের মাথা এখন সামনে-ওপরে ~৪০° উঠে থাকে; আগে ০.১৫-তে মাথা সামনে আনুভূমিক শুয়ে থাকত — পাশ থেকে র‍্যাকেটটা লাঠির মতো লাগত, মাথা প্রায় দেখাই যেত না
         p.armL.rotation.x = lerp(p.armL.rotation.x, -0.18 + brth * 0.02, rw);
         p.foreL.rotation.x = lerp(p.foreL.rotation.x, -0.55, rw);
         if (!(typeof SH !== "undefined" && SH.live)) p.headG.rotation.y = Math.sin(t * 0.6 + (p.blinkSeed || 0) * 1.7) * 0.14 * rw; // শাটল না থাকলে মাথা ধীরে চারপাশ দেখে
@@ -7642,14 +7670,14 @@
         var over = p.swingKind === "smash" || p.swingKind === "clear" || p.swingKind === "cross" || p.swingKind === "backhand";
         var sgn = (p === P1 ? 1 : -1) * (p.swingKind === "backhand" ? -1 : 1); // ব্যাকহ্যান্ডে কোমর উল্টো দিকে ঘোরে
         // ধাপের সময় ভাগ — উইন্ড-আপ লম্বা ও ধীর (চোখে পড়ে), স্ট্রাইক খুব ছোট ও বিস্ফোরক, ফলো-থ্রু লম্বা
-        var wuR = clamp(k / 0.34, 0, 1);
-        var wu = 1 - Math.pow(1 - wuR, 2);              // উইন্ড-আপ — শেষের দিকে ধীর হয়ে জমে ওঠে
-        var stR = clamp((k - 0.34) / 0.14, 0, 1);        // স্ট্রাইক অগ্রগতি
+        var wuR = clamp(k / 0.38, 0, 1);
+        var wu = 1 - Math.pow(1 - wuR, 2);              // উইন্ড-আপ — শেষের দিকে ধীর হয়ে জমে ওঠে (Step 25 — ভাগটা বড়, তাই প্রস্তুতিটা চোখে পড়ে)
+        var stR = clamp((k - 0.38) / 0.12, 0, 1);        // স্ট্রাইক অগ্রগতি — কন্টাক্ট k≈0.44
         var stE = 1 - Math.pow(1 - stR, 3);              // বিস্ফোরক ইজিং — শুরুতেই পুরো গতি
-        var ft = clamp((k - 0.48) / 0.34, 0, 1);         // ফলো-থ্রু অগ্রগতি
+        var ft = clamp((k - 0.50) / 0.32, 0, 1);         // ফলো-থ্রু অগ্রগতি
         var arc = Math.sin(Math.min(k * Math.PI, Math.PI));
         // স্ট্রাইক শুরু হতেই হুশ শব্দ — মারার মুহূর্তটা কানেও ধরা পড়ে
-        if ((p.prevK || 0) < 0.34 && k >= 0.34) noiseBurst(0.13, p.swingKind === "smash" ? 0.30 : 0.17, p.swingKind === "smash" ? 620 : 820);
+        if ((p.prevK || 0) < 0.38 && k >= 0.38) noiseBurst(0.13, p.swingKind === "smash" ? 0.30 : 0.17, p.swingKind === "smash" ? 620 : 820);
         p.prevK = k;
         if (over) {
           p.armR.rotation.x = lerp(lerp(-0.55, -2.78, wu), 0.78, stE);
