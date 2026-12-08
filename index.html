@@ -1207,7 +1207,7 @@
     function setupRenderer(r) {
       r.outputColorSpace = THREE.SRGBColorSpace;
       r.toneMapping = THREE.ACESFilmicToneMapping;
-      r.toneMappingExposure = 1.02; // আগে 1.16 + জোরালো কী-লাইটে মাঠ ধুয়ে সাদা হয়ে যেত — এখন ভারসাম্য রাখা হলো
+      r.toneMappingExposure = 1.07; // Step 20 — 1.02-তে সিনটা একটু ফিকে লাগত; 1.16-এর ধুয়ে-যাওয়া সাদা না হয়ে মাঝামাঝি প্রাণবন্ত মান
       r.shadowMap.enabled = true;
       r.shadowMap.type = THREE.PCFShadowMap;
       r.domElement.addEventListener("webglcontextlost", function (e) { e.preventDefault(); GL_FAILED = true; showGlProblem(); }, false);
@@ -1240,7 +1240,7 @@
 
     var camera = new THREE.PerspectiveCamera(50, 1, 0.1, 120);
 
-    var hemi = new THREE.HemisphereLight(0xdfeee6, 0x1c2b20, 0.8);
+    var hemi = new THREE.HemisphereLight(0xdfeee6, 0x1c2b20, 0.86); // Step 20 — পরিবেশের আলো সামান্য বাড়ল, ছায়ার দিকের মুখ/শরীর আর গাঢ় থাকে না
     scene.add(hemi);
     var keyLight = new THREE.SpotLight(0xffffff, 30, 60, Math.PI / 3.4, 0.45, 1.2);
     keyLight.position.set(0, 13, 2);
@@ -1248,6 +1248,7 @@
     keyLight.shadow.mapSize.set(2048, 2048);
     keyLight.shadow.camera.near = 4; keyLight.shadow.camera.far = 30;
     keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.normalBias = 0.025; // Step 20 — বাঁকা গায়ে (মাথা, হাঁটু, কনুই) ছায়ার দাগ (অ্যাকনি) কমে, ছায়া পরিষ্কার থাকে
     scene.add(keyLight); scene.add(keyLight.target);
     var fillL = new THREE.DirectionalLight(0xbfe3ff, 0.2); fillL.position.set(-10, 8, -8); scene.add(fillL);
     var rimL = new THREE.DirectionalLight(0xffe2b0, 0.22); rimL.position.set(8, 6, -12); scene.add(rimL);
@@ -1369,6 +1370,7 @@
     var QORDER = ["low", "medium", "high", "ultra"];
     /* বিল্ডারদের ভরা গ্লোবাল রেফারেন্স */
     var lampGlow = null, crowdMesh = null, crowdHead = null, crowdTotal = 0, crowdBase = [], specAnim = [];
+    var crowdHair = null, crowdArm = null, ledMats = []; // Step 20 — দর্শকের চুল/হাত + LED বোর্ডের ম্যাটেরিয়াল
     var netMeshG = null, netGeoG = null, netBasePos = null, netTapeG = null, netWob = 0, netHitX = 0;
     var netPostMatG = null, netCapMatG = null, netStrapG = null, netTapeHalf = 0.03, netChoice = "classic"; // Step 16 — নেট স্টাইলের রেফারেন্স
     var floodGroup = null, lampHeadMat = null, poolMat = null, pool1 = null, pool2 = null, pLight1 = null, pLight2 = null;
@@ -1393,7 +1395,7 @@
         }
       }
       if (lampGlow) lampGlow.visible = q.glow;
-      if (crowdMesh) { var cc = Math.floor(crowdTotal * q.crowd); crowdMesh.count = cc; if (crowdHead) crowdHead.count = cc; }
+      if (crowdMesh) { var cc = Math.floor(crowdTotal * q.crowd); crowdMesh.count = cc; if (crowdHead) crowdHead.count = cc; if (crowdHair) crowdHair.count = cc; if (crowdArm) crowdArm.count = cc * 2; }
       if (courtMat && courtMat.map) courtMat.map.anisotropy = q.aniso;
       // Step 16 — পুরো সিনের সব ম্যাটেরিয়ালে needsUpdate দিলে সব শেডার আবার কম্পাইল হয় —
       // ম্যাচের মাঝখানে অটো-টিউনার পিক্সেল-রেশিও কমালেই বড় হ্যাং হতো। এখন শুধু শ্যাডো
@@ -1423,12 +1425,33 @@
         d.position.set(b.x, b.y + bob, b.z); d.rotation.set(0, b.rot, 0); d.scale.set(b.s, b.s, b.s); d.updateMatrix();
         crowdMesh.setMatrixAt(i, d.matrix);
         if (crowdHead) {
-          hd.position.set(b.x, b.y + 0.37 * b.s + bob, b.z); hd.rotation.set(0, b.rot, 0); hd.scale.set(b.s, b.s, b.s); hd.updateMatrix();
+          var hs2 = b.s * (b.hs || 1);
+          hd.position.set(b.x, b.y + 0.37 * b.s + bob, b.z); hd.rotation.set(0, b.rot, 0); hd.scale.set(hs2, hs2, hs2); hd.updateMatrix();
           crowdHead.setMatrixAt(i, hd.matrix);
+        }
+        // Step 20 — চুলের ক্যাপ: মাথার ওপরে হালকা পেছনে হেলে বসে, মাথার মাপ অনুযায়ী
+        if (crowdHair) {
+          var hs3 = b.s * (b.hs || 1) * 1.04;
+          hd.position.set(b.x, b.y + 0.385 * b.s + bob, b.z); hd.rotation.set(-0.38, b.rot, 0); hd.scale.set(hs3, hs3, hs3); hd.updateMatrix();
+          crowdHair.setMatrixAt(i, hd.matrix);
+        }
+        // Step 20 — দুই হাত: এমনিতে পাশে ঝুলে থাকে, দর্শক উত্তেজিত হলেই (পয়েন্ট/
+        // স্ম্যাশ/সেট শেষ) হাত ওপরে উঠে নাড়ায় — গ্যালারি তখন সত্যিই জীবন্ত লাগে
+        if (crowdArm) {
+          var cosR = Math.cos(b.rot), sinR = Math.sin(b.rot);
+          for (var as2 = -1; as2 <= 1; as2 += 2) {
+            var raise = crowdExcite * (0.55 + 0.45 * Math.sin(t * 7.5 + b.ph * 2.7 + (as2 > 0 ? 1.3 : 0)));
+            var lx2 = as2 * 0.215 * b.s;
+            d.position.set(b.x + lx2 * cosR, b.y + 0.24 * b.s + bob, b.z - lx2 * sinR);
+            d.rotation.set(-raise * 2.4, b.rot, as2 * (0.14 + raise * 0.5)); d.scale.set(b.s, b.s, b.s); d.updateMatrix();
+            crowdArm.setMatrixAt(i * 2 + (as2 > 0 ? 1 : 0), d.matrix);
+          }
         }
       }
       crowdMesh.instanceMatrix.needsUpdate = true;
       if (crowdHead) crowdHead.instanceMatrix.needsUpdate = true;
+      if (crowdHair) crowdHair.instanceMatrix.needsUpdate = true;
+      if (crowdArm) crowdArm.instanceMatrix.needsUpdate = true;
     }
 
     /* ---------------- ম্যাটেরিয়াল ---------------- */
@@ -1756,11 +1779,20 @@
 
       // স্ট্যান্ড — ধাপে ধাপে সিট + দর্শক
       var standMat = mat(0x232d33, 0.9);
-      var crowdMats = [0xd94f4f, 0x4f7ad9, 0xf2c14e, 0x53b06a, 0xe8e4da, 0x9b6dd6, 0xef8fb5, 0x4fc3c9].map(function (c) { return mat(c, 0.85); });
+      var railMat = mat(0x9fb4c0, 0.35, 0.7);
+      var crowdMats = [0xd94f4f, 0x4f7ad9, 0xf2c14e, 0x53b06a, 0xe8e4da, 0x9b6dd6, 0xef8fb5, 0x4fc3c9, 0x006a4e, 0xf42a41, 0x2a9d8f, 0xe76f51].map(function (c) { return mat(c, 0.85); });
       var crowdGeo = new THREE.BoxGeometry(0.34, 0.5, 0.3);
       var crowd = new THREE.InstancedMesh(crowdGeo, new THREE.MeshStandardMaterial({ roughness: 0.85 }), 700);
       var headGeo = new THREE.SphereGeometry(0.115, 8, 7);
       var heads = new THREE.InstancedMesh(headGeo, new THREE.MeshStandardMaterial({ roughness: 0.6 }), 700);
+      // Step 20 — দর্শক এখন পূর্ণ মানুষের কাছাকাছি: মাথায় চুলের ক্যাপ (নানা রঙের —
+      // কালো, বাদামি, ধূসর) আর দুই হাত, যা উত্তেজনায় ওপরে ওঠে। আগে সবাই টাক-মাথা
+      // বাক্স-শরীর ছিল, গ্যালারি পুতুলের সারি লাগত
+      var hairGeo = new THREE.SphereGeometry(0.121, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.58);
+      var hairMesh = new THREE.InstancedMesh(hairGeo, new THREE.MeshStandardMaterial({ roughness: 0.95 }), 700);
+      var hairCols = [0x14100c, 0x241a12, 0x3a2a1a, 0x0c0c0e, 0x5a4632, 0x8a8a86, 0x2e2e33];
+      var armGeo = new THREE.BoxGeometry(0.085, 0.42, 0.085); armGeo.translate(0, -0.19, 0); // জ্যামিতির পিভট কাঁধে
+      var armMesh = new THREE.InstancedMesh(armGeo, new THREE.MeshStandardMaterial({ roughness: 0.85 }), 1400);
       var skinTones = [0xb97a4e, 0x8a5a34, 0xc98d64, 0x9a6a42, 0x7a4a28];
       var dummy = new THREE.Object3D(); var ci = 0; var col = new THREE.Color();
       function standRow(cx, cz, rotY, rows, perRow) {
@@ -1768,14 +1800,22 @@
           var step = box(perRow * 0.62 + 2, 0.5, 1.1, standMat, 0, 0, 0, false);
           step.position.set(cx, 0.6 + r * 0.55, cz); step.rotation.y = rotY;
           step.translateZ(r * 1.05); step.receiveShadow = true; stadiumGroup.add(step);
+          // Step 20 — প্রতি ধাপের সামনে ধাতব রেলিং: স্ট্যান্ডটা এখন আসল গ্যালারির মতো স্তরযুক্ত লাগে
+          var rail = box(perRow * 0.62 + 2, 0.045, 0.045, railMat, 0, 0, 0, false);
+          rail.position.set(cx, 1.04 + r * 0.55, cz); rail.rotation.y = rotY;
+          rail.translateZ(r * 1.05 - 0.52); stadiumGroup.add(rail);
           for (var i = 0; i < perRow && ci < 700; i++) {
+            if (i % 9 === 4) continue; // Step 20 — সিঁড়ির আইল: প্রতি ৯ আসনে একটা ফাঁকা ধাপ-পথ
             if (Math.random() < 0.22) continue;
             dummy.position.set(cx, 1.15 + r * 0.55, cz); dummy.rotation.set(0, rotY, 0);
             dummy.translateX((i - (perRow - 1) / 2) * 0.62 + rand(-0.08, 0.08));
             dummy.translateZ(r * 1.05);
-            crowdBase.push({ x: dummy.position.x, y: dummy.position.y, z: dummy.position.z, rot: rotY, s: rand(0.9, 1.14), ph: Math.random() * 6.28 });
-            crowd.setColorAt(ci, col.setHex(crowdMats[Math.floor(Math.random() * crowdMats.length)].color.getHex()));
+            var bodyHex = crowdMats[Math.floor(Math.random() * crowdMats.length)].color.getHex();
+            crowdBase.push({ x: dummy.position.x, y: dummy.position.y, z: dummy.position.z, rot: rotY, s: rand(0.9, 1.14), hs: rand(0.88, 1.15), ph: Math.random() * 6.28 });
+            crowd.setColorAt(ci, col.setHex(bodyHex));
             heads.setColorAt(ci, col.setHex(skinTones[Math.floor(Math.random() * skinTones.length)]));
+            hairMesh.setColorAt(ci, col.setHex(hairCols[Math.floor(Math.random() * hairCols.length)]));
+            armMesh.setColorAt(ci * 2, col.setHex(bodyHex)); armMesh.setColorAt(ci * 2 + 1, col.setHex(bodyHex)); // হাতের রং জামারই রং
             ci++;
           }
         }
@@ -1784,11 +1824,13 @@
       standRow(0, 15.5, Math.PI, 5, 34);
       standRow(-13.5, 0, Math.PI / 2, 4, 26);
       standRow(13.5, 0, -Math.PI / 2, 4, 26);
-      crowd.count = ci; heads.count = ci;
+      crowd.count = ci; heads.count = ci; hairMesh.count = ci; armMesh.count = ci * 2;
       if (crowd.instanceColor) crowd.instanceColor.needsUpdate = true;
       if (heads.instanceColor) heads.instanceColor.needsUpdate = true;
-      stadiumGroup.add(crowd); stadiumGroup.add(heads);
-      crowdMesh = crowd; crowdHead = heads; crowdTotal = ci;
+      if (hairMesh.instanceColor) hairMesh.instanceColor.needsUpdate = true;
+      if (armMesh.instanceColor) armMesh.instanceColor.needsUpdate = true;
+      stadiumGroup.add(crowd); stadiumGroup.add(heads); stadiumGroup.add(hairMesh); stadiumGroup.add(armMesh);
+      crowdMesh = crowd; crowdHead = heads; crowdHair = hairMesh; crowdArm = armMesh; crowdTotal = ci;
       writeCrowd(0);
 
       // দেয়ালের ব্যানার — বাংলা লেখা
@@ -1881,21 +1923,26 @@
       boardMesh.position.set(0, 6.3, -15.49); stadiumGroup.add(boardMesh);
 
       // কোর্টের চারপাশে LED বোর্ড
-      function ledBoard(x, z, rotY) {
+      function ledBoard(x, z, rotY, txt, bg, fg) {
         var t = textTexture(1024, 96, function (g, w, h) {
-          g.fillStyle = "#0a2e1c"; g.fillRect(0, 0, w, h);
-          g.fillStyle = "#7dffb0"; g.font = "700 56px 'Hind Siliguri', sans-serif";
+          g.fillStyle = bg; g.fillRect(0, 0, w, h);
+          g.fillStyle = fg; g.font = "700 56px 'Hind Siliguri', sans-serif";
           g.textAlign = "center"; g.textBaseline = "middle";
-          g.fillText("ব্যাডমিন্টন বিডি • ঢাকা ইনডোর স্টেডিয়াম •", w / 2, h / 2 + 2);
+          g.fillText(txt, w / 2, h / 2 + 2);
         });
-        var m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.6),
-          new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.6, side: THREE.DoubleSide }));
-        m.position.set(x, 0.32, z); m.rotation.y = rotY; stadiumGroup.add(m);
+        // Step 20 — বোর্ডের পেছনে গাঢ় প্যানেল: এখন এগুলো ভাসমান লেখা না, কোর্টের
+        // চারপাশে বসানো আসল LED প্যানেল; চারদিকে আলাদা লেখা আর রং, আলো ধীরে পালস করে
+        var back = box(6.55, 0.72, 0.08, mat(0x10151a, 0.6, 0.3), x, 0.36, z, false);
+        back.rotation.y = rotY; stadiumGroup.add(back);
+        var lm = new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.6, side: THREE.DoubleSide });
+        ledMats.push(lm);
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.6), lm);
+        m.position.set(x, 0.36, z); m.rotation.y = rotY; stadiumGroup.add(m);
       }
-      ledBoard(-(COURT.SUR_W / 2 + 0.9), 0, Math.PI / 2);
-      ledBoard(COURT.SUR_W / 2 + 0.9, 0, -Math.PI / 2);
-      ledBoard(0, -(COURT.SUR_L / 2 + 0.9), 0);
-      ledBoard(0, COURT.SUR_L / 2 + 0.9, 0);
+      ledBoard(-(COURT.SUR_W / 2 + 0.9), 0, Math.PI / 2, "ব্যাডমিন্টন বিডি • লাইভ •", "#0a2e1c", "#7dffb0");
+      ledBoard(COURT.SUR_W / 2 + 0.9, 0, -Math.PI / 2, "ঢাকা ইনডোর স্টেডিয়াম", "#122a4a", "#8fd0ff");
+      ledBoard(0, -(COURT.SUR_L / 2 + 0.9), 0, "বাংলাদেশ ব্যাডমিন্টন ফেডারেশন", "#3d0a14", "#ffb3c0");
+      ledBoard(0, COURT.SUR_L / 2 + 0.9, Math.PI, "শাটল বিডি • খেলা চলছে •", "#2e230a", "#ffd97d");
 
       /* ---------- গ্রামের খোলা মাঠ ---------- */
       // দর্শক ফিগার — পা, শরীর, দুই হাত আর মাথাসহ পুরো মানুষ
@@ -2691,7 +2738,11 @@
       /* Step 19 — পরে থাকা র‍্যাকেট/জার্সির স্ট্যাট বোনাস (গতি/কন্ট্রোল) চরিত্রের নিজের স্ট্যাটের সাথে যোগ হয়;
          প্যানেলের প্রিমিয়াম চরিত্র পরে থাকলে তার নিজের স্ট্যাটসই মূল হিসাব (statOverride) */
       if (skin && skin.statOverride) {
-        p.stats = { spd: skin.statOverride.spd + (skin.spdAdd || 0), pow: skin.statOverride.pow, ctl: Math.min(0.95, skin.statOverride.ctl + (skin.ctlAdd || 0)) };
+        /* Step 20 — বাগ ফিক্স: প্যানেল চরিত্র পরা থাকলে আগে পরে-থাকা র‍্যাকেটের পাওয়ার
+           গুণকটা (powMul) হিসাবেই আসত না — শপে র‍্যাকেটের যে পাওয়ার দেখায়, খেলায়
+           সেটা পাওয়া যেত না। এখন চরিত্রের নিজের পাওয়ার × র‍্যাকেটের গুণক — শপে
+           যা লেখা থাকে, খেলায় হুবহু সেটাই কাজ করে (গতি/কন্ট্রোল আগেই যোগ হতো) */
+        p.stats = { spd: skin.statOverride.spd + (skin.spdAdd || 0), pow: skin.statOverride.pow * (skin.powMul || 1), ctl: Math.min(0.95, skin.statOverride.ctl + (skin.ctlAdd || 0)) };
       } else {
         p.stats = { spd: c.stats.spd + (skin && skin.spdAdd ? skin.spdAdd : 0), pow: c.stats.pow * (skin && skin.powMul ? skin.powMul : 1), ctl: Math.min(0.95, c.stats.ctl + (skin && skin.ctlAdd ? skin.ctlAdd : 0)) };
       }
@@ -2772,6 +2823,11 @@
         hair.position.y = 0.138; hair.scale.set(0.97, 1.02, 1); hair.castShadow = true; headG.add(hair);
         var hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.126, 16, 12), hairMat);
         hairBack.position.set(0, 0.045, cfg.facing * 0.062); hairBack.scale.set(1.0, 0.95, 0.62); hairBack.castShadow = true; headG.add(hairBack);
+        // Step 20 — কপালের ওপর চুলের ফ্রিঞ্জ + কানের ওপর পাশের চুল: সামনে থেকে চুলটা
+        // এখন আসল চুলের মতো কপালে নামে, গোল টুপির মতো বসে থাকে না
+        var fringe = box(0.185, 0.055, 0.035, hairMat, 0, 0.185, -cfg.facing * 0.107);
+        fringe.rotation.x = cfg.facing * 0.32; headG.add(fringe);
+        [-1, 1].forEach(function (s) { headG.add(box(0.028, 0.095, 0.115, hairMat, s * 0.121, 0.1, cfg.facing * 0.012)); });
         if (cfg.hairStyle === "spiky") {
           for (var hi2 = -1; hi2 <= 1; hi2++) {
             var spike = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 6), hairMat);
@@ -2785,12 +2841,27 @@
         bandM.position.y = 0.188; bandM.castShadow = true; headG.add(bandM);
       }
       // চোখ + নাক (মুখের দিক = জার্সি নম্বরের উল্টো দিক) — ক্রিয়েটরে আকার/রং বাছাই করা যায়
-      var eyeMat = mat(cfg.eyeColor != null ? cfg.eyeColor : 0x191008, 0.35);
+      var eyeMat = mat(cfg.eyeColor != null ? cfg.eyeColor : 0x191008, 0.3);
+      var eyeWhiteM = mat(0xf7f3ea, 0.32);
       var eyeR = 0.018 * (cfg.eyeScale || 1);
       var eyeMeshes = []; // চোখের পলক ফেলার অ্যানিমেশনের জন্য রেফারেন্স রাখা হয়
       [-1, 1].forEach(function (s) {
-        var eye = new THREE.Mesh(new THREE.SphereGeometry(eyeR, 10, 8), eyeMat);
-        eye.position.set(s * 0.052, 0.155, -cfg.facing * 0.118); headG.add(eye); eyeMeshes.push(eye);
+        // Step 20 — চোখ এখন তিন অংশে: সাদা চোখের বল + গাঢ় পিউপিল + ছোট্ট আলোর ঝলক।
+        // আগে একটা কালো গোলক ছিল — মুখটা পুতুলের মতো লাগত, এখন চোখে প্রাণ আছে
+        var eg = new THREE.Group();
+        eg.position.set(s * 0.052, 0.155, -cfg.facing * 0.112);
+        var ew = new THREE.Mesh(new THREE.SphereGeometry(eyeR * 1.5, 12, 10), eyeWhiteM);
+        ew.scale.z = 0.62; eg.add(ew);
+        var ep = new THREE.Mesh(new THREE.SphereGeometry(eyeR * 0.95, 10, 8), eyeMat);
+        ep.position.z = -cfg.facing * eyeR * 0.85; eg.add(ep);
+        var hl2 = new THREE.Mesh(new THREE.SphereGeometry(eyeR * 0.34, 6, 5), mat(0xffffff, 0.2));
+        hl2.position.set(s * eyeR * 0.32, eyeR * 0.45, -cfg.facing * eyeR * 1.3); eg.add(hl2);
+        headG.add(eg); eyeMeshes.push(eg);
+      });
+      // Step 20 — গালে হালকা লালচে আভা: মুখে রক্তের ছোঁয়া, প্লাস্টিকের মতো সমতল লাগে না
+      [-1, 1].forEach(function (s) {
+        var chk = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), new THREE.MeshStandardMaterial({ color: 0xd96a4a, roughness: 1, transparent: true, opacity: 0.15 }));
+        chk.position.set(s * 0.082, 0.072, -cfg.facing * 0.098); chk.scale.set(1, 0.72, 0.5); headG.add(chk);
       });
       var ns = cfg.noseScale || 1;
       var nose = box(0.032 * ns, 0.05 * ns, 0.03 * ns, skin, 0, 0.1, -cfg.facing * (0.128 + 0.006 * ns)); headG.add(nose);
@@ -2857,15 +2928,24 @@
         knee.castShadow = true; s.add(knee);
         var calf = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), skin); // পায়ের কাফ মাসল — পেছনে হালকা ফোলা
         calf.position.set(0, -0.2, 0.045); calf.scale.set(0.9, 1.6, 0.9); calf.castShadow = true; s.add(calf);
-        var sh = box(0.13, 0.09, 0.26, shoe, 0, -0.47, 0.05); s.add(sh);
-        s.add(box(0.14, 0.035, 0.28, mat(cfg.band, 0.55), 0, -0.525, 0.05)); // জুতার রঙিন সোল
+        // Step 20 — পা এখন আলাদা ফুট-গ্রুপে, গোড়ালির জোড়া থেকে ঘোরে: দৌড়ে পায়ের
+        // পাতা টো-অফে নিচে ঝোঁকে, সুইংয়ে ওপরে ওঠে — আগে জুতা শিনের সাথে শক্তভাবে
+        // আটকে থাকত, পা-টা কাঠের টুকরোর মতো লাগত। গোড়ালির গোল জোড়া + হিল + ফিতাও এলো
+        var ank = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), skin);
+        ank.position.set(0, -0.44, 0.01); ank.castShadow = true; s.add(ank);
+        var ft = new THREE.Group(); ft.position.set(0, -0.44, 0.02); s.add(ft); s.userData.foot = ft;
+        ft.add(box(0.13, 0.09, 0.26, shoe, 0, -0.03, 0.03));
+        ft.add(box(0.14, 0.035, 0.28, mat(cfg.band, 0.55), 0, -0.085, 0.03)); // জুতার রঙিন সোল
+        ft.add(box(0.12, 0.075, 0.055, shoe, 0, -0.032, -0.102)); // হিল — জুতার পেছনের অংশ
+        var laceM = mat(0xf5f5f5, 0.7);
+        [0.05, 0.098].forEach(function (lz) { var lc = box(0.1, 0.013, 0.03, laceM, 0, 0.013, lz); lc.rotation.x = -0.28; ft.add(lc); }); // জুতার ফিতা
         s.add(box(0.125, 0.12, 0.125, mat(0xf5f5f5, 0.8), 0, -0.36, 0));     // মোজা
         s.add(box(0.132, 0.028, 0.132, mat(cfg.band, 0.6), 0, -0.315, 0));  // Step 15 — মোজার ওপরে রঙিন স্ট্রাইপ
         // Step 14 — পায়ের আঙুল: জুতার সামনে পাঁচটা আলাদা টো-ক্যাপ, গাঢ় ছায়ায় — পা-টা মানুষের মতো ডিটেইল পায়
         var toeMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.shoe || 0xf2f2f2).multiplyScalar(0.68), roughness: 0.55 });
         for (var toi = 0; toi < 5; toi++) {
           var toe = new THREE.Mesh(new THREE.SphereGeometry(0.0165 - Math.abs(toi - 1.5) * 0.0016, 7, 6), toeMat);
-          toe.position.set(-0.048 + toi * 0.024, -0.5, 0.178); toe.scale.set(1, 0.85, 1.25); toe.castShadow = true; s.add(toe);
+          toe.position.set(-0.048 + toi * 0.024, -0.06, 0.158); toe.scale.set(1, 0.85, 1.25); toe.castShadow = true; ft.add(toe);
         }
       });
 
@@ -2886,14 +2966,19 @@
         [-0.036, -0.012, 0.012, 0.036].forEach(function (fx, fi) {
           var fg = new THREE.Group(); fg.position.set(fx, -0.455, 0.004);
           var fl2 = fi === 1 ? 1.12 : (fi === 0 ? 0.92 : 1); // তর্জনী সবচেয়ে লম্বা
-          fg.add(box(0.016, 0.054 * fl2, 0.016, skin, 0, -0.026 * fl2, 0));
-          var tip = new THREE.Mesh(new THREE.SphereGeometry(0.0095, 7, 6), skin); tip.position.y = -0.054 * fl2; fg.add(tip);
-          fg.rotation.x = -0.35; f.add(fg); fingers.push(fg);
+          fg.add(box(0.016, 0.032 * fl2, 0.016, skin, 0, -0.015 * fl2, 0));
+          // Step 20 — আঙুল এখন দুই জোড়ায় ভাঁজ খায়: গোড়ার জোড়া + মাঝের জোড়া আলাদা
+          // ঘোরে, তাই মুঠো ধরলে আঙুল সত্যিকারের আঙুলের মতো বাঁকে, একটানা লাঠি না
+          var tg = new THREE.Group(); tg.position.y = -0.03 * fl2;
+          tg.add(box(0.015, 0.026 * fl2, 0.015, skin, 0, -0.012 * fl2, 0));
+          var tip = new THREE.Mesh(new THREE.SphereGeometry(0.0095, 7, 6), skin); tip.position.y = -0.027 * fl2; tg.add(tip);
+          tg.rotation.x = -0.3; fg.add(tg);
+          fg.rotation.x = -0.35; f.add(fg); fingers.push({ g: fg, tip: tg });
         });
         var thG = new THREE.Group(); thG.position.set((f === foreR ? -1 : 1) * 0.052, -0.415, 0.012);
         thG.add(box(0.017, 0.048, 0.017, skin, 0, -0.022, 0));
         thG.rotation.z = (f === foreR ? 1 : -1) * 0.55; thG.rotation.x = -0.3;
-        f.add(thG); fingers.push(thG);
+        f.add(thG); fingers.push({ g: thG, tip: null });
         f.userData.fingers = fingers;
       });
       armL.rotation.z = 0.25; armR.rotation.z = -0.3; foreL.rotation.x = -0.5; foreR.rotation.x = -0.7;
@@ -2935,6 +3020,8 @@
       return {
         group: g, hips: hips, headG: headG, torso: torso, eyes: eyeMeshes, blinkSeed: Math.random() * 4,
         legL: legL, legR: legR, shinL: shinL, shinR: shinR,
+        footL: shinL.userData.foot || null, footR: shinR.userData.foot || null,
+        lungeT: 0, lungeSide: 1, crouchT: 0, _diveK: 0, _diveBody: 0,
         armL: armL, armR: armR, foreL: foreL, foreR: foreR, racket: racket, racketHead: frame, sweat: sweatDrops, swPrev: 0,
         tipLine: tipLine, tipPts: tipPts, tipGeo: tipGeo, prevK: 0,
         x: 0, z: 0, vx: 0, vz: 0, facing: cfg.facing, rotY: 0, runPhase: 0, swingT: 0, swingKind: "clear", swingDur: 0.56,
@@ -5633,8 +5720,18 @@
       shooter.swingDur = kind === "smash" ? 0.62 : 0.56;
       shooter.swingT = shooter.swingT > 0 ? shooter.swingDur * 0.58 : shooter.swingDur * 0.70;
       // Step 12 — দূরের শাটল ছুঁতে গেলে ডাইভ: শরীর ছুঁড়ে দিয়ে মারা
+      // Step 20 — এখন তিন ধাপের স্ট্রেচ পোজ, আসল ব্যাডমিন্টনের মতো: অনেক দূরে →
+      // পুরো শরীর ছুঁড়ে ডাইভ (শুয়ে মারা), মাঝারি দূরে → এক পা বাড়িয়ে গভীর
+      // হাঁটু-ভাঁজের লাঞ্জ, কাছে কিন্তু একদম নিচু শাটল → দুই হাঁটু ভাঁজ করে বসে স্কুপ
       var dvDx = from.x - shooter.x, dvDz = from.z - shooter.z;
-      if (Math.sqrt(dvDx * dvDx + dvDz * dvDz) > 1.3 && from.y < 1.6) shooter.diveT = 0.55;
+      var dvDist = Math.sqrt(dvDx * dvDx + dvDz * dvDz);
+      if (dvDist > 1.45 && from.y < 1.7) shooter.diveT = 0.95;
+      else if (dvDist > 0.92) {
+        shooter.lungeT = 0.62;
+        var lrx = Math.cos(shooter.rotY || 0), lrz = -Math.sin(shooter.rotY || 0); // চরিত্রের লোকাল ডান দিক (ওয়ার্ল্ডে)
+        shooter.lungeSide = (dvDx * lrx + dvDz * lrz) >= 0 ? 1 : -1;
+      }
+      else if (from.y < 0.78) shooter.crouchT = 0.58;
       spawnSpark(from.x, from.y, from.z, kind === "smash");
       sndHit(kind === "smash");
       if (kind === "smash") noiseBurst(0.16, 0.16, 480);
@@ -7169,12 +7266,20 @@
     function animatePlayer(p, dt, t) {
       p.group.position.set(p.x, 0, p.z);
       // Step 12 — ডাইভ অ্যানিমেশন: শরীর সামনে ছুঁড়ে পড়া, তারপর উঠে দাঁড়ানো
+      // Step 20 — ডাইভ এখন আসল ডাইভের তিন ধাপে: শরীর প্রায় অনুভূমিক হয়ে ছুঁড়ে পড়ে
+      // (পা দুটো ছড়ানো, শরীরে হালকা মোচড়) → মাটিতে এক মুহূর্ত শুয়ে থাকে → হাঁটু
+      // ভাঁজ করে ঠেলে উঠে দাঁড়ায়। আগে শুধু ০.৭২ রেডিয়ান হেলে আবার সোজা হয়ে যেত —
+      // "শুয়ে মারা"টা চোখেই পড়ত না
       if (p.diveT > 0) {
         p.diveT -= dt;
-        var dk = Math.sin(clamp(1 - Math.max(0, p.diveT) / 0.55, 0, 1) * Math.PI);
-        p.group.position.y = -0.3 * dk;
-        p.group.rotation.x = 0.72 * dk;
-      } else p.group.rotation.x = 0;
+        var dkk = clamp(1 - Math.max(0, p.diveT) / 0.95, 0, 1);
+        var dFly = clamp(dkk / 0.38, 0, 1); dFly = 1 - (1 - dFly) * (1 - dFly);
+        var dUp = clamp((dkk - 0.6) / 0.4, 0, 1); dUp = dUp * dUp * (3 - 2 * dUp);
+        p._diveK = dkk; p._diveBody = dFly * (1 - dUp);
+        p.group.position.y = -0.52 * p._diveBody;
+        p.group.rotation.x = 1.04 * p._diveBody;
+        p.group.rotation.z = 0.16 * p._diveBody;
+      } else { p.group.rotation.x = 0; p.group.rotation.z = 0; p._diveK = 0; p._diveBody = 0; }
       // Step 12 — ঘাম: স্ট্যামিনা কমলে মাথা থেকে ফোঁটা ঝরে
       if (p.sweat) {
         var sweaty = (p.stam != null && p.stam < 0.45 && typeof G !== "undefined" && G.screen === "play");
@@ -7202,8 +7307,19 @@
       if (moving && (p === P1 || p === P2)) { if (p.swPrev <= 0 && sw > 0 && Math.random() < 0.45) sndSqueak(); }
       p.swPrev = sw;
       p.legL.rotation.x = sw * amp; p.legR.rotation.x = sw2 * amp;
-      p.shinL.rotation.x = Math.max(0, -sw) * amp * 0.9 + 0.06;
-      p.shinR.rotation.x = Math.max(0, -sw2) * amp * 0.9 + 0.06;
+      // Step 20 — হাঁটুর ভাঁজ এখন আসল দৌড়ের গেইট অনুযায়ী: পা পেছন থেকে সামনে
+      // সুইং-থ্রু করার সময় গোড়ালি সবচেয়ে বেশি ভাঁজ খায় (হিল কিক), মাটিতে ভর
+      // দেওয়া পায়ের হাঁটু প্রায় সোজা থাকে। আগে ভাঁজটা উরুর অবস্থানের সাথে
+      // বাঁধা ছিল — পা মাটিতে থাকতেও হাঁটু ভাঁজ দেখাত, গেইটটা রোবটের মতো লাগত
+      p.shinL.rotation.x = Math.max(0, -Math.cos(p.runPhase)) * amp * 1.12 + Math.max(0, -sw) * amp * 0.25 + 0.06;
+      p.shinR.rotation.x = Math.max(0, -Math.cos(p.runPhase + Math.PI)) * amp * 1.12 + Math.max(0, -sw2) * amp * 0.25 + 0.06;
+      // Step 20 — পায়ের পাতা গোড়ালি থেকে দোলে: টো-অফে পাতা নিচে ঝুঁকে ধাক্কা দেয়,
+      // সুইংয়ে পাতা ওপরে উঠে আসে — পা আর কাঠের টুকরোর মতো শক্ত থাকে না
+      if (p.footL) {
+        var fpA = moving ? 1 : 0;
+        p.footL.rotation.x = 0.06 + fpA * clamp(Math.sin(p.runPhase + 2.5) * 0.42, -0.3, 0.5);
+        p.footR.rotation.x = 0.06 + fpA * clamp(Math.sin(p.runPhase + Math.PI + 2.5) * 0.42, -0.3, 0.5);
+      }
       p.armL.rotation.x = sw2 * amp * 0.7;
       var bob = moving ? Math.abs(Math.sin(p.runPhase)) * 0.07 : Math.sin(t * 2.2 + p.x) * 0.015;
       p.hips.position.y = 0.98 + bob;
@@ -7237,6 +7353,15 @@
         p.legL.rotation.x = 0.26; p.legR.rotation.x = -0.2;
         p.shinL.rotation.x = 0.36; p.shinR.rotation.x = 0.3;
         p.hips.position.y -= 0.05;
+        // Step 20 — স্প্লিট-স্টেপ: র‍্যালি চললে খেলোয়াড় পায়ের পাতায় ছোট ছোট লাফে
+        // ওজন নাড়ায়, হাঁটু তালে তালে ভাঁজ হয়-খোলে — আসল খেলোয়াড় কখনোই মূর্তির
+        // মতো স্থির দাঁড়িয়ে থাকে না, এই নড়াচড়াটাই সেটা বোঝায়
+        if (typeof G !== "undefined" && G.state === "rally") {
+          var ssb = Math.abs(Math.sin(t * 5.2 + p.x * 2.1 + (p.blinkSeed || 0)));
+          p.shinL.rotation.x += ssb * 0.13; p.shinR.rotation.x += ssb * 0.13;
+          p.legL.rotation.x -= ssb * 0.05; p.legR.rotation.x += ssb * 0.04;
+          p.hips.position.y -= ssb * 0.016;
+        }
         p.armR.rotation.x = -0.62 + Math.sin(t * 3 + p.x) * 0.06;
         p.armR.rotation.z = -0.38;
         p.foreR.rotation.x = -0.85 + Math.sin(t * 3 + p.x) * 0.05;
@@ -7278,7 +7403,8 @@
       var curlT = p.swingT > 0 ? -1.05 : -0.38, ck = Math.min(1, dt * 14);
       for (var ffi = 0; ffi < 2; ffi++) {
         var fgs2 = (ffi === 0 ? p.foreL : p.foreR).userData.fingers; if (!fgs2) continue;
-        for (var fgi = 0; fgi < 4 && fgi < fgs2.length; fgi++) fgs2[fgi].rotation.x += (curlT - fgs2[fgi].rotation.x) * ck;
+        // Step 20 — দুই জোড়াই কার্ল করে: গোড়া পুরো, মাঝের জোড়া তার ৭৫% — মুঠোটা জীবন্ত লাগে
+        for (var fgi = 0; fgi < 4 && fgi < fgs2.length; fgi++) { var fo = fgs2[fgi]; if (!fo || !fo.g) continue; fo.g.rotation.x += (curlT - fo.g.rotation.x) * ck; if (fo.tip) fo.tip.rotation.x += (curlT * 0.75 - fo.tip.rotation.x) * ck; }
       }
       // ইমোট অ্যানিমেশন — ৫ ধরনের
       if (p.emoteT > 0) {
@@ -7377,7 +7503,7 @@
         // Step 16 — দৌড়ালে র‍্যাকেট-হাত দৌড়ের তালে হালকা পাম্প করে; থামলে রেডি
         // স্ট্যান্সের পোজই থাকে — আগে এখানে প্রতি ফ্রেমে হাত সোজা নিচে নামিয়ে দেওয়া
         // হতো, সেটাই ছিল পুতুলের মতো ঝুলে-থাকা হাতের আসল কারণ
-        if (moving) { p.armR.rotation.x = sw * amp * 0.38 - 0.28; p.foreR.rotation.x = -0.55; }
+        if (moving) { p.armR.rotation.x = sw * amp * 0.38 - 0.28; p.foreR.rotation.x = -0.55 - Math.max(0, sw) * 0.3; p.foreL.rotation.x = -0.62 - Math.max(0, sw2) * 0.35; } // Step 20 — দৌড়ে দুই কনুই-ই পায়ের উল্টো তালে পাম্প করে, আগে বাম কনুই শক্ত হয়ে থাকত
         p.hips.rotation.x *= 0.8; p.hips.rotation.y *= 0.8;
       }
       // দৌড়ের ভঙ্গি — সামনে দৌড়ালে শরীর সামনে ঝোঁকে, পাশে সরলে পাশে হেলে, কোমর দৌড়ের
@@ -7399,6 +7525,51 @@
         p.hips.position.y -= 0.13 * lk2;
         p.legL.rotation.x -= 0.3 * lk2; p.legR.rotation.x -= 0.3 * lk2;
         p.shinL.rotation.x += 0.55 * lk2; p.shinR.rotation.x += 0.55 * lk2;
+      }
+      // Step 20 — লাঞ্জ পোজ: র‍্যাকেটের পা গভীরে এগিয়ে হাঁটু প্রায় ৯০° ভাঁজ, পেছনের
+      // পা সোজা টানটান পেছনে, কোমর নিচে বসে, ধড় সামনে ঝুঁকে, উল্টো হাত ব্যালান্সে
+      // পেছনে — আসল ব্যাডমিন্টন লাঞ্জের হুবহু ভঙ্গি। সুইংয়ের ওপরে যোগ হয়, তাই
+      // লাঞ্জ করেই মারাটা একসাথে দেখা যায়
+      if (p.lungeT > 0) {
+        p.lungeT -= dt;
+        var lgk = Math.sin(clamp(1 - Math.max(0, p.lungeT) / 0.62, 0, 1) * Math.PI);
+        p.hips.position.y -= 0.21 * lgk;
+        p.legR.rotation.x += 1.0 * lgk;          // সামনের (র‍্যাকেটের) পা গভীরে এগিয়ে
+        p.shinR.rotation.x -= 0.55 * lgk;        // সামনের শিন প্রায় খাড়া — হাঁটুর ভাঁজটা নিখুঁত
+        p.legL.rotation.x -= 0.74 * lgk;         // পেছনের পা সোজা পেছনে টানা
+        p.shinL.rotation.x += 0.28 * lgk;
+        p.hips.rotation.x -= 0.3 * lgk;          // ধড় সামনে ঝুঁকে শাটলের দিকে
+        p.hips.rotation.y += (p.lungeSide || 1) * 0.2 * lgk; // শাটল যেদিকে, কোমর সেদিকে হালকা ঘোরে
+        p.armL.rotation.x += 0.55 * lgk;         // উল্টো হাত ব্যালান্সে পেছনে
+        if (p.footR) p.footR.rotation.x += 0.25 * lgk;
+        if (p.footL) p.footL.rotation.x += 0.55 * lgk; // পেছনের পায়ের গোড়ালি উঠে পাতায় ভর
+      }
+      // Step 20 — বসে-মারা (ডিপ ক্রাউচ স্কুপ): একদম নিচু শাটলে দুই হাঁটু গভীর ভাঁজ
+      // করে প্রায় বসে পড়ে শাটল তোলে, ধড় সামনে ঝুঁকে, বাম হাত সামনে ব্যালান্সে
+      if (p.crouchT > 0) {
+        p.crouchT -= dt;
+        var crk = Math.sin(clamp(1 - Math.max(0, p.crouchT) / 0.58, 0, 1) * Math.PI);
+        p.hips.position.y -= 0.27 * crk;
+        p.legL.rotation.x += 0.8 * crk; p.legR.rotation.x += 0.8 * crk;
+        p.shinL.rotation.x -= 1.02 * crk; p.shinR.rotation.x -= 1.02 * crk;
+        p.hips.rotation.x -= 0.36 * crk;
+        p.armL.rotation.x -= 0.5 * crk;
+        if (p.footL) p.footL.rotation.x += 0.3 * crk;
+        if (p.footR) p.footR.rotation.x += 0.3 * crk;
+      }
+      // Step 20 — ডাইভের পা + উঠে দাঁড়ানো: উড়ন্ত ধাপে পা দুটো ছড়িয়ে (সামনের পা
+      // ভাঁজ, পেছনের পা টানা), ওঠার ধাপে হাঁটু ভাঁজ করে ঠেলে ওঠে
+      if (p._diveBody > 0) {
+        var db2 = p._diveBody;
+        p.legR.rotation.x += 0.55 * db2; p.shinR.rotation.x += 0.7 * db2;
+        p.legL.rotation.x -= 0.8 * db2; p.shinL.rotation.x += 0.35 * db2;
+        p.armL.rotation.x -= 0.8 * db2; // উল্টো হাত সামনে বাড়িয়ে ভার সামলায়
+      }
+      if (p._diveK > 0.6 && p._diveK < 1) {
+        var guk = Math.sin((p._diveK - 0.6) / 0.4 * Math.PI);
+        p.hips.position.y -= 0.15 * guk;
+        p.legL.rotation.x += 0.5 * guk; p.legR.rotation.x += 0.5 * guk;
+        p.shinL.rotation.x -= 0.65 * guk; p.shinR.rotation.x -= 0.65 * guk;
       }
       // Step 15 — পয়েন্ট হারালে হতাশ ভঙ্গি: মাথা নিচু হয়ে ঝুঁকে পড়ে, দুই কাঁধ ঝুলে যায়,
       // শরীর একটু নিচে বসে — তারপর sadT শেষ হলে ধীরে নিজে সোজা হয়ে ওঠে
@@ -7721,6 +7892,7 @@
       updateConfetti(dt);
       updateFireworks(dt);
       if (crowdExcite > 0) crowdExcite = Math.max(0, crowdExcite - dt * 0.22);
+      for (var lpi = 0; lpi < ledMats.length; lpi++) ledMats[lpi].emissiveIntensity = 0.82 + Math.sin(elapsed * 2.1 + lpi * 1.7) * 0.16; // Step 20 — LED বোর্ডের আলো ধীরে ওঠানামা করে
       if (pool1) { pool1.position.set(P1.x, 0.03, P1.z); pool2.position.set(P2.x, 0.03, P2.z); pLight1.position.set(P1.x, 2.3, P1.z); pLight2.position.set(P2.x, 2.3, P2.z); }
       if (blob1) {
         blob1.position.set(P1.x, 0.02, P1.z); blob2.position.set(P2.x, 0.02, P2.z);
