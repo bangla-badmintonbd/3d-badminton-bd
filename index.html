@@ -5674,6 +5674,56 @@
       shuttle.rotation.set(Math.PI / 2.4, 0, 0);
     }
 
+    /* Step 22 — ম্যাচ-শুরুর এন্ট্রি অ্যানিমেশন (ফুটবল গেমের মতো): খেলোয়াড়রা কোর্টের
+       পাশের গেট দিয়ে একে একে সারি বেঁধে হেঁটে মাঠে নামে, দর্শক চিৎকার করে ওঠে,
+       যে যার সার্ভের জায়গায় পৌঁছে দর্শকদের দিকে হাত নাড়ে — তারপর শিস বেজে
+       সার্ভ শুরু। অনলাইনেও একই: হোস্ট এই হাঁটা চালায়, পজিশন স্টেট-প্যাকেটে
+       গেস্টের কাছে যায় (state = "entry"), তাই দুই পাশেই একই এন্ট্রি দেখা যায় */
+    function beginEntry() {
+      G.state = "entry"; G.entryT = 0;
+      var list = [P1, P2];
+      if (dblOn() && P3 && P4) { list.push(P3); list.push(P4); }
+      G.entryList = list.map(function (p, i) {
+        p.x = 6.6 + i * 0.95; p.z = (i % 2 === 0 ? 0.55 : -0.55); // গেটের বাইরে সারি
+        p.vx = 0; p.vz = 0; p.swingT = 0; p.diveT = 0; p.celebrateT = 0; p.emoteT = 0; p.sadT = 0; p.lungeT = 0; p.crouchT = 0; p.landT = 0;
+        return { p: p, delay: i * 0.45, done: false, waved: false };
+      });
+      SH.live = false; SH.lastHit = null;
+      placeShuttleInHand(P1);
+      banner("খেলোয়াড়রা মাঠে নামছেন!", nameOf(P1) + " বনাম " + nameOf(P2), 2200);
+      sndCheer(); crowdExcite = 1;
+      if (G.online && G.isGuest) {
+        // গেস্টের হাঁটা হোস্টের প্যাকেটেই আসে — প্যাকেট একদম আটকে গেলে ফলব্যাক
+        setTimeout(function () { if (G.state === "entry" && G.screen === "play" && !G.matchOver) setupServe(); }, 8000);
+      }
+    }
+    function entryUpdate(dt) {
+      G.entryT += dt;
+      placeShuttleInHand(G.server === 0 ? P1 : P2); // সার্ভার শাটল হাতে নিয়েই হেঁটে নামে
+      var targets = serveTargets();
+      var allDone = true;
+      for (var i = 0; i < G.entryList.length; i++) {
+        var e = G.entryList[i];
+        if (e.done) continue;
+        if (G.entryT < e.delay) { e.p.vx = 0; e.p.vz = 0; allDone = false; continue; }
+        var tg = null;
+        for (var j = 0; j < targets.length; j++) if (targets[j][0] === e.p) tg = targets[j];
+        if (!tg) { e.done = true; continue; }
+        var dx = tg[1] - e.p.x, dz = tg[2] - e.p.z, d = Math.sqrt(dx * dx + dz * dz);
+        if (d < 0.07) {
+          e.p.x = tg[1]; e.p.z = tg[2]; e.p.vx = 0; e.p.vz = 0; e.done = true;
+          if (!e.waved) { e.waved = true; e.p.emoteKind = "wave"; e.p.emoteT = 1.1; } // জায়গায় পৌঁছে দর্শকদের দিকে হাত নাড়ে
+          continue;
+        }
+        allDone = false;
+        var sp = d > 1.6 ? 2.6 : 1.7; // গেট থেকে জোর কদমে, জায়গার কাছে এলে ধীরে
+        var stp = Math.min(d, sp * dt);
+        e.p.vx = dx / d * sp; e.p.vz = dz / d * sp;
+        e.p.x += dx / d * stp; e.p.z += dz / d * stp;
+      }
+      if (allDone || G.entryT > 7) { sndWhistle(); setupServe(); }
+    }
+
     /* ---------------- শট ফিজিক্স ---------------- */
     /* ড্র্যাগসহ সঠিক সমাধান — শাটল যেন ঠিক টার্গেটেই পড়ে। আগের হিসাবে peakExtra দুইবার
        যোগ হয়ে ক্লিয়ার লক্ষ্যের ~২ মিটার বেশি দূরে পড়ত (তাই CPU-র শট খালি বাইরে যেত)।
@@ -6072,7 +6122,7 @@
       } else G.train = null;
       G.state = "preservice"; G.stateT = 0;
       speakBn("ম্যাচ শুরু হচ্ছে! " + nameOf(P1) + " বনাম " + nameOf(P2) + "!", true);
-      setTimeout(setupServe, 1500);
+      beginEntry(); // Step 22 — সরাসরি সার্ভে না গিয়ে আগে এন্ট্রি: খেলোয়াড়রা হেঁটে মাঠে নামে, তারপর সার্ভ
     }
 
     /* ---------------- CPU AI ---------------- */
@@ -7333,7 +7383,13 @@
       var m = Math.sqrt(mx * mx + mz * mz);
       if (m > 1) { mx /= m; mz /= m; }
       if (joyDrive) speed *= 1.12; // জয়স্টিকে খেলোয়াড় একটু দ্রুত ছোটে — মোবাইলে ভালো রেজাল্টের জন্য
-      p.vx = mx * speed; p.vz = mz * speed;
+      // Step 22 — বেগ এখন হঠাৎ লাফ দেয় না: বাটন চাপলেই পূর্ণ গতি আর ছাড়লেই
+      // থেমে যাওয়া ছিল রোবট-ভাবের বড় কারণ। এখন গতি ~৯০ মিলিসেকেন্ডে মসৃণভাবে
+      // ওঠে-নামে (ত্বরণ/মন্দন) — মানুষের পা যেভাবে মাটি ছেড়ে গতি তোলে, ঠিক সেভাবে
+      var vkk = 1 - Math.exp(-dt * 12);
+      p.vx += (mx * speed - p.vx) * vkk; p.vz += (mz * speed - p.vz) * vkk;
+      if (Math.abs(p.vx) < 0.02 && mx === 0) p.vx = 0;
+      if (Math.abs(p.vz) < 0.02 && mz === 0) p.vz = 0;
       p.x += p.vx * dt; p.z += p.vz * dt;
       var s = sideSign(p);
       p.x = clamp(p.x, -3.1, 3.1);
@@ -7343,6 +7399,7 @@
       else p.stam = Math.min(1, p.stam + dt * 0.075);
     }
     var _hw = new THREE.Vector3();
+    var _fv = new THREE.Vector3(); // Step 22 — পায়ের মাটি-সংস্পর্শ মাপার স্ক্র্যাচ ভেক্টর
     /* Step 21 — কোমরের ভাঁজ/মোচড় বণ্টন: একটা ভঙ্গির মান (বেন্ড/টুইস্ট/সাইড-বেন্ড)
        তিন ধাপে ভাগ হয়ে যায় — পেলভিস (hips) সবচেয়ে কম নড়ে (পা মাটিতে স্থির থাকে),
        কোমর (spine) মাঝারি, বুক (chest) সবচেয়ে বেশি। এটাই আসল মেরুদণ্ডের কাজ —
@@ -7389,12 +7446,20 @@
         for (var tpj = 0; tpj < p.tipPts.length; tpj++) { tpa[tpj * 3] = p.tipPts[tpj].x; tpa[tpj * 3 + 1] = p.tipPts[tpj].y; tpa[tpj * 3 + 2] = p.tipPts[tpj].z; }
         p.tipGeo.attributes.position.needsUpdate = true;
       }
-      var moving = Math.abs(p.vx) + Math.abs(p.vz) > 0.4;
-      if (moving) p.runPhase += dt * (Math.abs(p.vx) + Math.abs(p.vz)) * 1.9;
+      var spdNow = Math.abs(p.vx) + Math.abs(p.vz);
+      var moving = spdNow > 0.4;
+      if (moving) p.runPhase += dt * spdNow * 1.9;
       var sw = Math.sin(p.runPhase), sw2 = Math.sin(p.runPhase + Math.PI);
       // Step 12 — ক্লান্ত হলে পায়ের নড়াচড়া ধীর/ছোট হয় + প্রতি পদক্ষেপে মাঝে মাঝে জুতার শব্দ
       var tired = p.stam != null && p.stam < 0.3;
-      var amp = moving ? 0.62 * (tired ? 0.55 : 1) : 0.05;
+      // Step 22 — গেইটের বিস্তার এখন গতির অনুপাতে বাড়ে-কমে আর মসৃণভাবে ওঠানামা করে:
+      // আগে চলা শুরু/থামার মুহূর্তে বিস্তার এক লাফে ০.০৫↔০.৬২ বদলে যেত — পা হঠাৎ
+      // বড় ধাপে চলতে শুরু করত, কার্টুন/রোবটের মতো লাগত। এখন ধীরে হাঁটলে ছোট ধাপ,
+      // জোরে দৌড়ালে বড় ধাপ, আর শুরু-থামা দুটোই ধীরে ধীরে — আসল মানুষের গেইট
+      var ampT = moving ? 0.62 * clamp(spdNow / 6.4, 0.42, 1) * (tired ? 0.55 : 1) : 0.05;
+      if (p._ampS == null) p._ampS = ampT;
+      p._ampS += (ampT - p._ampS) * Math.min(1, dt * (ampT > p._ampS ? 7 : 5));
+      var amp = p._ampS;
       if (moving && (p === P1 || p === P2)) { if (p.swPrev <= 0 && sw > 0 && Math.random() < 0.45) sndSqueak(); }
       p.swPrev = sw;
       p.legL.rotation.x = sw * amp; p.legR.rotation.x = sw2 * amp;
@@ -7412,7 +7477,7 @@
         p.footR.rotation.x = 0.06 + fpA * clamp(Math.sin(p.runPhase + Math.PI + 2.5) * 0.42, -0.3, 0.5);
       }
       p.armL.rotation.x = sw2 * amp * 0.7;
-      var bob = moving ? Math.abs(Math.sin(p.runPhase)) * 0.07 : Math.sin(t * 2.2 + p.x) * 0.015;
+      var bob = moving ? Math.abs(Math.sin(p.runPhase)) * 0.07 * clamp(p._ampS / 0.62, 0.2, 1) : Math.sin(t * 2.2 + p.x) * 0.015;
       p.hips.position.y = 0.98 + bob;
       // শ্বাস-প্রশ্বাস — দাঁড়িয়ে থাকলে বুক ধীরে ওঠানামা করে, দৌড়ালে ছোট আর দ্রুত; চরিত্রটা জীবন্ত লাগে
       if (p.torso) {
@@ -7444,6 +7509,10 @@
         p.legL.rotation.x = 0.26; p.legR.rotation.x = -0.2;
         p.shinL.rotation.x = 0.36; p.shinR.rotation.x = 0.3;
         p.hips.position.y -= 0.05;
+        // Step 22 — ওজন-স্থানান্তর: দাঁড়িয়ে থাকলেও শরীর ধীরে এক পা থেকে আরেক পায়ে
+        // ভার বদলায় — মানুষ কখনোই মূর্তির মতো দুই পায়ে সমান ভর দিয়ে স্থির থাকে না,
+        // এই ছোট্ট দোলটাই দাঁড়ানো ভঙ্গিকে জীবন্ত করে
+        p.hips.position.x = Math.sin(t * 0.55 + (p.blinkSeed || 0) * 3.1) * 0.02;
         // Step 20 — স্প্লিট-স্টেপ: র‍্যালি চললে খেলোয়াড় পায়ের পাতায় ছোট ছোট লাফে
         // ওজন নাড়ায়, হাঁটু তালে তালে ভাঁজ হয়-খোলে — আসল খেলোয়াড় কখনোই মূর্তির
         // মতো স্থির দাঁড়িয়ে থাকে না, এই নড়াচড়াটাই সেটা বোঝায়
@@ -7459,6 +7528,7 @@
         p.armL.rotation.x = -0.32 + Math.sin(t * 3 + p.x + 1.3) * 0.05;
         p.foreL.rotation.x = -0.78;
       }
+      if (moving) p.hips.position.x *= Math.max(0, 1 - dt * 6); // Step 22 — চলা শুরু হলে ওজন-দোল মসৃণভাবে মিলিয়ে যায়
       // Step 16 — সার্ভের পোজ: সার্ভার বাম হাতে শাটল ধরে সামনে তুলে রাখে, র‍্যাকেট-হাত
       // নিচে-পেছনে টানা — সার্ভের আগের মুহূর্তটা চোখে পড়ে, পুতুলের মতো দাঁড়িয়ে থাকে না
       if (typeof G !== "undefined" && G.state === "serve" && p.swingT <= 0 && p.emoteT <= 0 && p.celebrateT <= 0 && !(p.sadT > 0)) {
@@ -7700,6 +7770,40 @@
           p.hips.position.y -= 0.04 * sAmt;
         }
       }
+      // Step 22 — কব্জির ল্যাগ (সেকেন্ডারি মোশন): হাত দ্রুত ঘুরলে কব্জি আর র‍্যাকেট
+      // এক চুল পিছিয়ে থেকে 따라 আসে, হাত থামলে ঝাঁকুনি দিয়ে ধরে ফেলে — এই
+      // পিছু-টানটাই শক্ত পুতুল-ভাব ভেঙে নড়াচড়াকে মানুষের মতো নমনীয় করে।
+      // আগের ফ্রেমে যোগ করা অফসেট বাদ দিয়ে নতুনটা বসে, তাই জমে ড্রিফট হয় না
+      if (p._lagX == null) { p._lagX = 0; p._armPX = p.armR.rotation.x; p._lagAF = 0; p._lagAR = 0; }
+      var armVel22 = dt > 0.0001 ? (p.armR.rotation.x - p._armPX) / dt : 0;
+      p._armPX = p.armR.rotation.x;
+      var lagT22 = clamp(-armVel22 * 0.03, -0.2, 0.2);
+      p._lagX += (lagT22 - p._lagX) * Math.min(1, dt * 16);
+      var naF22 = p._lagX * 0.55, naR22 = p._lagX * 0.85;
+      p.foreR.rotation.x += naF22 - p._lagAF; p._lagAF = naF22;
+      if (p.racket) { p.racket.rotation.x += naR22 - p._lagAR; p._lagAR = naR22; }
+      // Step 22 — মাটির সংস্পর্শ (গ্রাউন্ডিং): দুই পায়ের সোলের আসল ওয়ার্ল্ড-উচ্চতা
+      // মেপে, কোনো সোল পিচের নিচে গেলেই পুরো শরীরটা ঠিক ততটুকু ওপরে তোলা হয়।
+      // পায়ের চেইন (কোমর ০.৯৮ − উরু ০.৫২ − শিন ০.৪৪ − সোল ০.১০) সোজা পায়ে মাটির
+      // ~০.২৩ নিচে যায় — আগের সব ধাপে পা তাই পিচের ভেতরে ঢুকে থাকত। এখন রেডি
+      // স্ট্যান্স, দৌড়, লাঞ্জ, ক্রাউচ, ল্যান্ডিং — সব পোজেই সোল পিচের ওপরেই থাকে।
+      // লিফট শুধু নিচে-যাওয়া ঠেকায়: লাফে পা মাটির ওপরে থাকলে কোনো টান পড়ে না।
+      // এক পা গভীরে গেলে অন্য পা সামান্য ভেসে উঠতে পারে — সেই পা-টা তখন আঙুলের
+      // দিকে ঝুঁকে মাটি ছোঁয়ার ভঙ্গি নেয় (আসল স্প্লিট-স্ট্যান্স/লাঞ্জে যেমন হয়)
+      if (p.footL && p.footR) {
+        p.group.updateMatrixWorld(true);
+        _fv.set(0, -0.104, 0.03); p.footL.localToWorld(_fv); var penL22 = -_fv.y;
+        _fv.set(0, -0.104, 0.03); p.footR.localToWorld(_fv); var penR22 = -_fv.y;
+        var liftT22 = clamp(Math.max(penL22, penR22), 0, 0.42) * (1 - (p._diveBody || 0) * 0.75); // ডাইভে শরীর মাটির কাছেই থাকে — লিফট কমে
+        if (p._lift == null) p._lift = liftT22;
+        p._lift += (liftT22 - p._lift) * Math.min(1, dt * (liftT22 > p._lift ? 30 : 16));
+        if (p._lift > 0.0005) p.group.position.y += p._lift;
+        if (!(p._diveBody > 0.3)) {
+          var flL22 = p._lift - penL22, flR22 = p._lift - penR22; // লিফটের পর পা কতটা ভাসছে
+          if (flL22 > 0.02 && flL22 < 0.17) p.footL.rotation.x += flL22 * 1.7;
+          if (flR22 > 0.02 && flR22 < 0.17) p.footR.rotation.x += flR22 * 1.7;
+        }
+      }
     }
 
     /* ---------------- শাটল আপডেট ---------------- */
@@ -7895,6 +7999,13 @@
         var a = reducedMotion ? 0.6 : t * 0.07;
         tp = new THREE.Vector3(Math.sin(a) * 9.5, 4.6, Math.cos(a) * 9.5 + 2);
         tl = new THREE.Vector3(0, 0.7, 0);
+      } else if (G.screen === "play" && G.state === "entry") {
+        // Step 22 — এন্ট্রি ক্যামেরা: ব্রডকাস্ট-স্টাইলে কোর্টের পাশ থেকে ধীর প্যানে
+        // খেলোয়াড়দের গেট দিয়ে মাঠে নামা দেখায়, তারপর নিজে নিজেই খেলার ক্যামেরায় ফেরে
+        var ea22 = reducedMotion ? 0 : Math.sin(t * 0.22) * 0.7;
+        tp = new THREE.Vector3(8.4 + ea22, 2.7, 5.6);
+        tl = new THREE.Vector3(0.5, 0.85, 0);
+        fovT = 44;
       } else if (eff === "fp") {
         // ফার্স্ট-পারসন — নিজের মাথার জায়গা থেকে, শাটলের দিকে তাকানো; নিজের হাত/র‍্যাকেট ক্যামেরায় দেখা যায় না (আগের মতো)
         tp = new THREE.Vector3(me.x, 1.64, me.z - s * 0.16);
@@ -8052,7 +8163,7 @@
         if (trainTarget.visible) { var tsc = 1 + Math.sin(elapsed * 4.2) * 0.07; trainTarget.scale.set(tsc, 1, tsc); }
       }
       if (trainWall) trainWall.visible = (G.mode === "train" && G.screen === "play" && !!G.train && !!G.train.wall);
-      if (G.mode === "train" && G.train && G.screen === "play" && !G.paused && !G.matchOver) {
+      if (G.mode === "train" && G.train && G.screen === "play" && !G.paused && !G.matchOver && G.state !== "entry") {
         G.train.tLeft -= dt;
         G.train.msgT -= dt;
         if (G.train.msgT <= 0) { G.train.msgT = 0.5; comment("ট্রেনিং — বাকি " + bnN(Math.max(0, Math.ceil(G.train.tLeft))) + " সেকেন্ড • " + (G.train.wall ? "রিটার্ন: " : "টার্গেট হিট: ") + bnN(G.train.hits) + " / শট: " + bnN(G.train.shots)); }
@@ -8062,7 +8173,10 @@
         if (G.online && G.isGuest) smoothGuestNet(dt);
         recTick++;
         if ((G.state === "rally" || (G.state === "point" && G.stateT < 0.7)) && recTick % 2 === 0) recordFrame();
-        if (G.state === "serve") {
+        if (G.state === "entry") {
+          // Step 22 — এন্ট্রি: হোস্ট/লোকাল হাঁটা চালায়; গেস্টের পজিশন প্যাকেটেই আসে
+          if (!(G.online && G.isGuest)) entryUpdate(dt);
+        } else if (G.state === "serve") {
           if (G.online && G.isGuest) { /* গেস্টে সার্ভ সেটআপ হোস্টের প্যাকেটেই আসে — লোকাল সিমুলেশন বন্ধ */ }
           else {
           var srv = G.server === 0 ? P1 : P2;
