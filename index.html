@@ -2983,35 +2983,40 @@
       });
       var shinL = limb(0.105, 0.46, skin), shinR = limb(0.105, 0.46, skin);
       shinL.position.y = -0.52; shinR.position.y = -0.52; legL.add(shinL); legR.add(shinR);
+      // Step 24 — জুতার দিক এখন মুখের দিকের সাথে মিলিয়ে বানানো হয় (fz): মুখ/বুক
+      // যেদিকে (-facing·Z), জুতার আঙুলও সেদিকে, কাফ পেছনে। আগে জুতা সবসময় +Z মুখে
+      // বানানো হতো — ফলে কাছের প্লেয়ারের (facing=+1) জুতা উল্টো দিকে থাকত, পা-জোড়া
+      // ক্যামেরার দিকে মুখ করে আছে বলে মনে হতো, যদিও ধড়ের পিঠ ক্যামেরার দিকেই ছিল
+      var fz = cfg.facing > 0 ? -1 : 1;
       [shinL, shinR].forEach(function (s) {
         var knee = new THREE.Mesh(new THREE.SphereGeometry(0.064, 12, 10), skin); // হাঁটুর গোল জোড়া — পা ভাঁজে জোড়াটা মসৃণ দেখায়
         knee.castShadow = true; s.add(knee);
         var calf = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), skin); // পায়ের কাফ মাসল — পেছনে হালকা ফোলা
-        calf.position.set(0, -0.2, 0.045); calf.scale.set(0.9, 1.6, 0.9); calf.castShadow = true; s.add(calf);
+        calf.position.set(0, -0.2, -0.045 * fz); calf.scale.set(0.9, 1.6, 0.9); calf.castShadow = true; s.add(calf);
         // Step 20 — পা এখন আলাদা ফুট-গ্রুপে, গোড়ালির জোড়া থেকে ঘোরে: দৌড়ে পায়ের
         // পাতা টো-অফে নিচে ঝোঁকে, সুইংয়ে ওপরে ওঠে — আগে জুতা শিনের সাথে শক্তভাবে
         // আটকে থাকত, পা-টা কাঠের টুকরোর মতো লাগত। গোড়ালির গোল জোড়া + হিল + ফিতাও এলো
         var ank = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), skin);
-        ank.position.set(0, -0.44, 0.01); ank.castShadow = true; s.add(ank);
+        ank.position.set(0, -0.44, 0.01 * fz); ank.castShadow = true; s.add(ank);
         // Step 21 — গোড়ালির দুই পাশের হাড়ের উঁচু অংশ: পা-টা জুতার ওপরে এখন আসল
         // গোড়ালির মতো দেখায়, সোজা নল নয়
         [-1, 1].forEach(function (as2) {
           var ab = new THREE.Mesh(new THREE.SphereGeometry(0.017, 7, 6), skin);
-          ab.position.set(as2 * 0.052, -0.425, 0.005); ab.castShadow = true; s.add(ab);
+          ab.position.set(as2 * 0.052, -0.425, 0.005 * fz); ab.castShadow = true; s.add(ab);
         });
-        var ft = new THREE.Group(); ft.position.set(0, -0.44, 0.02); s.add(ft); s.userData.foot = ft;
-        ft.add(box(0.13, 0.09, 0.26, shoe, 0, -0.03, 0.03));
-        ft.add(box(0.14, 0.035, 0.28, mat(cfg.band, 0.55), 0, -0.085, 0.03)); // জুতার রঙিন সোল
-        ft.add(box(0.12, 0.075, 0.055, shoe, 0, -0.032, -0.102)); // হিল — জুতার পেছনের অংশ
+        var ft = new THREE.Group(); ft.position.set(0, -0.44, 0.02 * fz); s.add(ft); s.userData.foot = ft;
+        ft.add(box(0.13, 0.09, 0.26, shoe, 0, -0.03, 0.03 * fz));
+        ft.add(box(0.14, 0.035, 0.28, mat(cfg.band, 0.55), 0, -0.085, 0.03 * fz)); // জুতার রঙিন সোল
+        ft.add(box(0.12, 0.075, 0.055, shoe, 0, -0.032, -0.102 * fz)); // হিল — জুতার পেছনের অংশ
         var laceM = mat(0xf5f5f5, 0.7);
-        [0.05, 0.098].forEach(function (lz) { var lc = box(0.1, 0.013, 0.03, laceM, 0, 0.013, lz); lc.rotation.x = -0.28; ft.add(lc); }); // জুতার ফিতা
+        [0.05, 0.098].forEach(function (lz) { var lc = box(0.1, 0.013, 0.03, laceM, 0, 0.013, lz * fz); lc.rotation.x = -0.28 * fz; ft.add(lc); }); // জুতার ফিতা
         s.add(box(0.125, 0.12, 0.125, mat(0xf5f5f5, 0.8), 0, -0.36, 0));     // মোজা
         s.add(box(0.132, 0.028, 0.132, mat(cfg.band, 0.6), 0, -0.315, 0));  // Step 15 — মোজার ওপরে রঙিন স্ট্রাইপ
         // Step 14 — পায়ের আঙুল: জুতার সামনে পাঁচটা আলাদা টো-ক্যাপ, গাঢ় ছায়ায় — পা-টা মানুষের মতো ডিটেইল পায়
         var toeMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.shoe || 0xf2f2f2).multiplyScalar(0.68), roughness: 0.55 });
         for (var toi = 0; toi < 5; toi++) {
           var toe = new THREE.Mesh(new THREE.SphereGeometry(0.0165 - Math.abs(toi - 1.5) * 0.0016, 7, 6), toeMat);
-          toe.position.set(-0.048 + toi * 0.024, -0.06, 0.158); toe.scale.set(1, 0.85, 1.25); toe.castShadow = true; ft.add(toe);
+          toe.position.set(-0.048 + toi * 0.024, -0.06, 0.158 * fz); toe.scale.set(1, 0.85, 1.25); toe.castShadow = true; ft.add(toe);
         }
       });
 
@@ -7471,10 +7476,15 @@
       p.shinR.rotation.x = Math.max(0, -Math.cos(p.runPhase + Math.PI)) * amp * 1.12 + Math.max(0, -sw2) * amp * 0.25 + 0.06;
       // Step 20 — পায়ের পাতা গোড়ালি থেকে দোলে: টো-অফে পাতা নিচে ঝুঁকে ধাক্কা দেয়,
       // সুইংয়ে পাতা ওপরে উঠে আসে — পা আর কাঠের টুকরোর মতো শক্ত থাকে না
+      // Step 24 — FW: পায়ের পাতার সব rotation.x/y-এর চিহ্ন মুখের দিক অনুযায়ী। জুতা
+      // এখন মুখের দিকেই বানানো (makePlayer-এ fz), তাই facing=+1 প্লেয়ারের পায়ের
+      // ঝোঁক/হিল-তোলা/টো-আউটের চিহ্ন উল্টে দিতে হয় — নাহলে হিল ওঠার বদলে আঙুল
+      // উঠত আর পাতা বাইরের বদলে ভেতরের দিকে খুলত
+      var FW = p.facing > 0 ? -1 : 1;
       if (p.footL) {
         var fpA = moving ? 1 : 0;
-        p.footL.rotation.x = 0.06 + fpA * clamp(Math.sin(p.runPhase + 2.5) * 0.42, -0.3, 0.5);
-        p.footR.rotation.x = 0.06 + fpA * clamp(Math.sin(p.runPhase + Math.PI + 2.5) * 0.42, -0.3, 0.5);
+        p.footL.rotation.x = (0.06 + fpA * clamp(Math.sin(p.runPhase + 2.5) * 0.42, -0.3, 0.5)) * FW;
+        p.footR.rotation.x = (0.06 + fpA * clamp(Math.sin(p.runPhase + Math.PI + 2.5) * 0.42, -0.3, 0.5)) * FW;
       }
       p.armL.rotation.x = sw2 * amp * 0.7;
       var bob = moving ? Math.abs(Math.sin(p.runPhase)) * 0.07 * clamp(p._ampS / 0.62, 0.2, 1) : Math.sin(t * 2.2 + p.x) * 0.015;
@@ -7530,8 +7540,8 @@
       // দুটো সমান্তরাল থাকে না, পাতা দুটো বাইরের দিকে খোলা থাকে — সামনে/পেছন
       // থেকেও ভঙ্গিটা চওড়া আর অ্যাথলেটিক পড়ে
       if (p.footL && p.footR) {
-        p.footL.rotation.y += ((inReady23 ? -0.13 : 0) - p.footL.rotation.y) * Math.min(1, dt * 8);
-        p.footR.rotation.y += ((inReady23 ? 0.13 : 0) - p.footR.rotation.y) * Math.min(1, dt * 8);
+        p.footL.rotation.y += ((inReady23 ? -0.13 * FW : 0) - p.footL.rotation.y) * Math.min(1, dt * 8);
+        p.footR.rotation.y += ((inReady23 ? 0.13 * FW : 0) - p.footR.rotation.y) * Math.min(1, dt * 8);
       }
       if (rw > 0.02) {
         var srvNow = (typeof G !== "undefined" && G.state === "serve") ? (G.server === 0 ? P1 : P2) : null;
@@ -7545,8 +7555,8 @@
         p.shinR.rotation.x = lerp(p.shinR.rotation.x, 0.16 - (inRally23 ? bnc * 0.09 : 0), rw);
         p.hips.position.y -= (0.115 * dep + bnc * 0.018) * rw;
         p.hips.position.x = Math.sin(t * 0.55 + (p.blinkSeed || 0) * 3.1) * 0.02 * rw; // ওজন এক পা থেকে আরেক পায়ে
-        if (p.footL) p.footL.rotation.x = lerp(p.footL.rotation.x, 0.04, rw);
-        if (p.footR) p.footR.rotation.x = lerp(p.footR.rotation.x, 0.30, rw); // পেছনের পায়ের হিল উঠে — ভর পায়ের পাতায়
+        if (p.footL) p.footL.rotation.x = lerp(p.footL.rotation.x, 0.04 * FW, rw);
+        if (p.footR) p.footR.rotation.x = lerp(p.footR.rotation.x, 0.30 * FW, rw); // পেছনের পায়ের হিল উঠে — ভর পায়ের পাতায়
         p.armR.rotation.x = lerp(p.armR.rotation.x, -0.55 + brth * 0.02, rw);
         p.foreR.rotation.x = lerp(p.foreR.rotation.x, -1.12 + brth * 0.015, rw);
         if (p.racket) { p.racket.rotation.x = lerp(p.racket.rotation.x, 0.15, rw); p.racket.rotation.z = lerp(p.racket.rotation.z, -0.1, rw); }
@@ -7567,7 +7577,7 @@
           var rit = Math.sin(t * 2.4 + (p.blinkSeed || 0)) * 0.03;
           p.legL.rotation.x = 0.40; p.legR.rotation.x = -0.32;
           p.shinL.rotation.x = -0.50; p.shinR.rotation.x = 0.18;
-          if (p.footR) p.footR.rotation.x = 0.24; // পেছনের পায়ের হিল উঠে, ভর সামনের পায়ে
+          if (p.footR) p.footR.rotation.x = 0.24 * FW; // পেছনের পায়ের হিল উঠে, ভর সামনের পায়ে
           p.armL.rotation.x = -1.28 + rit; p.foreL.rotation.x = -0.32;
           p.armR.rotation.x = 0.55; p.armR.rotation.z = -0.14; p.foreR.rotation.x = -0.22 + rit * 0.6;
           p.hips.position.y -= 0.08;
@@ -7753,8 +7763,8 @@
         waistAdd(p, "y", (p.lungeSide || 1) * 0.22 * lgk); // শাটল যেদিকে, কোমর সেদিকে হালকা ঘোরে
         waistAdd(p, "z", (p.lungeSide || 1) * -0.09 * lgk); // Step 21 — লাঞ্জে কোমর র‍্যাকেটের দিকে হালকা পাশ-ভাঁজ খায়
         p.armL.rotation.x += 0.55 * lgk;         // উল্টো হাত ব্যালান্সে পেছনে
-        if (p.footR) p.footR.rotation.x += 0.25 * lgk;
-        if (p.footL) p.footL.rotation.x += 0.55 * lgk; // পেছনের পায়ের গোড়ালি উঠে পাতায় ভর
+        if (p.footR) p.footR.rotation.x += 0.25 * lgk * FW;
+        if (p.footL) p.footL.rotation.x += 0.55 * lgk * FW; // পেছনের পায়ের গোড়ালি উঠে পাতায় ভর
       }
       // Step 20 — বসে-মারা (ডিপ ক্রাউচ স্কুপ): একদম নিচু শাটলে দুই হাঁটু গভীর ভাঁজ
       // করে প্রায় বসে পড়ে শাটল তোলে, ধড় সামনে ঝুঁকে, বাম হাত সামনে ব্যালান্সে
@@ -7766,8 +7776,8 @@
         p.shinL.rotation.x -= 1.02 * crk; p.shinR.rotation.x -= 1.02 * crk;
         waistAdd(p, "x", -0.38 * crk); // Step 21 — বসে-মারার ঝোঁকও কোমরের জোড়া থেকে আসে
         p.armL.rotation.x -= 0.5 * crk;
-        if (p.footL) p.footL.rotation.x += 0.3 * crk;
-        if (p.footR) p.footR.rotation.x += 0.3 * crk;
+        if (p.footL) p.footL.rotation.x += 0.3 * crk * FW;
+        if (p.footR) p.footR.rotation.x += 0.3 * crk * FW;
       }
       // Step 20 — ডাইভের পা + উঠে দাঁড়ানো: উড়ন্ত ধাপে পা দুটো ছড়িয়ে (সামনের পা
       // ভাঁজ, পেছনের পা টানা), ওঠার ধাপে হাঁটু ভাঁজ করে ঠেলে ওঠে
@@ -7827,16 +7837,16 @@
       // দিকে ঝুঁকে মাটি ছোঁয়ার ভঙ্গি নেয় (আসল স্প্লিট-স্ট্যান্স/লাঞ্জে যেমন হয়)
       if (p.footL && p.footR) {
         p.group.updateMatrixWorld(true);
-        _fv.set(0, -0.104, 0.03); p.footL.localToWorld(_fv); var penL22 = -_fv.y;
-        _fv.set(0, -0.104, 0.03); p.footR.localToWorld(_fv); var penR22 = -_fv.y;
+        _fv.set(0, -0.104, 0.03 * FW); p.footL.localToWorld(_fv); var penL22 = -_fv.y;
+        _fv.set(0, -0.104, 0.03 * FW); p.footR.localToWorld(_fv); var penR22 = -_fv.y;
         var liftT22 = clamp(Math.max(penL22, penR22), 0, 0.42) * (1 - (p._diveBody || 0) * 0.75); // ডাইভে শরীর মাটির কাছেই থাকে — লিফট কমে
         if (p._lift == null) p._lift = liftT22;
         p._lift += (liftT22 - p._lift) * Math.min(1, dt * (liftT22 > p._lift ? 30 : 16));
         if (p._lift > 0.0005) p.group.position.y += p._lift;
         if (!(p._diveBody > 0.3)) {
           var flL22 = p._lift - penL22, flR22 = p._lift - penR22; // লিফটের পর পা কতটা ভাসছে
-          if (flL22 > 0.02 && flL22 < 0.17) p.footL.rotation.x += flL22 * 1.7;
-          if (flR22 > 0.02 && flR22 < 0.17) p.footR.rotation.x += flR22 * 1.7;
+          if (flL22 > 0.02 && flL22 < 0.17) p.footL.rotation.x += flL22 * 1.7 * FW;
+          if (flR22 > 0.02 && flR22 < 0.17) p.footR.rotation.x += flR22 * 1.7 * FW;
         }
       }
     }
