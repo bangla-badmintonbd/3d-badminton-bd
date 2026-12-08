@@ -842,6 +842,23 @@
         </div>
 
         <div class="mpanel">
+        <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11.5V6.8a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v-.6a1.6 1.6 0 0 1 3.2 0v6.2"/><path d="M16.6 10.6l1-1.7a1.6 1.6 0 0 1 2.8 1.6l-1.3 4.3c-.8 2.8-3 4.7-6.1 4.7-2.5 0-4.2-1-5.9-3.2C5.4 14.1 4.4 12 4.4 9.9V8.6a1.6 1.6 0 0 1 3.2 0"/></svg>হ্যান্ড ক্যামেরা — ফার্স্ট-পারসন ভিউ</div>
+        <div class="lbl" style="margin-top:2px">হাতের সাইজ</div>
+        <div class="segrow" id="fpSizeRow">
+          <button class="seg" type="button" data-fpsize="small">ছোট<small>হাত-র‍্যাকেট ছোট দেখাবে</small></button>
+          <button class="seg sel" type="button" data-fpsize="med">মাঝারি<small>স্বাভাবিক সাইজ</small></button>
+          <button class="seg" type="button" data-fpsize="big">বড়<small>হাত-র‍্যাকেট বড় দেখাবে</small></button>
+        </div>
+        <div class="lbl" style="margin-top:12px">হাতের অবস্থান</div>
+        <div class="segrow" id="fpPosRow">
+          <button class="seg sel" type="button" data-fppos="std">ডান-নিচে<small>স্ট্যান্ডার্ড FPS ভঙ্গি — কোর্ট খোলা থাকে</small></button>
+          <button class="seg" type="button" data-fppos="low">আরও নিচে<small>হাত আরও নিচে, কোর্ট আরও বেশি দেখা যায়</small></button>
+          <button class="seg" type="button" data-fppos="center">মাঝামাঝি<small>র‍্যাকেট স্ক্রিনের মাঝের দিকে থাকে</small></button>
+        </div>
+        <p class="note">খেলার সময় ক্যামেরা বাটন (বা C কি) চাপলেই ভিউ বদলায় — টিভি, পেছন থেকে, ফার্স্ট-পারসন (হ্যান্ড ক্যামেরা), উপর থেকে, সাইড। ফার্স্ট-পারসনে নিজের দুই হাত আর র‍্যাকেট দেখা যায়: সার্ভের সময় বাম হাতে শাটল ধরা থাকে, স্ম্যাশ মারলে ক্যামেরা ঝাঁকি খায়।</p>
+        </div>
+
+        <div class="mpanel">
         <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg>স্টেডিয়াম / মাঠ — ছবিসহ বেছে নাও</div>
         <div class="segrow" id="stadRow">
           <button class="seg sel" type="button" data-stad="indoor"><span class="vthumb v-indoor"></span>ঢাকা ইনডোর স্টেডিয়াম<small>গ্যালারি, ফ্লাডলাইট, স্কোরবোর্ড</small></button>
@@ -3416,6 +3433,8 @@
           weather: (typeof G !== "undefined" && G) ? G.weather : "clear",
           time: (typeof G !== "undefined" && G) ? G.timeMode : "day",
           tvMini: tvMini ? 1 : 0,
+          fpSize: (typeof fpSizeMode !== "undefined") ? fpSizeMode : "med",
+          fpPos: (typeof fpPosMode !== "undefined") ? fpPosMode : "std",
           transport: (typeof netTransport !== "undefined" && netTransport) ? netTransport : "firebase"
         };
         /* Step 18 — ডেটা সত্যিই বদলালেই savedAt আপডেট হয়; Firebase ক্লাউড সিঙ্ক এই সময়
@@ -3491,6 +3510,9 @@
       if (st.weather) { G.weather = st.weather; markSeg("weatherRow", "data-weather", st.weather); applyTimeOfDay(); }
       if (st.time && TIME_LIST.indexOf(st.time) >= 0) { G.timeMode = st.time; markSeg("timeRow", "data-time", st.time); applyTimeOfDay(); }
       if (st.tvMini != null) { tvMini = !!st.tvMini; applyTvMini(); }
+      if (st.fpSize && ["small", "med", "big"].indexOf(st.fpSize) >= 0) { fpSizeMode = st.fpSize; markSeg("fpSizeRow", "data-fpsize", fpSizeMode); }
+      if (st.fpPos && ["std", "low", "center"].indexOf(st.fpPos) >= 0) { fpPosMode = st.fpPos; markSeg("fpPosRow", "data-fppos", fpPosMode); }
+      applyFpSettings();
       /* Step 19 — সার্ভার এখন অটো: লগইন থাকলে সার্ভার ১, না থাকলে সার্ভার ২ (autoTransport) */
       $("playerNameInput").value = playerName;
       $("nameOv").className = "overlay";
@@ -5281,9 +5303,31 @@
       else navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(begin).catch(function () { ptt.on = false; comment("মাইকের অনুমতি পাওয়া যায়নি — ভয়েস লাইন ব্যবহার করো।"); });
     }
 
-    /* ---------------- ফার্স্ট-পারসন হাত + র‍্যাকেট (ক্যামেরায় লাগানো ভিউমডেল) ---------------- */
+    /* ---------------- Step 26 — হ্যান্ড ক্যামেরা: ফার্স্ট-পারসন ভিউমডেল (দুই হাত + র‍্যাকেট) ----------------
+       আগের ভিউমডেলটা ছিল একটা বাক্স-বাহু আর গোল হাত — এবার পুরো নতুন করে বানানো:
+       ডান হাতে Step 25-এর মতোই গ্রিপে তির্যক জড়ানো আঙুল + পেছনে বুড়ো আঙুলসহ
+       আসল মুঠো, বাম হাতে সার্ভের সময় শাটল ধরা থাকে আর ছাড়ার অ্যানিমেশন হয়।
+       সাথে ক্যামেরা বব/দোল, স্ম্যাশে ঝাঁকি + FOV কিক, আর সেটিংসে হাতের
+       সাইজ/অবস্থান বদলানোর অপশন (fpSizeMode / fpPosMode, অ্যাকাউন্টে সেভ থাকে)। */
     var fpArm = null, fpSleeveMat = null, fpSkinMat = null;
     var fpRkGroup = null, fpRacketMesh = null;
+    var fpArmR = null, fpArmL = null, fpServeShuttle = null, fpServeMats = [], fpBandMat = null;
+    var fpLFingers = []; // বাম হাতের আঙুলের জোড়া — শাটল ধরলে বাঁকে, ছাড়লে খোলে
+    var fpSizeMode = "med", fpPosMode = "std";
+    var fpShake = 0, fpFovKick = 0, fpPrevK = 0, fpReleaseT = 0, fpWasServe = false, fpBobPh = 0, fpShuttleHidden = false;
+    var fpSwayX = 0, fpSwayY = 0;
+    function applyFpSettings() {
+      // বেস স্কেল ০.৬২ — আসল মাপের র‍্যাকেট ক্যামেরার এত কাছে বিশাল দেখায়, তাই
+      // ভিউমডেলের দুই হাতই নিজের অরিজিন থেকে ছোট করা (FPS গেমের ভিউমডেল-স্কেলের মতো);
+      // সাইজ সেটিং এই স্কেলটাই বাড়ায়/কমায়
+      var sc = 0.62 * (fpSizeMode === "small" ? 0.85 : (fpSizeMode === "big" ? 1.22 : 1));
+      if (fpArmR) fpArmR.scale.set(sc, sc, sc);
+      if (fpArmL) fpArmL.scale.set(sc, sc, sc);
+      if (!fpArm) return;
+      if (fpPosMode === "low") fpArm.position.set(0.02, -0.06, 0.02);
+      else if (fpPosMode === "center") fpArm.position.set(-0.07, 0.05, -0.04);
+      else fpArm.position.set(0, 0, 0);
+    }
     /* ফার্স্ট-পারসন ভিউয়ের র‍্যাকেটটাও এখন পরে-থাকা আসল র‍্যাকেটের ডিজাইনেই বানানো —
        র‍্যাকেট বদলালেই (applyFpLook থেকে) এই ভিউয়ের র‍্যাকেটও সাথে সাথে বদলে যায় */
     function refreshFpRacket() {
@@ -5296,55 +5340,218 @@
       try {
         var sk = p1Skin();
         fpRacketMesh = buildRacket3D(sk.racketCol != null ? sk.racketCol : 0xd21f35, sk.racketCol2 != null ? sk.racketCol2 : 0x9aa4ab, sk.racketGrip, sk.racketDesign);
-        fpRacketMesh.scale.set(1.18, 1.18, 1.18);
-        fpRacketMesh.position.y = 0.22;
+        // Step 26 — গ্রিপের কেন্দ্র (লোকাল y=-০.১২) ঠিক মুঠোর কেন্দ্রে বসে, চরিত্রের
+        // Step 25 গ্রিপের মতোই; স্কেলটা হোল্ডার গ্রুপেই থাকে যাতে মুঠোর আঙুলও সাথে বড় হয়
+        fpRacketMesh.position.set(0, 0.12, 0);
         fpRkGroup.add(fpRacketMesh);
       } catch (e) { fpRacketMesh = null; }
     }
     (function buildFpArm() {
       scene.add(camera);
-      fpArm = new THREE.Group();
+      fpArm = new THREE.Group(); // মূল গ্রুপ — সাইজ/অবস্থান সেটিংস + দোল এখানে লাগে
       fpSkinMat = mat(CHARACTERS[0].skin, 0.6);
       fpSleeveMat = mat(CHARACTERS[0].jersey, 0.72);
-      var fore = box(0.085, 0.34, 0.085, fpSkinMat, 0, -0.1, 0.05); fore.rotation.x = 0.7; fpArm.add(fore);
-      var sleeve = box(0.105, 0.16, 0.105, fpSleeveMat, 0, -0.24, 0.13); sleeve.rotation.x = 0.7; fpArm.add(sleeve);
-      var hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), fpSkinMat); hand.position.set(0, 0.02, -0.02); fpArm.add(hand);
+      var bandMat = mat(CHARACTERS[0].band, 0.7); fpBandMat = bandMat;
+
+      /* ---- ডান হাত: ফোরআর্ম + রিস্টব্যান্ড + গ্রিপে জড়ানো মুঠো (Step 25-এর গঠন) ---- */
+      fpArmR = new THREE.Group();
+      var fore = box(0.088, 0.36, 0.088, fpSkinMat, 0.055, -0.21, 0.1); fore.rotation.set(0.72, 0, -0.28); fpArmR.add(fore);
+      var sleeve = box(0.112, 0.17, 0.112, fpSleeveMat, 0.1, -0.32, 0.165); sleeve.rotation.set(0.72, 0, -0.28); fpArmR.add(sleeve);
+      var wband = box(0.098, 0.055, 0.098, bandMat, 0.032, -0.135, 0.055); wband.rotation.set(0.72, 0, -0.28); fpArmR.add(wband);
+      var palm = new THREE.Mesh(new THREE.SphereGeometry(0.054, 14, 10), fpSkinMat);
+      palm.scale.set(1.05, 1.12, 0.95); fpArmR.add(palm); // হালকা চ্যাপ্টা মুঠো — গোল বল না
       var rk = new THREE.Group();
-      rk.position.set(0, 0.03, -0.03); rk.rotation.x = -0.25;
-      fpArm.add(rk);
+      // ক্যামেরা-স্পেসে শ্যাফট ওপরে-সামনে ঝুঁকবে (rotation.x ঋণাত্মক = মাথা দর্শক থেকে দূরে-ওপরে);
+      // আঙুলের মোড়ক হোল্ডারের লোকাল স্পেসে থাকে, তাই হোল্ডার যেদিকেই ঘুরুক মুঠো ঠিক থাকে
+      rk.position.set(0, 0.01, -0.005); rk.rotation.x = -0.42;
+      fpArmR.add(rk);
       fpRkGroup = rk;
+      // গ্রিপে তির্যকভাবে জড়ানো চার আঙুল (দুই অংশে) + পেছনে চেপে ধরা বুড়ো আঙুল —
+      // চরিত্রের হাতের হুবহু একই গঠন, তাই ভিউমডেলেও র‍্যাকেট "ধরা" দেখায়, আটকানো না
+      [[0.088, -0.015], [0.043, -0.006], [-0.002, 0.003], [-0.047, 0.012]].forEach(function (fp2) {
+        var wf = box(0.023, 0.056, 0.02, fpSkinMat, fp2[1], fp2[0], 0.0165);
+        wf.rotation.z = 0.42; wf.rotation.x = -0.3; rk.add(wf);
+        var wf2 = box(0.021, 0.04, 0.018, fpSkinMat, fp2[1] + 0.017, fp2[0] - 0.026, 0.0135);
+        wf2.rotation.z = 0.42; wf2.rotation.x = -0.95; rk.add(wf2);
+      });
+      var wth = box(0.02, 0.078, 0.018, fpSkinMat, -0.017, 0.028, -0.016);
+      wth.rotation.z = -0.32; wth.rotation.x = 0.22; rk.add(wth);
       refreshFpRacket();
+      fpArmR.position.set(0.36, -0.37, -0.58);
+      fpArmR.rotation.set(0.1, -0.12, 0.05);
+      fpArm.add(fpArmR);
+
+      /* ---- বাম হাত: খোলা তালু + আলাদা আঙুল — সার্ভে শাটল ধরে, র‍্যালিতে ব্যালান্সে থাকে ---- */
+      fpArmL = new THREE.Group();
+      var foreL = box(0.084, 0.34, 0.084, fpSkinMat, -0.05, -0.2, 0.09); foreL.rotation.set(0.7, 0, 0.3); fpArmL.add(foreL);
+      var sleeveL = box(0.108, 0.16, 0.108, fpSleeveMat, -0.09, -0.3, 0.15); sleeveL.rotation.set(0.7, 0, 0.3); fpArmL.add(sleeveL);
+      var palmL = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), fpSkinMat);
+      palmL.scale.set(1.05, 1.15, 0.9); fpArmL.add(palmL);
+      [-0.036, -0.012, 0.012, 0.036].forEach(function (fx, fi) {
+        var fg = new THREE.Group(); fg.position.set(fx, -0.05, -0.012);
+        var fl2 = fi === 1 ? 1.12 : (fi === 0 ? 0.92 : 1);
+        fg.add(box(0.016, 0.034 * fl2, 0.016, fpSkinMat, 0, -0.016 * fl2, 0));
+        var tg = new THREE.Group(); tg.position.y = -0.032 * fl2;
+        tg.add(box(0.015, 0.027 * fl2, 0.015, fpSkinMat, 0, -0.012 * fl2, 0));
+        var tip = new THREE.Mesh(new THREE.SphereGeometry(0.0095, 7, 6), fpSkinMat); tip.position.y = -0.028 * fl2; tg.add(tip);
+        fg.add(tg); fpArmL.add(fg);
+        fpLFingers.push({ g: fg, tip: tg, baseX: 0.08, tipBase: 0 });
+      });
+      var thG = new THREE.Group(); thG.position.set(0.052, -0.015, -0.005);
+      thG.add(box(0.017, 0.048, 0.017, fpSkinMat, 0, -0.022, 0));
+      var thTip = new THREE.Group(); thTip.position.y = -0.044;
+      thTip.add(box(0.016, 0.036, 0.016, fpSkinMat, 0, -0.016, 0));
+      thG.add(thTip); thG.rotation.z = -0.55; thG.rotation.x = -0.25; fpArmL.add(thG);
+      fpLFingers.push({ g: thG, tip: thTip, baseX: -0.25, tipBase: -0.42 });
+      // সার্ভের শাটল — বাম হাতের তালুর সামনে পালক ধরে থাকে; নিজের ম্যাটেরিয়াল,
+      // যাতে ছাড়ার সময় শুধু এটাই ফেড হয় (আসল শাটল তখন মাঠে উড়ে যায়)
+      fpServeShuttle = new THREE.Group();
+      var scM = new THREE.MeshStandardMaterial({ color: 0xf0e6d2, roughness: 0.5, transparent: true });
+      var sbM = new THREE.MeshStandardMaterial({ color: 0xd21f35, roughness: 0.5, transparent: true });
+      var sfM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, side: THREE.DoubleSide, transparent: true });
+      fpServeMats = [scM, sbM, sfM];
+      var cork = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), scM);
+      cork.rotation.x = -Math.PI / 2; cork.position.z = -0.055; fpServeShuttle.add(cork);
+      var sband = new THREE.Mesh(new THREE.CylinderGeometry(0.0305, 0.0305, 0.012, 12), sbM);
+      sband.rotation.x = Math.PI / 2; sband.position.z = -0.048; fpServeShuttle.add(sband);
+      var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.013, 0.085, 14, 1, true), sfM);
+      skirt.rotation.x = Math.PI / 2; skirt.position.z = 0.0; fpServeShuttle.add(skirt);
+      // তালুর সামনে-ওপরে, কর্ক নিচে-সামনে ঝুঁকে — ক্যামেরা থেকে পরিষ্কার দেখা যায়,
+      // তালুর আড়ালে হারিয়ে যায় না
+      fpServeShuttle.position.set(0.01, -0.005, -0.115);
+      fpServeShuttle.rotation.x = -0.45;
+      fpServeShuttle.visible = false;
+      fpArmL.add(fpServeShuttle);
+      fpArmL.position.set(-0.31, -0.44, -0.46);
+      fpArmL.rotation.set(0.4, 0.3, -0.12);
+      fpArm.add(fpArmL);
+
       fpArm.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-      fpArm.position.set(0.33, -0.34, -0.55);
-      fpArm.rotation.set(0.15, -0.12, 0.05);
       fpArm.visible = false;
       camera.add(fpArm);
+      applyFpSettings();
     })();
     function applyFpLook() {
       if (!fpArm) return;
       var c = CHARACTERS[(G && G.isGuest ? P2 : P1).charIdx || 0];
       fpSkinMat.color.setHex(c.skin); fpSleeveMat.color.setHex(c.jersey);
+      if (fpBandMat) fpBandMat.color.setHex(c.band);
       if (!(G && G.isGuest)) refreshFpRacket();
     }
+    function fpSmooth(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
     function updateFpArm(dt, t) {
-      if (!fpArm || !fpArm.visible) return;
+      if (!fpArm || !fpArm.visible) { fpWasServe = false; return; }
       var me = G.isGuest ? P2 : P1;
-      var moving = Math.abs(me.vx) + Math.abs(me.vz) > 0.4;
-      var bobY = moving ? Math.sin(me.runPhase * 2) * 0.012 : Math.sin(t * 1.7) * 0.004;
-      var bobX = moving ? Math.cos(me.runPhase) * 0.008 : 0;
-      var rx = 0.15, ry = -0.12;
+      var isServer = (G.server === 0) === (me === P1);
+      var serving = G.state === "serve" && isServer && !G.replay;
+      // সার্ভ ছাড়ার মুহূর্ত — স্টেট serve থেকে rally হলেই বাম হাত খুলে শাটল ছাড়ে
+      if (fpWasServe && !serving && G.state === "rally") fpReleaseT = 0.26;
+      fpWasServe = serving;
+      if (fpReleaseT > 0) fpReleaseT = Math.max(0, fpReleaseT - dt);
+
+      /* ---- দোল/বব — দৌড়ালে পায়ের তালে, দাঁড়ালে শ্বাসের তালে; পাশে সরলে হাত পিছিয়ে থাকে (ল্যাগ) ---- */
+      var spd = Math.abs(me.vx) + Math.abs(me.vz);
+      var spdF = reducedMotion ? 0 : clamp(spd / 5.5, 0, 1);
+      if (spd > 0.4) fpBobPh += dt * spd * 1.9;
+      fpSwayX += (clamp(-me.vx * 0.0075, -0.03, 0.03) - fpSwayX) * clamp(dt * 7, 0, 1);
+      fpSwayY += (clamp(me.vz * 0.004, -0.018, 0.018) - fpSwayY) * clamp(dt * 7, 0, 1);
+      var bobY = Math.sin(fpBobPh * 2) * 0.011 * spdF + Math.sin(t * 1.6) * 0.0032;
+      var bobX = Math.cos(fpBobPh) * 0.007 * spdF + Math.sin(t * 0.9) * 0.0018;
+      var baseX = fpPosMode === "center" ? -0.07 : (fpPosMode === "low" ? 0.02 : 0);
+      var baseY = fpPosMode === "center" ? 0.05 : (fpPosMode === "low" ? -0.06 : 0);
+      var baseZ = fpPosMode === "center" ? -0.04 : (fpPosMode === "low" ? 0.02 : 0);
+      fpArm.position.set(baseX + bobX + fpSwayX, baseY + bobY + fpSwayY, baseZ);
+      fpArm.rotation.z = fpSwayX * 1.4 + Math.sin(fpBobPh) * 0.008 * spdF;
+      fpArm.rotation.x = -fpSwayY * 1.2;
+
+      /* ---- ডান হাত — রেডি পোজ + শটভেদে সুইং (কন্টাক্ট k≈0.44, চরিত্রের সাথেই সিঙ্ক) ----
+         পিচের হিসাব: মোট ঝোঁক θ = rx + হোল্ডার(-০.৪২); শ্যাফটের দিক (0, cosθ, sinθ)।
+         θ≈-০.৩২ রেডি (ওপরে-সামনে), θ≈+০.৯ উইন্ড-আপে মাথার পেছনে, θ≈-১.৯ স্ট্রাইকে নিচে-সামনে */
+      var rx = 0.1, ry = -0.12, rz = 0.05, px = 0.36, py = -0.37, pz = -0.58;
+      var holdTilt = -0.42; // হোল্ডারের ঝোঁক — সার্ভের অপেক্ষায় র‍্যাকেট নিচে ঝুলে থাকে
+      var kind = me.swingKind;
       if (me.swingT > 0) {
-        var k = clamp(1 - me.swingT / (me.swingDur || 0.48), 0, 1);
-        var wuF = clamp(k / 0.30, 0, 1), stF = clamp((k - 0.30) / 0.25, 0, 1);
-        if (me.swingKind === "smash" || me.swingKind === "clear") rx = lerp(lerp(0.15, -1.6, wuF), 0.8, stF * stF * (3 - 2 * stF));
-        else rx = lerp(lerp(0.15, 0.9, wuF), -0.85, Math.pow(stF, 0.7));
-        bobY += Math.sin(Math.min(k * Math.PI, Math.PI)) * 0.03;
-      } else if (G.state === "serve" && ((G.server === 0) === (me === P1))) {
-        rx = 0.55;
+        var k = clamp(1 - me.swingT / (me.swingDur || 0.64), 0, 1);
+        var wu = fpSmooth(k / 0.38), st = fpSmooth((k - 0.38) / 0.24), ft = fpSmooth((k - 0.62) / 0.38);
+        if (kind === "smash" || kind === "clear") {
+          rx = lerp(lerp(0.1, 1.25, wu), -1.45, st); rx = lerp(rx, 0.1, ft); // পেছনে কক করে সামনে-নিচে চাবুক
+          py = lerp(lerp(-0.37, -0.2, wu), -0.3, st); py = lerp(py, -0.37, ft);
+          pz = lerp(lerp(-0.58, -0.54, wu), -0.7, st); pz = lerp(pz, -0.58, ft);
+          rz = lerp(lerp(0.05, -0.3, wu), 0.25, st);
+        } else if (kind === "backhand") {
+          px = lerp(lerp(0.36, 0.12, wu), 0.18, st); px = lerp(px, 0.36, ft); // র‍্যাকেট শরীরের বাম দিকে ক্রস করে
+          ry = lerp(lerp(-0.12, 0.75, wu), -0.3, st); ry = lerp(ry, -0.12, ft);
+          rx = lerp(lerp(0.1, 0.75, wu), -0.7, st); rx = lerp(rx, 0.1, ft);
+          pz = lerp(-0.58, -0.66, st); pz = lerp(pz, -0.58, ft);
+        } else if (kind === "drive") {
+          rx = lerp(lerp(0.1, 0.9, wu), -0.95, st); rx = lerp(rx, 0.1, ft);
+          pz = lerp(lerp(-0.58, -0.54, wu), -0.74, st); pz = lerp(pz, -0.58, ft); // সোজা সামনে জ্যাব
+        } else if (kind === "cross") {
+          rx = lerp(lerp(0.1, 1.2, wu), -0.8, st); rx = lerp(rx, 0.1, ft); // ক্লিয়ারের ভান, শেষে কোণায় ফেলা
+          ry = lerp(lerp(-0.12, -0.15, wu), -0.6, st); ry = lerp(ry, -0.12, ft);
+          pz = lerp(-0.58, -0.64, st); pz = lerp(pz, -0.58, ft);
+        } else { // drop / নেট শট — নরম সামনে ঠেলা
+          rx = lerp(lerp(0.1, 0.55, wu), -0.45, st); rx = lerp(rx, 0.1, ft);
+          pz = lerp(lerp(-0.58, -0.56, wu), -0.68, st); pz = lerp(pz, -0.58, ft);
+          py = lerp(-0.37, -0.35, st);
+        }
+        // কন্টাক্টের ফ্রেমেই স্ম্যাশের ঝাঁকি + FOV কিক (নিজের স্ম্যাশে, অফলাইনে স্লো-মোও আগের মতোই আসে)
+        if (fpPrevK < 0.44 && k >= 0.44 && !reducedMotion) {
+          if (kind === "smash") { fpShake = 1; fpFovKick = 13; }
+          else if (kind === "clear") { fpShake = Math.max(fpShake, 0.3); fpFovKick = Math.max(fpFovKick, 5); }
+        }
+        fpPrevK = k;
+      } else {
+        fpPrevK = 0;
+        if (serving) { rx = 0.45; ry = -0.05; py = -0.42; pz = -0.56; holdTilt = -2.45; } // সার্ভের প্রস্তুতি — র‍্যাকেট নিচে-সামনে ঝুলে (মোট θ≈-২.০)
+        else if (G.state === "serve") { rx = 0.22; py = -0.39; } // রিসিভের অপেক্ষা — আরেকটু নিচু রেডি
       }
-      fpArm.position.set(0.33 + bobX, -0.34 + bobY, -0.55);
-      fpArm.rotation.x += (rx - fpArm.rotation.x) * clamp(dt * 26, 0, 1);
-      fpArm.rotation.y += (ry - fpArm.rotation.y) * clamp(dt * 26, 0, 1);
+      var sm = clamp(dt * 30, 0, 1);
+      fpArmR.rotation.x += (rx - fpArmR.rotation.x) * sm;
+      fpArmR.rotation.y += (ry - fpArmR.rotation.y) * sm;
+      fpArmR.rotation.z += (rz - fpArmR.rotation.z) * sm;
+      fpArmR.position.x += (px - fpArmR.position.x) * sm;
+      fpArmR.position.y += (py - fpArmR.position.y) * sm;
+      fpArmR.position.z += (pz - fpArmR.position.z) * sm;
+      // হোল্ডারের ঝোঁক — সার্ভের সুইং শুরু হলেই (holdTilt আবার -০.৪২) ঝুলন্ত র‍্যাকেট
+      // আন্ডারআর্ম সুইংয়ে সামনে-ওপরে উঠে আসে, কন্টাক্টের আগেই প্রায় পৌঁছে যায়
+      if (fpRkGroup) fpRkGroup.rotation.x += (holdTilt - fpRkGroup.rotation.x) * clamp(dt * 11, 0, 1);
+
+      /* ---- বাম হাত — সার্ভে শাটল ধরা, ছাড়ার অ্যানিমেশন, নইলে ব্যালান্স ---- */
+      var lx = -0.31, ly = -0.44, lz = -0.46, lrx = 0.4, lry = 0.3, lrz = -0.12, curl = 0.35;
+      var rel = fpReleaseT > 0 ? fpReleaseT / 0.26 : 0; // 1 → 0 ছাড়ার অগ্রগতি
+      if (serving) { lx = -0.17; ly = -0.34; lz = -0.56; lrx = 0.12; lry = 0.08; lrz = -0.02; curl = 0.95; }
+      else if (rel > 0) { lx = lerp(-0.26, -0.17, rel); ly = lerp(-0.42, -0.34, rel); lz = -0.52; lrx = lerp(0.3, 0.12, rel); lry = 0.15; lrz = -0.06; curl = lerp(0.06, 0.95, rel); }
+      else if (me.swingT > 0) { lx = -0.35; lrz = -0.24; curl = 0.5; } // সুইংয়ের সময় ব্যালান্সে পেছনে খোলে
+      var smL = clamp(dt * 18, 0, 1);
+      fpArmL.position.x += (lx - fpArmL.position.x) * smL;
+      fpArmL.position.y += (ly - fpArmL.position.y) * smL;
+      fpArmL.position.z += (lz - fpArmL.position.z) * smL;
+      fpArmL.rotation.x += (lrx - fpArmL.rotation.x) * smL;
+      fpArmL.rotation.y += (lry - fpArmL.rotation.y) * smL;
+      fpArmL.rotation.z += (lrz - fpArmL.rotation.z) * smL;
+      for (var fi2 = 0; fi2 < fpLFingers.length; fi2++) {
+        var fg2 = fpLFingers[fi2];
+        // ধনাত্মক rotation.x = আঙুল সামনের (-Z) দিকে বাঁকে — শাটলটা সামনে ধরা, তাই
+        // আঙুল ওদিকেই জড়ায়; ছাড়ার সময় curl কমে আঙুল খুলে যায়
+        fg2.g.rotation.x += ((fg2.baseX + curl * 0.7) - fg2.g.rotation.x) * smL;
+        if (fg2.tip) fg2.tip.rotation.x += ((fg2.tipBase + curl * 0.45) - fg2.tip.rotation.x) * smL;
+      }
+      // হাতে ধরা শাটল — সার্ভের সময়ই শুধু দেখা যায়; ছাড়ার ০.২৬ সেকেন্ডে সামনে-নিচে সরে ফেড হয়
+      if (fpServeShuttle) {
+        if (serving) {
+          fpServeShuttle.visible = true;
+          fpServeShuttle.position.set(0.01, -0.005, -0.115);
+          fpServeShuttle.rotation.set(-0.45, 0, 0);
+          for (var mi = 0; mi < fpServeMats.length; mi++) fpServeMats[mi].opacity = 1;
+        } else if (rel > 0) {
+          fpServeShuttle.visible = true;
+          var rp = 1 - rel;
+          fpServeShuttle.position.set(0.01, -0.005 - rp * 0.07, -0.115 - rp * 0.22);
+          fpServeShuttle.rotation.x = -0.45 + rp * 1.1;
+          for (var mj = 0; mj < fpServeMats.length; mj++) fpServeMats[mj].opacity = rel;
+        } else fpServeShuttle.visible = false;
+      }
     }
 
     /* ---------------- শাটল ---------------- */
@@ -7391,6 +7598,9 @@
       voiceOn = v === "on";
       if (!voiceOn && "speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     });
+    /* Step 26 — হ্যান্ড ক্যামেরার হাতের সাইজ/অবস্থান (অ্যাকাউন্ট সেটিংসে সেভ থাকে) */
+    segWire("fpSizeRow", "data-fpsize", function (v) { fpSizeMode = v; applyFpSettings(); acctSave(); });
+    segWire("fpPosRow", "data-fppos", function (v) { fpPosMode = v; applyFpSettings(); acctSave(); });
     $("btnVoiceTest").addEventListener("click", function () { audio(); speakBn("স্বাগতম! থ্রি ডি ব্যাডমিন্টন বিডিতে। ম্যাচ শুরু হতে যাচ্ছে! শুভকামনা রইলো!", true); });
     segWire("onlineFmtRow", "data-ofmt", function (v) { G.dblOnline = v === "dbl"; });
 
@@ -8010,6 +8220,8 @@
       else if (!G.matchOver && G.screen === "play") setupServe();
     }
     function updateReplayCamera(dt) {
+      if (fpArm) fpArm.visible = false; // রিপ্লে ব্রডকাস্ট ক্যামেরায় হয় — ভিউমডেলের হাত দেখাবে না
+      if (typeof shuttle !== "undefined" && shuttle && fpShuttleHidden) { shuttle.visible = true; fpShuttleHidden = false; } // FP সার্ভে লুকানো থাকলে রিপ্লেতে ফেরাও
       var mx = (P1.x + P2.x) / 2, mz = (P1.z + P2.z) / 2;
       var tp = new THREE.Vector3(mx + 8.8, 3.1, mz * 0.6);
       var tl = new THREE.Vector3(SH.pos.x * 0.5, 1.0, SH.pos.z * 0.5);
@@ -8055,12 +8267,22 @@
       var tp, tl, fovT = 50, fast = false;
       var eff = (G.mode === "2p") ? "tv" : camMode;
       var me = G.isGuest ? P2 : P1, s = sideSign(me);
-      var fpOn = G.screen === "play" && eff === "fp";
+      var fpOn = G.screen === "play" && eff === "fp" && G.state !== "entry" && !G.replay;
       P1.headG.visible = !(fpOn && me === P1);
       P2.headG.visible = !(fpOn && me === P2);
       P1.armR.visible = !(fpOn && me === P1);
       P2.armR.visible = !(fpOn && me === P2);
-      if (fpArm) fpArm.visible = false; // খানের নির্দেশে আগের মতো করা হলো — ফার্স্ট-পারসনে ক্যামেরায় নিজের হাত/র‍্যাকেট (ভিউমডেল) দেখা যাবে না
+      P1.armL.visible = !(fpOn && me === P1); // Step 26 — বাম হাতও ভিউমডেলেই দেখা যায়, শরীরেরটা দ্বিগুণ দেখাত
+      P2.armL.visible = !(fpOn && me === P2);
+      if (fpArm) fpArm.visible = fpOn; // Step 26 — হ্যান্ড ক্যামেরায় নিজের দুই হাত + র‍্যাকেট (ভিউমডেল) দেখা যায়
+      // Step 26 — নিজের সার্ভের সময় ওয়ার্ল্ড-শাটলটা লুকিয়ে থাকে: ওটা চরিত্রের (লুকানো)
+      // হাতে ভাসত, আর ভিউমডেলের বাম হাতেই ধরা শাটলটা দেখা যায় — দুটো শাটল পাশাপাশি দেখাত না।
+      // শুধু নিজের লুকানোটাই ফেরানো হয়, যাতে শপের ফিল্ড-প্রিভিউর হাইড/রিস্টোরের সাথে ঝামেলা না হয়
+      var myServeNow = fpOn && G.state === "serve" && ((G.server === 0) === (me === P1));
+      if (typeof shuttle !== "undefined" && shuttle) {
+        if (myServeNow) { shuttle.visible = false; fpShuttleHidden = true; }
+        else if (fpShuttleHidden) { shuttle.visible = true; fpShuttleHidden = false; }
+      }
       var chEl = $("crosshair"); if (chEl) chEl.className = fpOn ? "on" : "";
       if (G.screen === "menu" && typeof preview !== "undefined" && preview.on) {
         var pa = reducedMotion ? 0.6 : t * 0.12;
@@ -8080,10 +8302,21 @@
         tl = new THREE.Vector3(0.5, 0.85, 0);
         fovT = 44;
       } else if (eff === "fp") {
-        // ফার্স্ট-পারসন — নিজের মাথার জায়গা থেকে, শাটলের দিকে তাকানো; নিজের হাত/র‍্যাকেট ক্যামেরায় দেখা যায় না (আগের মতো)
-        tp = new THREE.Vector3(me.x, 1.64, me.z - s * 0.16);
-        tl = new THREE.Vector3(SH.pos.x, Math.max(0.7, SH.pos.y * 0.82), SH.pos.z);
-        fovT = 72; fast = true;
+        // Step 26 — ফার্স্ট-পারসন: মাথার জায়গা থেকে শাটলের দিকে; দৌড়ে মাথা পায়ের
+        // তালে দোলে, স্ম্যাশের ল্যান্ডিংয়ে ডুব দেয়, আর নিজের দুই হাত + র‍্যাকেট
+        // ভিউমডেলে দেখা যায় (updateFpArm)। স্ম্যাশ কন্টাক্টে ঝাঁকি + FOV কিক।
+        var spdF2 = reducedMotion ? 0 : clamp((Math.abs(me.vx) + Math.abs(me.vz)) / 5.5, 0, 1);
+        var bobCamY = Math.sin(me.runPhase * 2) * 0.021 * spdF2;
+        var bobCamX = Math.cos(me.runPhase) * 0.011 * spdF2;
+        var dipCam = 0;
+        if (me.landT > 0) dipCam = -Math.sin(clamp(1 - Math.max(0, me.landT) / 0.3, 0, 1) * Math.PI) * 0.055; // লাফিয়ে স্ম্যাশের পর মাটিতে নামার ডুব
+        tp = new THREE.Vector3(me.x + bobCamX, 1.64 + bobCamY + dipCam, me.z - s * 0.16);
+        // নিজের সার্ভে ক্যামেরা হাতের শাটলের দিকে নয় — প্রতিপক্ষের সার্ভিস বক্সের দিকে
+        // তাকায় (আগে হাতের শাটলটাই পর্দা জুড়ে বিশাল দেখাত, কোর্ট দেখা যেত না)
+        if (myServeNow) tl = new THREE.Vector3(-me.x * 0.45, 0.95, -s * 3.4);
+        else tl = new THREE.Vector3(SH.pos.x, Math.max(0.7, SH.pos.y * 0.82), SH.pos.z);
+        fpFovKick = Math.max(0, fpFovKick - dt * 60);
+        fovT = 72 + (reducedMotion ? 0 : fpFovKick); fast = true;
       } else if (eff === "behind") {
         tp = new THREE.Vector3(clamp(me.x * 0.82, -2.8, 2.8), 3.05, me.z + s * 4.6);
         tl = new THREE.Vector3(SH.pos.x * 0.4, 0.95, -s * 2.4);
@@ -8111,6 +8344,15 @@
       }
       camera.position.copy(camPos);
       camera.lookAt(camLook);
+      // Step 26 — স্ম্যাশের ঝাঁকি শুধু হ্যান্ড ক্যামেরায়: কন্টাক্টের পর ~০.৩ সেকেন্ডে মিলিয়ে যায়
+      if (fpShake > 0.003 && !reducedMotion) {
+        if (fpOn) {
+          camera.rotation.x += (Math.random() - 0.5) * 0.055 * fpShake;
+          camera.rotation.z += (Math.random() - 0.5) * 0.045 * fpShake;
+          camera.position.y += (Math.random() - 0.5) * 0.02 * fpShake;
+        }
+        fpShake = Math.max(0, fpShake - dt * 3.4);
+      }
       camFov += (fovT - camFov) * clamp(dt * 6, 0, 1);
       if (Math.abs(camera.fov - camFov) > 0.05) { camera.fov = camFov; camera.updateProjectionMatrix(); }
     }
